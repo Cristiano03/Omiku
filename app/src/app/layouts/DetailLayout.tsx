@@ -5,6 +5,7 @@ import styles from "./layouts.module.css";
 export function DetailLayout() {
   return (
     <div className={styles.detail}>
+      <div className={styles.shade} aria-hidden="true" />
       <AnimatedOutlet />
     </div>
   );

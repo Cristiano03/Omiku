@@ -1,0 +1,17 @@
+/* Count bubble shared by BadgeButton and FilterButton (Figma: Count, 20 tall, 2 px bg/app ring). */
+.wrap { position: relative; flex: none; }
+.bubble {
+  position: absolute;
+  top: calc(-1 * var(--space-6));
+  right: calc(-1 * var(--space-6));
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-full);
+  background: var(--accent-default);
+  color: var(--text-on-accent);
+  box-shadow: 0 0 0 2px var(--bg-app);
+  pointer-events: none;
+}

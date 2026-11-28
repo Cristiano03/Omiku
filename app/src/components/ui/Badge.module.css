@@ -1,0 +1,15 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-10);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+.icon { width: 14px; height: 14px; }
+.neutral { border-color: var(--border-strong); color: var(--text-secondary); }
+.accent { background: var(--accent-tint); color: var(--accent-default); }
+.solid { background: var(--accent-default); color: var(--text-on-accent); }
+.warning { background: var(--bg-app); color: var(--status-warning); }
+.muted { background: var(--bg-app); color: var(--text-secondary); }

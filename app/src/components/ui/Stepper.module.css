@@ -1,0 +1,28 @@
+.stepper {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  border: 1px solid var(--border-on-surface);
+  border-radius: var(--radius-full);
+  background: var(--bg-control);
+}
+.step {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.step:disabled { color: var(--text-disabled); cursor: default; }
+.step:focus-visible { outline: 2px solid var(--text-primary); }
+.count { text-align: center; font-variant-numeric: tabular-nums; }
+
+.default .step { width: 40px; height: 40px; }
+.default .icon { width: 18px; height: 18px; }
+.default .count { min-width: 22px; }
+.compact .step { width: 32px; height: 32px; }
+.compact .icon { width: 16px; height: 16px; }
+.compact .count { min-width: 18px; }

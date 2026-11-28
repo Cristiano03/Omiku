@@ -1,0 +1,29 @@
+.button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 1px solid var(--border-glass-strong);
+  border-radius: var(--radius-lg);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.button:disabled { color: var(--text-disabled); cursor: default; }
+.button:focus-visible { outline: 2px solid var(--text-primary); outline-offset: var(--space-2); }
+.icon { width: 20px; height: 20px; }
+
+.glass {
+  background: var(--bg-glass);
+  -webkit-backdrop-filter: blur(var(--blur-glass));
+  backdrop-filter: blur(var(--blur-glass));
+}
+.glass:active:not(:disabled) { background: var(--border-strong); }
+
+.solid { background: var(--bg-chip); }
+.solid:active:not(:disabled) { background: var(--fill-inactive); }
+
+.accent { border-color: transparent; background: var(--accent-default); color: var(--text-on-accent); }
+.accent:active:not(:disabled) { background: var(--accent-pressed); }

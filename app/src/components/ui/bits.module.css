@@ -1,0 +1,60 @@
+/* Small display components: Stat Tile, Price Tag, Page Dots, Avatar, meters, summary cards. */
+.stat {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-12) var(--space-14);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: start;
+}
+button.stat { cursor: pointer; }
+.muted { color: var(--text-secondary); }
+.tertiary { color: var(--text-tertiary); }
+
+.price {
+  display: inline-flex;
+  padding: var(--space-4) var(--space-10);
+  border: 1px solid var(--border-glass-subtle);
+  border-radius: var(--radius-xs);
+  background: var(--fill-glass);
+  color: var(--text-primary);
+}
+
+.dots { display: flex; align-items: center; gap: var(--space-4); }
+.dot { width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--fill-inactive); }
+.dot[data-active] { width: 18px; background: var(--text-primary); }
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--bg-control);
+  color: var(--text-primary);
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.meter { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-14) var(--space-16); }
+.between { display: flex; justify-content: space-between; gap: var(--space-8); }
+.track { height: 6px; overflow: hidden; border-radius: var(--radius-full); background: var(--bg-control); }
+.bar { height: 100%; border-radius: var(--radius-full); background: var(--accent-default); }
+
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-16);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+.gap4 { gap: var(--space-4); }
+.gap8 { gap: var(--space-8); }
+.metaRow { display: flex; align-items: center; gap: var(--space-8); }
+.metaRow > :first-child { flex: 1; }

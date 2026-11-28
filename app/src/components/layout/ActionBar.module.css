@@ -1,0 +1,13 @@
+.bar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) calc(var(--gutter) + env(safe-area-inset-right)) var(--space-safe-bottom) calc(var(--gutter) + env(safe-area-inset-left));
+  box-shadow: inset 0 1px 0 var(--border-glass);
+}
+/* Figma: no double glass, the side button is outlined. */
+.side { background: none; border-color: var(--border-strong); -webkit-backdrop-filter: none; backdrop-filter: none; }

@@ -1,0 +1,22 @@
+.viewport {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + var(--space-40));
+  inset-inline: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  padding-inline: var(--gutter);
+  pointer-events: none;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  padding: var(--space-12) var(--space-18) var(--space-12) var(--space-16);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  color: var(--text-primary);
+  pointer-events: auto;
+}
+.icon { flex: none; width: 18px; height: 18px; }
+.action { padding: 0 0 0 var(--space-4); border: 0; background: none; color: var(--accent-default); font: inherit; cursor: pointer; }

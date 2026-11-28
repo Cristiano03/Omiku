@@ -1,0 +1,17 @@
+.track {
+  display: flex;
+  flex: none;
+  align-items: center;
+  width: 51px;
+  height: 31px;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--fill-inactive);
+  cursor: pointer;
+  transition: background var(--motion-duration-fast) var(--motion-ease-standard);
+}
+.track[aria-checked="true"] { justify-content: flex-end; background: var(--accent-default); }
+.track:focus-visible { outline: 2px solid var(--text-primary); outline-offset: var(--space-2); }
+.knob { width: 27px; height: 27px; border-radius: var(--radius-full); background: var(--text-primary); }
+.track[aria-checked="true"] .knob { background: var(--text-on-accent); }

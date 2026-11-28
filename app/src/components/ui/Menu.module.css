@@ -1,0 +1,27 @@
+.menu {
+  display: flex;
+  flex-direction: column;
+  min-width: 280px;
+  max-width: calc(100vw - 2 * var(--gutter));
+  padding: var(--space-4) 0;
+  border: 1px solid var(--border-glass-strong);
+  border-radius: var(--radius-xl);
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-14);
+  padding: var(--space-14) var(--space-16);
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.item:focus-visible { outline: none; background: var(--fill-glass); }
+.item:active { background: var(--fill-glass); }
+.danger { color: var(--status-danger); }
+.icon { flex: none; width: 20px; height: 20px; }
+.info { display: flex; flex: 1; flex-direction: column; gap: var(--space-2); }
+.sub { color: var(--text-secondary); }

@@ -1,0 +1,22 @@
+/* Covers the screen above the nav (Figma: veil 393 × 756, nav 96). */
+.overlay { position: fixed; inset: 0 0 calc(var(--space-10) + var(--layout-tab-item) + var(--space-safe-bottom)); z-index: 9; }
+.veil { position: absolute; inset: 0; background: var(--shade-35); }
+.stage { position: absolute; left: 50%; bottom: var(--space-28); width: 89px; height: 117px; translate: -50% 0; }
+
+.card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-10);
+  padding: 0;
+  border: 1px solid var(--border-glass-strong);
+  border-radius: var(--radius-lg);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.card:focus-visible { outline: 2px solid var(--text-primary); outline-offset: var(--space-2); }
+.icon { width: 28px; height: 28px; }

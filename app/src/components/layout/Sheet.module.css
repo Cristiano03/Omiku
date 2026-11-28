@@ -1,0 +1,33 @@
+.layer { position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-end; justify-content: center; }
+.dim { position: absolute; inset: 0; background: var(--shade-35); }
+
+.sheet {
+  position: relative;
+  width: 100%;
+  max-height: calc(100dvh - var(--layout-status-bar));
+  overflow-y: auto;
+  padding: var(--space-12) calc(var(--gutter) + env(safe-area-inset-right)) var(--space-safe-bottom) calc(var(--gutter) + env(safe-area-inset-left));
+  border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+  background: var(--bg-sheet);
+  box-shadow: inset 0 1px 0 var(--border-subtle);
+  outline: none;
+  touch-action: none;
+}
+.grabberRow { display: flex; justify-content: center; padding-bottom: var(--space-18); }
+.grabber { width: 40px; height: 5px; border-radius: var(--radius-full); background: var(--fill-inactive); }
+.subtitle { color: var(--text-secondary); }
+
+/* From 600 px: centred dialog, 480 wide, all corners rounded, no grabber. */
+.dialog {
+  position: relative;
+  align-self: center;
+  width: 480px;
+  max-width: calc(100% - 2 * var(--space-32));
+  max-height: calc(100dvh - 2 * var(--space-32));
+  overflow-y: auto;
+  padding: var(--space-24) var(--space-20);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2xl);
+  background: var(--bg-sheet);
+  outline: none;
+}

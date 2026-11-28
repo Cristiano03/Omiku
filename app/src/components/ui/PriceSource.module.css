@@ -1,0 +1,3 @@
+.link { display: inline-flex; flex: none; align-items: center; gap: var(--space-2); color: var(--text-tertiary); text-decoration: none; }
+.link:focus-visible { outline: 2px solid var(--text-primary); border-radius: var(--radius-xs); }
+.icon { width: 12px; height: 12px; }

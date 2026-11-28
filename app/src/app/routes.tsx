@@ -5,6 +5,10 @@ import { DetailLayout } from "./layouts/DetailLayout";
 import { Placeholder } from "./Placeholder";
 
 // shortcut: every screen is a Placeholder with its title; each one is replaced by its feature page as we build it.
+// Component gallery: development and test links only. Vite replaces the flag at build time, so the
+// launch build drops it (and its file) entirely.
+const showcase = import.meta.env.DEV || import.meta.env.VITE_SHOWCASE === "1";
+
 const page = (path: string, title: string): RouteObject => ({ path, element: <Placeholder title={title} /> });
 
 export const router = createBrowserRouter([
@@ -20,6 +24,7 @@ export const router = createBrowserRouter([
       page("/friends/list", "Your friends"),
       page("/friends/search", "Find players"),
       page("/friends/exchanges", "Exchanges"),
+      ...(showcase ? [{ path: "/components", lazy: async () => ({ Component: (await import("./showcase/Showcase")).Showcase }) }] : []),
     ],
   },
   {
@@ -57,6 +62,7 @@ export const router = createBrowserRouter([
       page("/play/lookup", "Look up"),
       page("/play/recap", "Recap"),
       page("/join/:gameId", "Join"),
+      ...(showcase ? [{ path: "/components/detail", lazy: async () => ({ Component: (await import("./showcase/Showcase")).ShowcaseDetail }) }] : []),
       page("*", "Not found"),
     ],
   },
