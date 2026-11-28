@@ -1,0 +1,12 @@
+{
+  "ignoreFiles": ["src/design/**"],
+  "rules": {
+    "color-no-hex": true,
+    "color-named": "never",
+    "function-disallowed-list": ["rgb", "rgba", "hsl", "hsla", "oklch"],
+    "declaration-property-value-disallowed-list": {
+      "/^(padding|margin|gap|row-gap|column-gap|inset|top|right|bottom|left|border-radius|border-.*-radius)/": ["/(?<![\\w.-])(?!1px\\b)\\d*\\.?\\d+px\\b/"],
+      "/^(transition|animation)/": ["/(?<![\\w.-])\\d*\\.?\\d+m?s\\b/"]
+    }
+  }
+}

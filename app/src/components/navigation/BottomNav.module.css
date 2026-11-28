@@ -1,0 +1,57 @@
+/* Figma Nav (35:199): pad 10 top, 12 left, 13 right (12 + 1 hairline), gap 12, height 10 + 52 + safe-bottom. */
+.nav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  column-gap: var(--space-12);
+  align-items: center;
+  padding: var(--space-10) calc(var(--space-12) + var(--space-1) + env(safe-area-inset-right))
+    var(--space-safe-bottom) calc(var(--space-12) + env(safe-area-inset-left));
+  background: var(--bg-nav);
+  box-shadow: inset 0 1px 0 var(--border-subtle); /* Figma stroke is inside: the bar stays 96 tall */
+  -webkit-backdrop-filter: blur(var(--blur-glass-nav));
+  backdrop-filter: blur(var(--blur-glass-nav));
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: var(--layout-tab-item);
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+.tab[aria-current="page"] { color: var(--text-primary); }
+.tab:focus-visible { outline: 2px solid var(--text-primary); outline-offset: calc(-1 * var(--space-2)); border-radius: var(--radius-sm); }
+
+/* Icon box 36, glyph 24 centred */
+.icon { margin: var(--space-6); }
+
+.actionSlot { position: relative; height: var(--layout-tab-item); }
+.notch {
+  position: absolute;
+  left: 50%;
+  top: calc(-1 * var(--space-24));
+  width: 74.2px;
+  height: 15px;
+  translate: -50% 0;
+  overflow: visible;
+}
+.notchFill { fill: var(--bg-nav); }
+.notchLine { fill: none; stroke: var(--border-subtle); stroke-width: 1; }
+
+/* Button 60 × 60, 17 above the slot top */
+.action {
+  position: absolute;
+  left: 50%;
+  top: calc(-1 * (var(--space-16) + var(--space-1)));
+  translate: -50% 0;
+}
+
+@media (min-width: 600px) {
+  .nav { display: none; }
+}

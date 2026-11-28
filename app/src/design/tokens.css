@@ -1,0 +1,457 @@
+/* ==========================================================================
+   Omiku · design tokens
+   Generated from the Figma file (local variables, text/effect/paint styles).
+   Every Figma variable has WEB code syntax = the CSS variable below,
+   so the names in Figma Dev Mode match this file 1:1.
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,500;0,600;0,800;1,600&display=swap");
+
+:root {
+  color-scheme: dark;
+
+  /* Palette: Onice +. */
+
+  /* ---------- Theme (personal: the player picks it) ---------- */
+  /* Default = Neutral. Switch with <html data-theme="white | blue | black | red | green">. */
+  --theme-accent: #dfe1e4;
+  --theme-accent-pressed: #c5c8cd;
+  --theme-accent-tint: #2e333c;
+  --theme-on-accent: var(--bg-app);
+  --theme-card: var(--bg-tile);
+
+  /* ---------- Colors ---------- */
+  --bg-app: #14161a;
+  --bg-surface: #1c1f25;
+  --bg-control: #23272e;
+  --bg-sheet: #1f2229;
+  --bg-tile: #262a31;
+  --bg-chip: #2b2f37;
+  --bg-glass: #14161ab8;
+  --bg-nav: #14161aeb;
+  --bg-app-clear: #14161a00; /* bg-app at 0%: the far end of every screen fade */
+  --bg-tile-clear: #262a3100;
+
+  --text-primary: #e5e6e9;
+  --text-secondary: #a3a8b1;
+  --text-tertiary: #8c929d;
+  --text-disabled: #535861;
+  --text-on-accent: var(--theme-on-accent);
+  --text-on-accent-secondary: #4a4a40;
+  --text-on-deck-secondary: #e4e7ea;
+
+  --accent-default: var(--theme-accent);
+  --accent-pressed: var(--theme-accent-pressed);
+  --accent-tint: var(--theme-accent-tint);
+
+  --status-warning: #ffb45b;
+  --status-warning-tint: #352e25;
+  --status-warning-border: #453829;
+  --status-danger: #ff6b5d;
+  --status-danger-tint: #352325;
+
+  --border-subtle: #21242b;
+  --border-on-surface: #282c34;
+  --border-strong: #30353f;
+  --border-card: #08090a;
+  --border-glass: #ffffff0f;
+  --border-glass-strong: #ffffff24;
+  --border-glass-subtle: #ffffff1f;
+
+  --fill-inactive: #3d434f;
+  --fill-glass: #ffffff12;
+
+  --shade-25: #00000040;
+  --shade-30: #0000004d;
+  --shade-32: #00000052;
+  --shade-35: #00000059;
+
+  --overlay-hit-area: transparent; /* Figma uses #00000003 only to catch taps */
+
+  --brand-card: #b69bff; /* outside the app only (icon, store, social); flat fallback */
+  --brand-card-start: #9b77fe;
+  --brand-card-end: #6d38fd;
+  --brand-card-gradient: linear-gradient(135deg, var(--brand-card-start), var(--brand-card-end)); /* logo card on Splash, Welcome, Sign up, Log in */
+
+  /* Mana */
+  --mana-white: #ffe990;
+  --mana-blue: #6ac6ff;
+  --mana-black: #9487aa;
+  --mana-red: #ff7b67;
+  --mana-green: #8ed864;
+  --mana-colorless: #cfc0bd;
+  --mana-glyph: #1d1d1b;
+
+  --mana-vivid-white: #ffdc68;
+  --mana-vivid-blue: #3eaffc;
+  --mana-vivid-black: #83759f;
+  --mana-vivid-red: #ff5f47;
+  --mana-vivid-green: #6fd24a;
+
+  --mana-deep-white: #685119;
+  --mana-deep-blue: #0e3a64;
+  --mana-deep-black: #292436;
+  --mana-deep-red: #621a0f;
+  --mana-deep-green: #1b4b14;
+
+  --mana-dim-white: #6c6647;
+  --mana-dim-blue: #3f6a85;
+  --mana-dim-black: #514f62;
+  --mana-dim-red: #844741;
+  --mana-dim-green: #4f7243;
+  --mana-dim-colorless: #6c696b;
+
+  --mana-tint-white: #32332c;
+  --mana-tint-blue: #202e38;
+  --mana-tint-black: #1e1f27;
+  --mana-tint-red: #322526;
+  --mana-tint-green: #232f26;
+  --mana-tint-colorless: #2c2e31;
+
+  /* Deck colours (user-selectable; white text keeps >= 4.5:1) */
+  --deck-blue: #2b67a5;
+  --deck-purple: #59469d;
+  --deck-red: #b23d31;
+  --deck-green: #3b7137;
+  --deck-gold: #7b631e;
+  --deck-teal: #2c706d;
+  --deck-slate: #4a5a6b;
+  --deck-rose: #9e4470;
+
+  --deck-sleeve-blue: #7ca3c9;
+  --deck-sleeve-purple: #968abe;
+  --deck-sleeve-red: #cc857e;
+  --deck-sleeve-green: #8cb389;
+  --deck-sleeve-gold: #b9a777;
+  --deck-sleeve-teal: #81b2af;
+  --deck-sleeve-slate: #8c969f;
+  --deck-sleeve-rose: #be89a3;
+
+  --deck-sleeve-back-blue: #2a5884;
+  --deck-sleeve-back-purple: #463c77;
+  --deck-sleeve-back-red: #833730;
+  --deck-sleeve-back-green: #3c6a3c;
+  --deck-sleeve-back-gold: #6f5e28;
+  --deck-sleeve-back-teal: #306a68;
+  --deck-sleeve-back-slate: #3c4a56;
+  --deck-sleeve-back-rose: #743c5a;
+
+  /* ---------- Gradients (paint styles) ---------- */
+  /* Figma transform = 135deg, top-left -> bottom-right */
+  --gradient-mana-white: linear-gradient(135deg, var(--mana-vivid-white), var(--mana-deep-white));
+  --gradient-mana-blue: linear-gradient(135deg, var(--mana-vivid-blue), var(--mana-deep-blue));
+  --gradient-mana-black: linear-gradient(135deg, var(--mana-vivid-black), var(--mana-deep-black));
+  --gradient-mana-red: linear-gradient(135deg, var(--mana-vivid-red), var(--mana-deep-red));
+  --gradient-mana-green: linear-gradient(135deg, var(--mana-vivid-green), var(--mana-deep-green));
+
+  /* Profile card: one fill for everyone, coloured by the owner's theme (set data-theme on the card). */
+  /* Light from above; the card spans 0.25–0.85 of the Figma gradient, so the ends never reach full white/black. */
+  --profile-sheen: linear-gradient(180deg, rgb(255 255 255 / .08) 0%, transparent 42%, rgb(0 0 0 / .196) 100%);
+  --profile-card: var(--profile-sheen), var(--theme-card);
+  /* Deck box sheen (diagonal), deck boxes only. */
+  --sheen: linear-gradient(135deg, rgb(255 255 255 / .16) 0%, rgb(255 255 255 / 0) 60%, rgb(0 0 0 / .28) 100%);
+
+  /* ---------- Spacing ---------- */
+  --space-1: 1px; /* hairline: evens out odd-width rows so they centre on whole pixels */
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-18: 18px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-28: 28px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-80: 80px;
+  --space-safe-bottom: max(34px, env(safe-area-inset-bottom));
+  /* Screen side margin: the line nothing may cross. Phone = space/20. Tablet/desktop override it per breakpoint. */
+  --gutter: var(--space-20);
+
+  /* ---------- Layout ---------- */
+  /* Phone values here; Tablet and Desktop values = Figma Spacing modes, set in the media queries right after :root. */
+  --layout-status-bar: 62px;   /* use env(safe-area-inset-top) in the PWA */
+  --layout-header: 112px;      /* top padding of scroll content under the floating header */
+  --layout-bottom-bar: 137px;  /* bottom padding of scroll content (clears nav 96 / action bar 99) */
+  --layout-tab-item: 52px;     /* nav = 10 + 52 + safe-bottom(34) = 96 */
+
+  /* ---------- Radius ---------- */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
+  --radius-full: 999px;
+  --radius-chip: 14px; /* commander damage chip (44 px tall) */
+
+  /* ---------- Effects (effect styles) ---------- */
+  /* Figma background-blur radius = 2 x CSS blur(): Figma 24 -> blur(12px) */
+  --blur-glass: 12px;      /* Glass/Blur 24 */
+  --blur-glass-nav: 9px;   /* Glass/Blur 18 · Nav */
+  --shadow-card-lift: 0 22px 40px rgb(0 0 0 / 0.6);
+  --shadow-thumb: 0 4px 8px rgb(0 0 0 / 0.4);
+
+  /* ---------- Motion (CSS side; see motion.ts for Motion/React) ---------- */
+  --motion-duration-fast: 200ms;
+  --motion-duration-quick: 240ms;
+  --motion-duration-base: 300ms;
+  --motion-duration-swipe: 340ms;
+  --motion-duration-push: 350ms;
+  --motion-duration-sheet-in: 380ms;
+  --motion-duration-sheet-out: 500ms;
+  --motion-ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-ease-enter: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --motion-ease-emphasized: cubic-bezier(0.32, 0.72, 0, 1);
+  --motion-ease-tilt: cubic-bezier(0.19, 0, 0, 1);
+  --motion-ease-out: ease-out;
+  --motion-screen-utility: 150ms; /* Tier 3 utility screens: cross-fade only */
+  --motion-game-label-rise: 8px;
+  --motion-game-label-duration: 320ms;
+  --motion-game-toggle: 240ms;
+  --motion-game-roll-hold: 1500ms;
+  --motion-splash-o-in: 260ms;
+  --motion-splash-card-delay: 200ms;
+  --motion-splash-card-pop: 340ms;
+  --motion-splash-card-rise: 12;
+  --motion-splash-card-tilt: 13deg;
+  --motion-splash-card-land: 220ms;
+  --motion-splash-card-bounce: 0.2;
+  --motion-splash-slide: 310ms;
+  --motion-splash-letter-stagger: 0ms;
+  --motion-splash-hold: 220ms;
+  /* ---------- Counters (game table) ----------
+     Own colours, same in both palettes. OKLCH chroma = average of the deck colours (0.114), so they read as saturated as the rest of the app; tax and auto are muted slates. White text on every tile is >= 4.6:1.
+     No two counters on the same card page share a colour family. */
+  --counter-poison: #3b712e;  --counter-poison-glyph: #26561b;
+  --counter-energy: #816000;  --counter-energy-glyph: #644800;
+  --counter-experience: #2868a3;  --counter-experience-glyph: #154e81;
+  --counter-radiation: #047168;  --counter-radiation-glyph: #00564e;
+  --counter-tax: #53677b;  --counter-tax-glyph: #3d4d5f;
+  --counter-monarch: #78569d;  --counter-monarch-glyph: #5d3f7d;
+  --counter-initiative: #a04c42;  --counter-initiative-glyph: #7f362e;
+  --counter-day: #9a541b;  --counter-day-glyph: #793d06;
+  --counter-night: #5560a8;  --counter-night-glyph: #3f4886;
+  --counter-blessing: #984a72;  --counter-blessing-glyph: #783558;
+  --counter-ring: #776304;  --counter-ring-glyph: #5c4a00;
+  --counter-speed: #086f82;  --counter-speed-glyph: #005465;
+  --counter-partner: #05744b;  --counter-partner-glyph: #005936;
+  --counter-auto: #50687a;  --counter-auto-glyph: #3a4f5e;
+}
+
+/* ---------- Spacing modes (Figma "Spacing" collection: Phone / Tablet / Desktop) ---------- */
+/* Tablet: width >= 600 (side rail, no bottom nav). */
+@media (min-width: 600px) {
+  :root {
+    --layout-status-bar: 40px;   /* status bar 24 + 16; use env(safe-area-inset-top) in the PWA */
+    --layout-header: 104px;
+    --rail-width: 218px;
+    --grid-margin: 32px;
+    --grid-gutter: 24px;
+    --layout-bottom-bar: 118px;
+    --space-safe-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+}
+/* Desktop: wide screen with a mouse or trackpad. */
+@media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
+  :root {
+    --layout-bottom-bar: 110px;
+    --space-safe-bottom: 12px;
+  }
+}
+
+/* ---------- Theme modes (Figma "Theme" collection) ---------- */
+[data-theme="white"]  { --theme-accent: #c4b58d; --theme-accent-pressed: #b7a472; --theme-accent-tint: #302d1d;  --theme-card: var(--deck-gold); }
+[data-theme="blue"]   { --theme-accent: #95b4d4; --theme-accent-pressed: #7ca3c9; --theme-accent-tint: #1b2c3e;  --theme-card: var(--deck-blue); }
+[data-theme="black"]  { --theme-accent: #b1a8cf; --theme-accent-pressed: #9c92c2; --theme-accent-tint: #25233a;  --theme-card: var(--deck-purple); }
+[data-theme="red"]    { --theme-accent: #d7a19b; --theme-accent-pressed: #cd8983; --theme-accent-tint: #3a2122;  --theme-card: var(--deck-red); }
+[data-theme="green"]  { --theme-accent: #9bbd98; --theme-accent-pressed: #85ae81; --theme-accent-tint: #203225;  --theme-card: var(--deck-green); }
+/* Personal themes also tint surfaces, borders and text toward the chosen colour (Figma Theme collection, theme/bg-*, theme/text-*).
+   Text stays near-white with a faint hint of the theme; contrast ≥ 4.5:1 in every theme. */
+[data-theme="white"] {
+  --bg-app: #1b1913;
+  --bg-surface: #26231b;
+  --bg-control: #2f2c22;
+  --bg-sheet: #2a271e;
+  --bg-tile: #322f25;
+  --bg-chip: #393529;
+  --bg-glass: #1b1913b8;
+  --bg-nav: #1b1913eb;
+  --bg-app-clear: #1b191300;
+  --bg-tile-clear: #322f2500;
+  --border-subtle: #2c2920;
+  --border-on-surface: #353227;
+  --border-strong: #403c2f;
+  --border-card: #0a0a08;
+  --fill-inactive: #514c3b;
+  --text-primary: #ece9e2;
+  --text-secondary: #bbb399;
+  --text-tertiary: #aa9f7f;
+  --text-disabled: #6c6348;
+  --text-on-deck-secondary: #ece9e2;
+}
+[data-theme="blue"] {
+  --bg-app: #11171d;
+  --bg-surface: #192028;
+  --bg-control: #1f2832;
+  --bg-sheet: #1b232d;
+  --bg-tile: #212b36;
+  --bg-chip: #25303d;
+  --bg-glass: #11171db8;
+  --bg-nav: #11171deb;
+  --bg-app-clear: #11171d00;
+  --bg-tile-clear: #212b3600;
+  --border-subtle: #1d252f;
+  --border-on-surface: #232d39;
+  --border-strong: #2a3745;
+  --border-card: #07090b;
+  --fill-inactive: #354557;
+  --text-primary: #e2e7ec;
+  --text-secondary: #97a9bd;
+  --text-tertiary: #7f94ad;
+  --text-disabled: #46596e;
+  --text-on-deck-secondary: #e2e7ec;
+}
+[data-theme="black"] {
+  --bg-app: #16131b;
+  --bg-surface: #201b26;
+  --bg-control: #272130;
+  --bg-sheet: #231e2a;
+  --bg-tile: #2a2433;
+  --bg-chip: #30283a;
+  --bg-glass: #16131bb8;
+  --bg-nav: #16131beb;
+  --bg-app-clear: #16131b00;
+  --bg-tile-clear: #2a243300;
+  --border-subtle: #251f2d;
+  --border-on-surface: #2d2636;
+  --border-strong: #362e41;
+  --border-card: #09070b;
+  --fill-inactive: #443953;
+  --text-primary: #e6e2ec;
+  --text-secondary: #aea1c0;
+  --text-tertiary: #9988b0;
+  --text-disabled: #57486c;
+  --text-on-deck-secondary: #e6e2ec;
+}
+[data-theme="red"] {
+  --bg-app: #1b1413;
+  --bg-surface: #261c1b;
+  --bg-control: #2f2322;
+  --bg-sheet: #2a1f1e;
+  --bg-tile: #322525;
+  --bg-chip: #392a29;
+  --bg-glass: #1b1413b8;
+  --bg-nav: #1b1413eb;
+  --bg-app-clear: #1b141300;
+  --bg-tile-clear: #32252500;
+  --border-subtle: #2c2120;
+  --border-on-surface: #352827;
+  --border-strong: #40302f;
+  --border-card: #0a0808;
+  --fill-inactive: #513c3b;
+  --text-primary: #ece3e2;
+  --text-secondary: #bea09e;
+  --text-tertiary: #ae8885;
+  --text-disabled: #6c4a48;
+  --text-on-deck-secondary: #ece3e2;
+}
+[data-theme="green"] {
+  --bg-app: #141a16;
+  --bg-surface: #1c251f;
+  --bg-control: #232e27;
+  --bg-sheet: #1f2922;
+  --bg-tile: #26312a;
+  --bg-chip: #2b372f;
+  --bg-glass: #141a16b8;
+  --bg-nav: #141a16eb;
+  --bg-app-clear: #141a1600;
+  --bg-tile-clear: #26312a00;
+  --border-subtle: #212b24;
+  --border-on-surface: #28342c;
+  --border-strong: #303f35;
+  --border-card: #080a09;
+  --fill-inactive: #3d4f43;
+  --text-primary: #e3ebe6;
+  --text-secondary: #9bb9a5;
+  --text-tertiary: #81a88e;
+  --text-disabled: #4a6a55;
+  --text-on-deck-secondary: #e3ebe6;
+}
+/* --theme-on-accent = var(--bg-app) in every mode.
+   Themes are personal (White, Blue, Black, Red, Green, or Neutral) and apply to every route;
+   profile cards set data-theme from their owner. */
+
+/* ---------- Counter tiles (Figma collections "Counter" + "Counter State") ----------
+   <div class="counter-tile" data-counter="initiative" data-state="on|off"> */
+[data-counter] { --counter-tile-fill: var(--counter-monarch); --counter-state-icon: var(--text-primary); }
+[data-counter="poison"] { --counter-tile-fill: var(--counter-poison); }
+[data-counter="energy"] { --counter-tile-fill: var(--counter-energy); }
+[data-counter="experience"] { --counter-tile-fill: var(--counter-experience); }
+[data-counter="radiation"] { --counter-tile-fill: var(--counter-radiation); }
+[data-counter="tax"] { --counter-tile-fill: var(--counter-tax); }
+[data-counter="monarch"] { --counter-tile-fill: var(--counter-monarch); }
+[data-counter="initiative"] { --counter-tile-fill: var(--counter-initiative); }
+[data-counter="day"] { --counter-tile-fill: var(--counter-day); }
+[data-counter="night"] { --counter-tile-fill: var(--counter-night); }
+[data-counter="blessing"] { --counter-tile-fill: var(--counter-blessing); }
+[data-counter="ring"] { --counter-tile-fill: var(--counter-ring); }
+[data-counter="speed"] { --counter-tile-fill: var(--counter-speed); }
+[data-counter="partner"] { --counter-tile-fill: var(--counter-partner); }
+[data-counter="auto"] { --counter-tile-fill: var(--counter-auto); }
+[data-counter][data-state="off"] { --counter-tile-fill: var(--bg-control); --counter-state-icon: var(--text-tertiary); }
+
+/* ---------- Typography (text styles) ----------
+   Figma line-height "Auto" for Albert Sans = 1.2 (measured on every style).
+   Letter spacing: Figma % -> em. */
+html { font-family: "Albert Sans", system-ui, sans-serif; background: var(--bg-app); color: var(--text-primary); -webkit-font-smoothing: antialiased; }
+
+.t-display        { font: 800 48px/1.2 "Albert Sans"; letter-spacing: -0.03em; }
+.t-number         { font: 800 34px/1.2 "Albert Sans"; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.t-title-xl       { font: 800 30px/1.2 "Albert Sans"; letter-spacing: -0.01em; }
+.t-title-l        { font: 800 26px/1.2 "Albert Sans"; letter-spacing: -0.01em; }
+.t-title-m        { font: 800 22px/1.2 "Albert Sans"; letter-spacing: -0.01em; }
+.t-title-s        { font: 800 20px/1.2 "Albert Sans"; letter-spacing: -0.01em; }
+.t-title-xs       { font: 800 19px/1.2 "Albert Sans"; letter-spacing: -0.01em; }
+.t-title-2xs      { font: 800 16px/1.2 "Albert Sans"; letter-spacing: -0.01em; }
+.t-subtitle-l     { font: 600 24px/1.2 "Albert Sans"; }
+.t-subtitle-m     { font: 600 18px/1.2 "Albert Sans"; }
+.t-body-l         { font: 600 16px/1.2 "Albert Sans"; }
+.t-body-m         { font: 600 15px/1.2 "Albert Sans"; }
+.t-body-s         { font: 600 14px/1.2 "Albert Sans"; }
+.t-body-s-medium  { font: 500 14px/1.2 "Albert Sans"; }
+.t-body-xs        { font: 600 13px/1.2 "Albert Sans"; }
+.t-body-xs-italic { font: italic 600 13px/1.2 "Albert Sans"; }
+.t-caption        { font: 600 12px/1.2 "Albert Sans"; }
+.t-micro          { font: 600 11px/1.2 "Albert Sans"; }
+.t-micro-xs       { font: 600 10px/1.2 "Albert Sans"; }
+.t-counter-life   { font: 800 76px/1 "Albert Sans"; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.t-credit         { font: 600 8px/1.2 "Albert Sans"; letter-spacing: 0.01em; } /* artist + copyright under art crops only */
+
+/* ---------- Glass helper ---------- */
+.glass {
+  background: var(--bg-glass);
+  -webkit-backdrop-filter: blur(var(--blur-glass));
+  backdrop-filter: blur(var(--blur-glass));
+}
+
+/* ---------- Layout guardrails (margins can't be crossed) ---------- */
+/* Every screen renders inside .screen. Components never add their own outer side margins. */
+.screen {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  padding-inline: calc(var(--gutter) + env(safe-area-inset-left)) calc(var(--gutter) + env(safe-area-inset-right));
+  overflow-x: clip;
+}
+/* Full-bleed elements (hero art, carousels) opt out on purpose */
+.full-bleed { margin-inline: calc(-1 * var(--gutter)); }
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+h1, h2, h3, p, span, label, button, a { overflow-wrap: anywhere; }
+img, svg, video, canvas { max-width: 100%; height: auto; }

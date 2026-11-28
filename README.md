@@ -14,6 +14,8 @@ frontend/   React + TypeScript + Vite (il sito)
 supabase/   schema.sql: tabelle, regole di sicurezza (RLS) e funzioni, da eseguire una volta nel SQL Editor
 tests/      prove dello schema e delle operazioni su un PostgreSQL temporaneo
 docs/       specifica, architettura, operazioni, pubblicazione, telefono, scanner
+app/        Omiku: la nuova app (React 19 + Motion) dal pacchetto di consegna e da Figma. In costruzione:
+            npm install --prefix app · npm run dev --prefix app (http://127.0.0.1:5175) · npm run check --prefix app
 backend/    vecchio server per il Mac (non più usato dal sito): contiene il database locale
 ```
 

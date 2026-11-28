@@ -1,0 +1,7 @@
+.tabs,
+.detail {
+  min-height: 100dvh;
+  padding-top: var(--layout-header);
+}
+.tabs { padding-bottom: var(--layout-bottom-bar); }
+.detail { padding-bottom: var(--space-safe-bottom); }
