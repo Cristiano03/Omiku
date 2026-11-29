@@ -21,6 +21,7 @@ export type DeckSummary = {
   commanders: string;
   color: DeckColor;
   pinned: boolean;
+  missing: number; // cards not reserved yet (physical decks)
   art: string | null; // commander art crop
   artPrintingId: string | null; // to credit the artist (Art Credits)
 };
@@ -77,6 +78,7 @@ const listRow = z.object({
   archived: z.boolean(),
   updated_at: z.string(),
   cards: z.number(),
+  assigned: z.number().optional(),
   ci: z.array(z.string()).nullable(),
   commanders: z.string(),
 });
@@ -114,6 +116,7 @@ export async function listDecks(): Promise<DeckSummary[]> {
       archived: r.archived,
       updatedAt: r.updated_at,
       cards: r.cards,
+      missing: r.mode === "physical" ? Math.max(0, r.cards - (r.assigned ?? r.cards)) : 0,
       colors: ci,
       commanders: r.commanders,
       color: s?.box_color ?? suggestedColor(ci),
@@ -190,6 +193,7 @@ export async function getDeck(id: number): Promise<Deck> {
     archived: d.archived,
     updatedAt: d.updated_at,
     cards: rows.reduce((n, r) => n + r.qty, 0),
+    missing: d.mode === "physical" ? rows.reduce((n, r) => n + Math.max(0, r.qty - r.inDeck), 0) : 0,
     colors: ci,
     commanders: commanders.map((r) => r.name).join(" + "),
     color: d.box_color ?? suggestedColor(ci),

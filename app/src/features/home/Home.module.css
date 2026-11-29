@@ -1,1 +1,45 @@
 .home { display: flex; flex-direction: column; gap: var(--space-28); }
+.loading { display: flex; justify-content: center; padding: var(--space-48) 0; color: var(--text-secondary); }
+.muted { color: var(--text-secondary); }
+.warn { color: var(--status-warning); }
+.value { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-12); }
+.valueText { display: flex; flex-direction: column; gap: var(--space-4); }
+.amount { display: flex; align-items: baseline; gap: var(--space-4); }
+
+.featured { display: flex; flex-direction: column; align-items: center; gap: var(--space-10); text-align: center; }
+.fan { position: relative; display: grid; place-items: center; width: 100%; height: 300px; }
+.back { position: absolute; width: 150px; border-radius: var(--radius-md); opacity: 0.6; }
+.left { transform: translateX(-38%) rotate(-8deg) scale(0.92); }
+.right { transform: translateX(38%) rotate(8deg) scale(0.92); }
+.front { position: relative; z-index: 1; width: 196px; padding: 0; border: 0; border-radius: var(--radius-lg); background: none; cursor: pointer; touch-action: pan-y; }
+.front img { display: block; width: 100%; border-radius: var(--radius-lg); box-shadow: 0 var(--space-12) var(--space-32) var(--shade-35); }
+.front:focus-visible { outline: 2px solid var(--text-primary); outline-offset: var(--space-4); }
+.featuredName { display: flex; flex-direction: column; }
+.badges { display: flex; gap: var(--space-8); }
+
+.shortcut { display: flex; align-items: center; gap: var(--space-14); padding: var(--space-14) var(--space-16); border: 1px solid var(--border-on-surface); border-radius: var(--radius-xl); background: var(--bg-surface); color: var(--text-primary); text-decoration: none; }
+.shortcut:focus-visible, .deck:focus-visible, .newDeck:focus-visible, .recent:focus-visible { outline: 2px solid var(--text-primary); outline-offset: var(--space-2); }
+.dot { flex: none; width: 36px; height: 36px; border-radius: var(--radius-full); background: var(--status-warning); }
+.icon { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-md); background: var(--bg-control); }
+.icon svg { width: 20px; height: 20px; }
+.shortcutText { display: flex; flex: 1; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.chevron { flex: none; width: 20px; height: 20px; color: var(--text-tertiary); }
+.links { display: flex; flex-direction: column; gap: var(--space-12); }
+
+.identity { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-16); border-radius: var(--radius-xl); background: var(--bg-surface); }
+.identityHead { display: flex; align-items: baseline; justify-content: space-between; }
+.identityValue { display: flex; align-items: baseline; gap: var(--space-10); }
+.bars { display: flex; gap: var(--space-4); }
+.barButton { display: flex; flex-basis: 0; flex-direction: column; align-items: center; gap: var(--space-6); min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.bar { width: 100%; height: 8px; border-radius: var(--radius-full); opacity: 0.45; }
+.barButton[aria-checked="true"] .bar { height: 20px; opacity: 1; }
+.barButton:focus-visible { outline: 2px solid var(--text-primary); outline-offset: var(--space-2); border-radius: var(--radius-xs); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8); }
+
+.section { display: flex; flex-direction: column; gap: var(--space-12); }
+.shelf { display: flex; gap: var(--space-12); margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); overflow-x: auto; scrollbar-width: none; }
+.deck { flex: none; width: 150px; border-radius: var(--radius-xl); }
+.newDeck { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-6); width: 110px; border: 1px dashed var(--border-strong); border-radius: var(--radius-xl); color: var(--text-secondary); text-decoration: none; }
+.plus { width: 20px; height: 20px; }
+.recent { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-10) 0; color: var(--text-primary); text-decoration: none; box-shadow: inset 0 -1px 0 var(--border-on-surface); }
+.thumb { flex: none; width: 40px; height: 56px; border-radius: var(--radius-xs); background: var(--bg-chip); object-fit: cover; }

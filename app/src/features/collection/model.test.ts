@@ -4,7 +4,7 @@ import { DEFAULT_FILTERS, activeFilters, colorMatch, filterCopies, readFilters, 
 
 const row = (p: Partial<CopyGroup>): CopyGroup => ({
   id: 1, printingId: "p1", name: "Card", set: "c18", number: "1", lang: "en", finish: "nonfoil", condition: "NM", note: null,
-  qty: 1, free: 1, inDecks: 0, rarity: "rare", image: null, typeLine: "Creature", colors: [], manaValue: 1, priceEur: 1, addedAt: "2026-01-01", ...p,
+  qty: 1, free: 1, inDecks: 0, rarity: "rare", image: null, typeLine: "Creature", colors: [], manaValue: 1, priceEur: 1, priceAt: null, addedAt: "2026-01-01", ...p,
 });
 
 describe("collection model", () => {

@@ -28,6 +28,7 @@ export type CopyGroup = {
   colors: ManaColor[]; // colour identity
   manaValue: number;
   priceEur: number | null; // one copy
+  priceAt: string | null; // when the price was read
   addedAt: string;
 };
 
@@ -87,6 +88,7 @@ const listRow = z.object({
   color_identity: z.array(z.string()).nullable(),
   cmc: z.number().nullable(),
   price: z.number().nullable(),
+  price_at: z.string().nullable().optional(),
   created_at: z.string(),
 });
 
@@ -111,6 +113,7 @@ export async function listCollection(): Promise<CopyGroup[]> {
     colors: colors(r.color_identity),
     manaValue: r.cmc ?? 0,
     priceEur: r.price,
+    priceAt: r.price_at ?? null,
     addedAt: r.created_at,
   }));
 }
@@ -234,4 +237,10 @@ export async function importToWishlist(rows: ImportRow[]): Promise<number> {
   await ensureInCatalog(...rows.map((r) => r.printingId));
   for (const r of rows) await rpc("wishlist_add", { p_oracle: r.oracleId, p_qty: r.qty });
   return rows.reduce((n, r) => n + r.qty, 0);
+}
+
+/** Fresh Cardmarket prices from Scryfall for these printings (75 per server call). */
+export async function refreshPrices(printingIds: string[]) {
+  const ids = [...new Set(printingIds)];
+  for (let i = 0; i < ids.length; i += 75) await rpc("catalog_refresh", { p_printings: ids.slice(i, i + 75) });
 }

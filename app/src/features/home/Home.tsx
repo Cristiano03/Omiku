@@ -1,10 +1,10 @@
 import { Navigate, useNavigate } from "react-router";
 import { Screen } from "../../app/layouts/Screen";
-import { Placeholder } from "../../app/Placeholder";
 import { AppHeader } from "../../components/layout/AppHeader";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { requireAccount } from "../auth/AccountNeeded";
 import { useAccount } from "../auth/account";
+import { SignedInHome } from "./SignedInHome";
 import styles from "./Home.module.css";
 
 /** Home. First run goes to Welcome; a guest sees Home · Guest. */
@@ -13,8 +13,7 @@ export function Home() {
   const navigate = useNavigate();
   if (account.status === "loading") return null;
   if (account.status === "new") return <Navigate to="/welcome" replace />;
-  // shortcut: the signed-in Home is built in step 8 (Home); until then its placeholder.
-  if (account.status === "account") return <Placeholder title="Home" />;
+  if (account.status === "account") return <SignedInHome />;
   return (
     <Screen>
       <div className={styles.home}>
