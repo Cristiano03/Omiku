@@ -1,0 +1,13 @@
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--bg-app);
+}
+/* Logo/Full at its Figma size on the splash (194 × 76.8). */
+.logo { position: relative; width: 194.33px; height: 76.8px; }
+.layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.clip { position: absolute; top: calc(-1 * var(--space-48)); right: calc(-1 * var(--space-48)); bottom: calc(-1 * var(--space-48)); overflow: hidden; }
+.word { position: absolute; top: var(--space-48); }

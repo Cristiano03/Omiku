@@ -1,0 +1,36 @@
+/* Welcome, Sign up, Log in: brand centred in the free space, actions at the bottom. */
+.welcome {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+.brand {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-12);
+  padding: max(var(--layout-status-bar), env(safe-area-inset-top)) var(--gutter) 0;
+  text-align: center;
+}
+/* Sign up / Log in: room for the floating Back. */
+.welcome:has(form) .brand { padding-top: var(--layout-header); }
+.logo { height: 72px; }
+.secondary, .tagline { color: var(--text-secondary); }
+.tagline { max-width: 260px; }
+.auth, .form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.auth {
+  width: 100%;
+  max-width: 480px;
+  align-self: center;
+  padding: var(--space-24) calc(var(--gutter) + env(safe-area-inset-right)) var(--space-safe-bottom) calc(var(--gutter) + env(safe-area-inset-left));
+}
+.center { display: flex; justify-content: center; }
+.error { color: var(--status-danger); }
+.footnote { color: var(--text-tertiary); text-align: center; }
+.footnote a, .underline { color: inherit; text-decoration: underline; }

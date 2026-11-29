@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import styles from "./fields.module.css";
 
 type TextFieldProps = {
@@ -9,16 +9,21 @@ type TextFieldProps = {
   error?: string;
   type?: "text" | "email" | "password";
   autoComplete?: string;
+  /** Small action at the end of the label row ("Forgot password?"). */
+  labelAction?: ReactNode;
 };
 
 /** Labelled text input, 52 px field. The label is a real label element. */
-export function TextField({ label, value, onChange, placeholder, error, type = "text", autoComplete }: TextFieldProps) {
+export function TextField({ label, value, onChange, placeholder, error, type = "text", autoComplete, labelAction }: TextFieldProps) {
   const id = useId();
   return (
     <div className={styles.textField}>
-      <label htmlFor={id} className={`${styles.label} t-body-s`}>
-        {label}
-      </label>
+      <div className={styles.labelRow}>
+        <label htmlFor={id} className={`${styles.label} t-body-s`}>
+          {label}
+        </label>
+        {labelAction}
+      </div>
       <input
         id={id}
         className={`${styles.field} t-body-m`}

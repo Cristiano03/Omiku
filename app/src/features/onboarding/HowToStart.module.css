@@ -1,0 +1,2 @@
+.content { display: flex; flex-direction: column; gap: var(--space-28); }
+.options { display: flex; flex-direction: column; gap: var(--space-12); }

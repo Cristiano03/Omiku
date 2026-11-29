@@ -16,3 +16,6 @@
   pointer-events: none;
 }
 .detail > * { pointer-events: auto; }
+
+.app { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
+.appLogo { height: 40px; }

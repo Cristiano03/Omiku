@@ -1,8 +1,12 @@
 // Every route of the app, matching the screen map in HANDOFF.md › Screen map.
-import { createBrowserRouter, type RouteObject } from "react-router";
+import { createBrowserRouter, Outlet, type RouteObject } from "react-router";
 import { TabLayout } from "./layouts/TabLayout";
 import { DetailLayout } from "./layouts/DetailLayout";
 import { Placeholder } from "./Placeholder";
+import { AccountNeededSheet } from "../features/auth/AccountNeeded";
+import { Home } from "../features/home/Home";
+import { HowToStart } from "../features/onboarding/HowToStart";
+import { Welcome } from "../features/onboarding/Welcome";
 
 // shortcut: every screen is a Placeholder with its title; each one is replaced by its feature page as we build it.
 // Component gallery: development and test links only. Vite replaces the flag at build time, so the
@@ -13,57 +17,71 @@ const page = (path: string, title: string): RouteObject => ({ path, element: <Pl
 
 export const router = createBrowserRouter([
   {
-    // Main places: BottomNav on phone.
-    element: <TabLayout />,
+    // Root: overlays that any screen can open.
+    element: (
+      <>
+        <Outlet />
+        <AccountNeededSheet />
+      </>
+    ),
     children: [
-      page("/", "Home"),
-      page("/collection", "Collection"),
-      page("/collection/wishlist", "Wishlist"),
-      page("/decks", "Decks"),
-      page("/friends", "Friends"),
-      page("/friends/list", "Your friends"),
-      page("/friends/search", "Find players"),
-      page("/friends/exchanges", "Exchanges"),
-      ...(showcase ? [{ path: "/components", lazy: async () => ({ Component: (await import("./showcase/Showcase")).Showcase }) }] : []),
-    ],
-  },
-  {
-    element: <DetailLayout />,
-    children: [
-      page("/card/:id", "Card"),
-      page("/card/:id/rules", "Legality and rules"),
-      page("/search", "Search"),
-      page("/scan", "Scan"),
-      page("/import/*", "Import"),
-      page("/decks/new", "New deck"),
-      page("/deck/:id", "Deck"),
-      page("/deck/:id/edit", "Edit deck"),
-      page("/deck/:id/details", "Deck details"),
-      page("/deck/:id/missing", "Missing cards"),
-      page("/deck/:id/swaps", "Swaps"),
-      page("/u/:user", "Player"),
-      page("/u/:user/deck/:id", "Deck"),
-      page("/friends/invite", "Invite"),
-      page("/give/new", "Give a card"),
-      page("/lend/new", "Lend a card"),
-      page("/gift/:id", "Gift"),
-      page("/loan/:id", "Loan"),
-      page("/trade/new", "New trade"),
-      page("/trade/:id", "Trade"),
-      page("/me", "Profile"),
-      page("/me/edit", "Edit profile"),
-      page("/settings", "Settings"),
-      page("/settings/about", "About"),
-      page("/settings/terms", "Terms of use"),
-      page("/waitlist", "Waitlist"),
-      page("/play", "Play"),
-      page("/play/table", "Table"),
-      page("/play/game", "Game"),
-      page("/play/lookup", "Look up"),
-      page("/play/recap", "Recap"),
-      page("/join/:gameId", "Join"),
-      ...(showcase ? [{ path: "/components/detail", lazy: async () => ({ Component: (await import("./showcase/Showcase")).ShowcaseDetail }) }] : []),
-      page("*", "Not found"),
+      // First run: Welcome / Sign up / Log in (?mode=), full screen, no nav.
+      { path: "/welcome", element: <Welcome /> },
+      {
+        // Main places: BottomNav on phone.
+        element: <TabLayout />,
+        children: [
+          { path: "/", element: <Home /> },
+          page("/collection", "Collection"),
+          page("/collection/wishlist", "Wishlist"),
+          page("/decks", "Decks"),
+          page("/friends", "Friends"),
+          page("/friends/list", "Your friends"),
+          page("/friends/search", "Find players"),
+          page("/friends/exchanges", "Exchanges"),
+          ...(showcase ? [{ path: "/components", lazy: async () => ({ Component: (await import("./showcase/Showcase")).Showcase }) }] : []),
+        ],
+      },
+      {
+        element: <DetailLayout />,
+        children: [
+          { path: "/start", element: <HowToStart /> },
+          page("/card/:id", "Card"),
+          page("/card/:id/rules", "Legality and rules"),
+          page("/search", "Search"),
+          page("/scan", "Scan"),
+          page("/import/*", "Import"),
+          page("/decks/new", "New deck"),
+          page("/deck/:id", "Deck"),
+          page("/deck/:id/edit", "Edit deck"),
+          page("/deck/:id/details", "Deck details"),
+          page("/deck/:id/missing", "Missing cards"),
+          page("/deck/:id/swaps", "Swaps"),
+          page("/u/:user", "Player"),
+          page("/u/:user/deck/:id", "Deck"),
+          page("/friends/invite", "Invite"),
+          page("/give/new", "Give a card"),
+          page("/lend/new", "Lend a card"),
+          page("/gift/:id", "Gift"),
+          page("/loan/:id", "Loan"),
+          page("/trade/new", "New trade"),
+          page("/trade/:id", "Trade"),
+          page("/me", "Profile"),
+          page("/me/edit", "Edit profile"),
+          page("/settings", "Settings"),
+          page("/settings/about", "About"),
+          page("/settings/terms", "Terms of use"),
+          page("/waitlist", "Waitlist"),
+          page("/play", "Play"),
+          page("/play/table", "Table"),
+          page("/play/game", "Game"),
+          page("/play/lookup", "Look up"),
+          page("/play/recap", "Recap"),
+          page("/join/:gameId", "Join"),
+          ...(showcase ? [{ path: "/components/detail", lazy: async () => ({ Component: (await import("./showcase/Showcase")).ShowcaseDetail }) }] : []),
+          page("*", "Not found"),
+        ],
+      },
     ],
   },
 ]);

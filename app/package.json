@@ -10,6 +10,7 @@
     "check": "tsc --noEmit && npm run lint && vitest run"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.117.3",
     "motion": "^14.14.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

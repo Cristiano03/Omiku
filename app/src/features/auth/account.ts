@@ -1,0 +1,54 @@
+import { useSyncExternalStore } from "react";
+import { supabase, type Session } from "../../services/omiku/client";
+
+/** "new" = first run (no account, never chose guest) · "loading" = reading the saved session. */
+export type AccountState =
+  | { status: "loading" }
+  | { status: "new" }
+  | { status: "guest" }
+  | { status: "account"; session: Session };
+
+const GUEST_KEY = "omiku.guest";
+let state: AccountState = { status: "loading" };
+const listeners = new Set<() => void>();
+
+function set(session: Session | null) {
+  state = session ? { status: "account", session } : localStorage.getItem(GUEST_KEY) ? { status: "guest" } : { status: "new" };
+  listeners.forEach((l) => l());
+}
+
+// Fires once with the saved session (INITIAL_SESSION), then on every sign-in / sign-out / refresh.
+supabase.auth.onAuthStateChange((_event, session) => set(session));
+
+const subscribe = (l: () => void) => (listeners.add(l), () => listeners.delete(l));
+export const useAccount = () => useSyncExternalStore(subscribe, () => state);
+export const getAccount = () => state;
+
+/** "Continue without an account": remembered, so the app opens on Home · Guest next time. */
+export function continueAsGuest() {
+  localStorage.setItem(GUEST_KEY, "1");
+  set(null);
+}
+
+export async function signUp(email: string, password: string) {
+  const { data, error } = await supabase.auth.signUp({ email, password });
+  if (error) throw error;
+  // No session = the project asks to confirm the email first.
+  return { needsConfirmation: !data.session };
+}
+
+export async function logIn(email: string, password: string) {
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) throw error;
+}
+
+// shortcut: the reset link signs the user in with a recovery session; there is no "new password" screen
+// yet (not in Figma). Add it with Settings › Account.
+export async function sendPasswordReset(email: string) {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+  if (error) throw error;
+}
+
+export async function logOut() {
+  await supabase.auth.signOut();
+}
