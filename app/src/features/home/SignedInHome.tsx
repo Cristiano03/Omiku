@@ -27,6 +27,7 @@ import { ArtistCredits } from "../decks/ArtistCredits";
 import { refreshDecks, useDecks } from "../decks/data";
 import { colorNames } from "../decks/deckStats";
 import { DeckBox } from "../decks/DeckBox";
+import { inProgress, useGame } from "../play/store";
 import { addedWhen, colorIdentity, featured, pricesDate, recentlyAdded } from "./model";
 import styles from "./Home.module.css";
 
@@ -39,6 +40,8 @@ export function SignedInHome() {
   const decks = useDecks();
   const wishlist = useWishlist();
   const [refreshing, setRefreshing] = useState(false);
+  const game = useGame();
+  const playing = inProgress(game) && !!game?.startedAt;
 
   if (collection.isPending)
     return (
@@ -151,13 +154,13 @@ export function SignedInHome() {
         </section>
 
         <div className={styles.links}>
-          <Link to="/play" className={styles.shortcut}>
+          <Link to={playing ? "/play/game" : "/play"} className={styles.shortcut}>
             <span className={styles.icon}>
               <Icon name="dice" />
             </span>
             <span className={styles.shortcutText}>
-              <span className="t-subtitle-m">Start a game</span>
-              <span className={`${styles.muted} t-body-s`}>Life counter for up to 4 players</span>
+              <span className="t-subtitle-m">{playing ? "Resume game" : "Start a game"}</span>
+              <span className={`${styles.muted} t-body-s`}>{playing ? "Your game is saved where you left it" : "Life counter for up to 4 players"}</span>
             </span>
             <Icon name="chevron" className={styles.chevron} />
           </Link>

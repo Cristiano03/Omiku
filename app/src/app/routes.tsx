@@ -21,6 +21,10 @@ import { DeckDetailsPage } from "../features/decks/DeckDetailsPage";
 import { EditDeckPage } from "../features/decks/EditDeckPage";
 import { MissingPage, SwapsPage } from "../features/decks/MissingPage";
 import { SortTrayPage } from "../features/decks/SortTrayPage";
+import { GamePage } from "../features/play/GamePage";
+import { PlaySetupPage } from "../features/play/PlaySetupPage";
+import { RecapPage } from "../features/play/RecapPage";
+import { TablePage } from "../features/play/TablePage";
 import { NewDeckPage } from "../features/decks/NewDeckPage";
 import { Welcome } from "../features/onboarding/Welcome";
 
@@ -49,6 +53,9 @@ export const router = createBrowserRouter([
       { path: "/scan", element: <ScanPage /> },
       // Sort tray: the card fills the screen, no nav.
       { path: "/decks/sort", element: <SortTrayPage /> },
+      // Game table: the seats fill the screen, no nav.
+      { path: "/play/table", element: <TablePage /> },
+      { path: "/play/game", element: <GamePage /> },
       {
         // Main places: BottomNav on phone.
         element: <TabLayout />,
@@ -95,11 +102,8 @@ export const router = createBrowserRouter([
           page("/settings/about", "About"),
           page("/settings/terms", "Terms of use"),
           page("/waitlist", "Waitlist"),
-          page("/play", "Play"),
-          page("/play/table", "Table"),
-          page("/play/game", "Game"),
-          page("/play/lookup", "Look up"),
-          page("/play/recap", "Recap"),
+          { path: "/play", element: <PlaySetupPage /> },
+          { path: "/play/recap", element: <RecapPage /> },
           page("/join/:gameId", "Join"),
           ...(showcase ? [{ path: "/components/detail", lazy: async () => ({ Component: (await import("./showcase/Showcase")).ShowcaseDetail }) }] : []),
           page("*", "Not found"),

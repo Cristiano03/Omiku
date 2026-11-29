@@ -1,0 +1,17 @@
+.page { display: flex; flex-direction: column; gap: var(--space-20); }
+.section { display: flex; flex-direction: column; gap: var(--space-8); }
+.muted { color: var(--text-secondary); }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-12); }
+.tile { display: flex; flex-direction: column; gap: var(--space-10); padding: var(--space-14) var(--space-12); border-radius: var(--radius-xl); background: var(--bg-surface); }
+.options { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-4); }
+.option { padding: var(--space-4); border: 0; border-radius: var(--radius-md); background: none; color: var(--text-secondary); font: inherit; cursor: pointer; }
+.chosen { background: var(--bg-control); color: var(--text-primary); }
+.option:focus-visible { outline: 2px solid var(--text-primary); outline-offset: var(--space-2); }
+.seat { display: flex; align-items: center; gap: var(--space-12); width: 100%; padding: var(--space-10) var(--space-14); border: 0; border-radius: var(--radius-xl); background: var(--seat); color: var(--text-primary); font: inherit; text-align: start; }
+button.seat { cursor: pointer; }
+.seat:focus-visible { outline: 2px solid var(--text-primary); outline-offset: var(--space-2); }
+.seatText { display: flex; flex: 1; flex-direction: column; gap: var(--space-2); min-width: 0; color: var(--text-on-deck-secondary); }
+.seatText > :first-child { color: var(--text-primary); }
+.seatField { padding: var(--space-4) 0; }
+.decks { display: flex; flex-direction: column; gap: var(--space-10); padding-top: var(--space-20); }
+.crown { flex: none; width: 22px; height: 22px; }

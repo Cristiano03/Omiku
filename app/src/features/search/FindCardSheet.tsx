@@ -8,9 +8,10 @@ import { useCardSearch } from "./useCardSearch";
 import styles from "./FindCardSheet.module.css";
 
 /** Search a card by name inside a flow (Scan, Import): never the global Search tab (HANDOFF › Rules). */
-export function FindCard({ initial = "", onPick }: { initial?: string; onPick: (c: Card) => void }) {
+export function FindCard({ initial = "", onPick, query }: { initial?: string; onPick: (c: Card) => void; query?: (text: string) => string }) {
   const [text, setText] = useState(initial);
-  const search = useCardSearch(text);
+  // query narrows the search (e.g. commanders only) without showing it in the field.
+  const search = useCardSearch(text.trim() && query ? query(text) : text);
   const page = search.data?.pages[0];
   return (
     <div className={styles.find}>
