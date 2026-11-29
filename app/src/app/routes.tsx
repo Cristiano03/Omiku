@@ -25,6 +25,11 @@ import { GamePage } from "../features/play/GamePage";
 import { PlaySetupPage } from "../features/play/PlaySetupPage";
 import { RecapPage } from "../features/play/RecapPage";
 import { TablePage } from "../features/play/TablePage";
+import { AboutPage, TermsPage } from "../features/profile/AboutPages";
+import { AppTheme } from "../features/profile/AppTheme";
+import { EditProfilePage } from "../features/profile/EditProfilePage";
+import { ProfilePage } from "../features/profile/ProfilePage";
+import { SettingsPage } from "../features/profile/SettingsPage";
 import { NewDeckPage } from "../features/decks/NewDeckPage";
 import { Welcome } from "../features/onboarding/Welcome";
 
@@ -44,6 +49,7 @@ export const router = createBrowserRouter([
         <AccountNeededSheet />
         <CollectionSheets />
         <DeckSheets />
+        <AppTheme />
       </>
     ),
     children: [
@@ -96,11 +102,11 @@ export const router = createBrowserRouter([
           page("/loan/:id", "Loan"),
           page("/trade/new", "New trade"),
           page("/trade/:id", "Trade"),
-          page("/me", "Profile"),
-          page("/me/edit", "Edit profile"),
-          page("/settings", "Settings"),
-          page("/settings/about", "About"),
-          page("/settings/terms", "Terms of use"),
+          { path: "/me", element: <ProfilePage /> },
+          { path: "/me/edit", element: <EditProfilePage /> },
+          { path: "/settings", element: <SettingsPage /> },
+          { path: "/settings/about", element: <AboutPage /> },
+          { path: "/settings/terms", element: <TermsPage /> },
           page("/waitlist", "Waitlist"),
           { path: "/play", element: <PlaySetupPage /> },
           { path: "/play/recap", element: <RecapPage /> },

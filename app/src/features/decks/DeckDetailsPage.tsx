@@ -262,7 +262,7 @@ function Details({ deck }: { deck: Deck }) {
 }
 
 /** One text value in a sheet (Name, Description, a phase of the game plan). */
-function TextSheet(p: { open: boolean; onClose: () => void; title: string; value: string; max: number; multiline?: boolean; onSave: (v: string) => void }) {
+export function TextSheet(p: { open: boolean; onClose: () => void; title: string; value: string; max: number; multiline?: boolean; onSave: (v: string) => void }) {
   return (
     <Sheet open={p.open} onClose={p.onClose} closeButton title={p.title}>
       {/* Remounted on open, so it starts from the current value. */}
