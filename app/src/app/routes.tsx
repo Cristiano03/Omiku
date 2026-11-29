@@ -27,6 +27,7 @@ import { RecapPage } from "../features/play/RecapPage";
 import { TablePage } from "../features/play/TablePage";
 import { FriendsListPage, FriendsPage, FriendsSearchPage, InvitePage } from "../features/friends/FriendsPage";
 import { PlayerCollectionPage, PlayerDeckPage, PlayerPage } from "../features/friends/PlayerPages";
+import { ComposeExchangePage, ExchangePage, ExchangesPage } from "../features/friends/ExchangePages";
 import { AboutPage, TermsPage } from "../features/profile/AboutPages";
 import { AppTheme } from "../features/profile/AppTheme";
 import { EditProfilePage } from "../features/profile/EditProfilePage";
@@ -75,7 +76,7 @@ export const router = createBrowserRouter([
           { path: "/friends", element: <FriendsPage /> },
           { path: "/friends/list", element: <FriendsListPage /> },
           { path: "/friends/search", element: <FriendsSearchPage /> },
-          page("/friends/exchanges", "Exchanges"),
+          { path: "/friends/exchanges", element: <ExchangesPage /> },
           // Search has the BottomNav (Figma 04 · Search), with no tab active.
           { path: "/search", element: <SearchPage /> },
           ...(showcase ? [{ path: "/components", lazy: async () => ({ Component: (await import("./showcase/Showcase")).Showcase }) }] : []),
@@ -99,12 +100,13 @@ export const router = createBrowserRouter([
           { path: "/u/:user/collection", element: <PlayerCollectionPage /> },
           { path: "/u/:user/deck/:id", element: <PlayerDeckPage /> },
           { path: "/friends/invite", element: <InvitePage /> },
-          page("/give/new", "Give a card"),
-          page("/lend/new", "Lend a card"),
-          page("/gift/:id", "Gift"),
-          page("/loan/:id", "Loan"),
-          page("/trade/new", "New trade"),
-          page("/trade/:id", "Trade"),
+          { path: "/give/new", element: <ComposeExchangePage kind="gift" /> },
+          { path: "/lend/new", element: <ComposeExchangePage kind="loan" /> },
+          { path: "/gift/:id", element: <ExchangePage /> },
+          { path: "/loan/:id", element: <ExchangePage /> },
+          { path: "/trade/new", element: <ComposeExchangePage kind="trade" /> },
+          { path: "/trade/:id/edit", element: <ComposeExchangePage kind="trade" /> },
+          { path: "/trade/:id", element: <ExchangePage /> },
           { path: "/me", element: <ProfilePage /> },
           { path: "/me/edit", element: <EditProfilePage /> },
           { path: "/settings", element: <SettingsPage /> },

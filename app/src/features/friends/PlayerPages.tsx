@@ -28,6 +28,7 @@ import { DeckView } from "../decks/DeckPage";
 import { CardRow } from "../decks/Rows";
 import { useCardsForMyDecks, useFriendCollection, usePlayer, usePlayerDeck, usePlayerDecks } from "./data";
 import { RelationActions } from "./FriendsPage";
+import { NewExchangeSheet } from "./ExchangePages";
 import profile from "../profile/Profile.module.css";
 import styles from "./Friends.module.css";
 
@@ -40,6 +41,7 @@ export function PlayerPage() {
   const decks = usePlayerDecks(user);
   const pet = useCard(player.data?.petPrintingId ?? "");
   const forMe = useCardsForMyDecks(user, !!player.data?.isFriend);
+  const [exchanging, setExchanging] = useState(false);
   if (account.status === "account" && user === account.session.user.id) return <Navigate to="/me" replace />;
 
   const header = <DetailHeader parent="/friends" />;
@@ -99,7 +101,11 @@ export function PlayerPage() {
             </span>
           </div>
           {p.bio && <p className="t-body-m">{p.bio}</p>}
-          {/* shortcut: "Exchange" (trade, gift, lend) comes in 11c; until then friends see no button here. */}
+          {p.isFriend && (
+            <Button variant="secondary" icon="swap" className={profile.glassButton} onPress={() => setExchanging(true)}>
+              Exchange
+            </Button>
+          )}
           {!p.isFriend && (
             <span className={styles.personAction}>
               <RelationActions person={asPerson} />
@@ -155,6 +161,7 @@ export function PlayerPage() {
         )}
         <ArtistCredits printingIds={[...shown, ...more].map((d) => d.artPrintingId)} />
       </div>
+      <NewExchangeSheet open={exchanging} onClose={() => setExchanging(false)} friend={{ id: p.id, name: p.username ?? p.displayName }} />
     </Screen>
   );
 }

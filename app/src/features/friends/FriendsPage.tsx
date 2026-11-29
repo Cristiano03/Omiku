@@ -17,6 +17,8 @@ import { LinkRow } from "../../components/ui/LinkRow";
 import { BadgeButton } from "../../components/ui/BadgeButton";
 import { ArtistCredits } from "../decks/ArtistCredits";
 import { CommentsSheet, PostCard, useFeed } from "./Social";
+import { useExchanges } from "./ExchangePages";
+import { needsMe } from "../../services/omiku/exchanges";
 import { useProfile } from "../profile/data";
 import { refreshFriends, useFriends, usePlayerSearch } from "./data";
 import { PersonRow } from "./PersonRow";
@@ -78,13 +80,17 @@ export function FriendsPage() {
   const items = useFeed();
   const [comments, setComments] = useState<number | null>(null);
   const requests = (friends.data ?? []).filter((f) => f.relation === "incoming").length;
+  const exchanges = useExchanges();
+  const waiting = (exchanges.data ?? []).filter(needsMe).length;
   const hasFriends = (friends.data ?? []).some((f) => f.relation === "friend");
   const header = (
     <PageHeader
       title="Friends"
       actions={
-        // shortcut: the Exchanges button (trades, gifts, loans) comes in 11c.
-        <BadgeButton icon="people" label="Your friends" count={requests} onPress={() => requireAccount(() => navigate("/friends/list"))} />
+        <>
+          <BadgeButton icon="swap" label="Exchanges" count={waiting} onPress={() => requireAccount(() => navigate("/friends/exchanges"))} />
+          <BadgeButton icon="people" label="Your friends" count={requests} onPress={() => requireAccount(() => navigate("/friends/list"))} />
+        </>
       }
     />
   );
