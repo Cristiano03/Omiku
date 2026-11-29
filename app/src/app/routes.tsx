@@ -20,6 +20,7 @@ import { DeckSheets } from "../features/decks/DeckSheets";
 import { DeckDetailsPage } from "../features/decks/DeckDetailsPage";
 import { EditDeckPage } from "../features/decks/EditDeckPage";
 import { MissingPage, SwapsPage } from "../features/decks/MissingPage";
+import { SortTrayPage } from "../features/decks/SortTrayPage";
 import { NewDeckPage } from "../features/decks/NewDeckPage";
 import { Welcome } from "../features/onboarding/Welcome";
 
@@ -46,6 +47,8 @@ export const router = createBrowserRouter([
       { path: "/welcome", element: <Welcome /> },
       // Scan: the camera fills the screen, no nav.
       { path: "/scan", element: <ScanPage /> },
+      // Sort tray: the card fills the screen, no nav.
+      { path: "/decks/sort", element: <SortTrayPage /> },
       {
         // Main places: BottomNav on phone.
         element: <TabLayout />,

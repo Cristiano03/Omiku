@@ -361,12 +361,12 @@ export async function swapCard(deckId: number, missing: DeckCard, owned: { itemI
 }
 
 /** Every owned copy with its card text (for roles and swaps). */
-export type OwnedCard = { itemId: number; oracleId: string; name: string; typeLine: string; oracleText: string; manaValue: number; colors: ManaColor[]; free: number; priceEur: number | null; image: string | null };
+export type OwnedCard = { itemId: number; printingId: string; qty: number; legal: boolean; oracleId: string; name: string; typeLine: string; oracleText: string; manaValue: number; colors: ManaColor[]; free: number; priceEur: number | null; image: string | null };
 
 export async function listOwnedCards(): Promise<OwnedCard[]> {
   const res = await supabase
     .from("collection_items")
-    .select("id,qty,printings(oracle_id,image_small,price_eur,cards(name,type_line,oracle_text,cmc,color_identity))")
+    .select("id,qty,printing_id,printings(oracle_id,image_small,price_eur,cards(name,type_line,oracle_text,cmc,color_identity,commander_legality))")
     .order("id")
     .range(0, 4999); // shortcut: one request, up to the server's row limit; page it when collections grow past that.
   if (res.error) fail(res.error);
@@ -375,11 +375,12 @@ export async function listOwnedCards(): Promise<OwnedCard[]> {
       z.object({
         id: z.number(),
         qty: z.number(),
+        printing_id: z.string(),
         printings: z.object({
           oracle_id: z.string(),
           image_small: z.string().nullable(),
           price_eur: z.number().nullable(),
-          cards: z.object({ name: z.string(), type_line: z.string(), oracle_text: z.string().nullable(), cmc: z.number().nullable(), color_identity: z.array(z.string()).nullable() }),
+          cards: z.object({ name: z.string(), type_line: z.string(), oracle_text: z.string().nullable(), cmc: z.number().nullable(), color_identity: z.array(z.string()).nullable(), commander_legality: z.string().nullable() }),
         }),
       }),
     )
@@ -390,6 +391,9 @@ export async function listOwnedCards(): Promise<OwnedCard[]> {
   for (const a of z.array(z.object({ item_id: z.number(), qty: z.number() })).parse(reserved.data)) used.set(a.item_id, (used.get(a.item_id) ?? 0) + a.qty);
   return rows.map((r) => ({
     itemId: r.id,
+    printingId: r.printing_id,
+    qty: r.qty,
+    legal: r.printings.cards.commander_legality !== "banned" && r.printings.cards.commander_legality !== "not_legal",
     oracleId: r.printings.oracle_id,
     name: r.printings.cards.name,
     typeLine: r.printings.cards.type_line,

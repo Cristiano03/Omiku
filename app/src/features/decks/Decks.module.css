@@ -9,3 +9,12 @@
 .menu { position: absolute; top: calc(100% + var(--space-8)); right: 0; z-index: 2; width: 220px; }
 .backdrop { position: fixed; inset: 0; z-index: 1; border: 0; background: none; }
 .loading { display: flex; justify-content: center; padding: var(--space-48) 0; color: var(--text-secondary); }
+.toSort { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) var(--space-16); border-radius: var(--radius-xl); background: var(--bg-surface); color: var(--text-primary); text-decoration: none; }
+.toSort:focus-visible { outline: 2px solid var(--text-primary); outline-offset: var(--space-2); }
+.fan { position: relative; flex: none; width: 52px; height: 52px; }
+.fan img { position: absolute; top: 0; width: 36px; border-radius: var(--radius-xs); }
+.fan img:first-child { left: 0; transform: rotate(-8deg); }
+.fan img:nth-child(2) { right: 0; transform: rotate(8deg); }
+.toSortText { display: flex; flex: 1; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.muted { color: var(--text-secondary); }
+.sortPill { padding: var(--space-6) var(--space-14); border-radius: var(--radius-full); background: var(--text-primary); color: var(--bg-app); }

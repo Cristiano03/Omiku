@@ -13,18 +13,40 @@ import { requireAccount } from "../auth/AccountNeeded";
 import { ArtistCredits } from "./ArtistCredits";
 import { DeckBox } from "./DeckBox";
 import { useDecks } from "./data";
+import { cardsToSort, useKept } from "./sortStore";
+import { useCollection } from "../collection";
+import { useAccount } from "../auth/account";
 import styles from "./Decks.module.css";
 
-type Sort = "recent" | "name";
+type Sort = "recent" | "name" | "colors" | "completion";
+// shortcut: Figma's "Value" sort needs deck prices in the list; it comes when the deck list carries them.
+const SORTS: { value: Sort; title: string; subtitle: string; icon: "refresh" | "sort" | "filter" | "check" }[] = [
+  { value: "recent", title: "Recent", subtitle: "Last opened first", icon: "refresh" },
+  { value: "name", title: "Name", subtitle: "A to Z", icon: "sort" },
+  { value: "colors", title: "Color identity", subtitle: "White, blue, black, red, green", icon: "filter" },
+  { value: "completion", title: "Completion", subtitle: "Unfinished decks first", icon: "check" },
+];
+const WUBRG = "WUBRG";
+const colorKey = (d: DeckSummary) => (d.colors.length ? d.colors.map((c) => WUBRG.indexOf(c)).join("") : "9");
+const compare: Record<Sort, (a: DeckSummary, b: DeckSummary) => number> = {
+  recent: (a, b) => b.updatedAt.localeCompare(a.updatedAt),
+  name: (a, b) => a.name.localeCompare(b.name),
+  colors: (a, b) => a.colors.length - b.colors.length || colorKey(a).localeCompare(colorKey(b)) || a.name.localeCompare(b.name),
+  completion: (a, b) => Number(a.cards === 100) - Number(b.cards === 100) || a.cards - b.cards,
+};
 
 /** Decks (/decks): pinned decks first, then all decks as boxes. Sort lives in the URL (?sort=, replace). */
 export function DecksPage() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const sort: Sort = params.get("sort") === "name" ? "name" : "recent";
+  const sort: Sort = SORTS.find((x) => x.value === params.get("sort"))?.value ?? "recent";
   const [menu, setMenu] = useState(false);
   const decks = useDecks();
-  const all = [...(decks.data ?? [])].sort((a, b) => (sort === "name" ? a.name.localeCompare(b.name) : b.updatedAt.localeCompare(a.updatedAt)));
+  const all = [...(decks.data ?? [])].sort(compare[sort]);
+  const collection = useCollection();
+  const account = useAccount();
+  const keptIds = useKept(account.status === "account" ? account.session.user.id : null);
+  const toSort = collection.data && decks.data ? cardsToSort(collection.data, decks.data, keptIds) : [];
   const pinned = all.filter((d) => d.pinned);
   const newDeck = () => requireAccount(() => navigate("/decks/new"));
 
@@ -51,25 +73,40 @@ export function DecksPage() {
           />
         ) : (
           <>
+            {toSort.length > 0 && (
+              <Link to="/decks/sort" className={styles.toSort}>
+                <span className={styles.fan} aria-hidden="true">
+                  {toSort.slice(0, 2).map((g) => g.image && <img key={g.id} src={g.image} alt="" />)}
+                </span>
+                <span className={styles.toSortText}>
+                  <span className="t-title-s">
+                    {toSort.length} new {toSort.length === 1 ? "card" : "cards"}
+                  </span>
+                  <span className={`${styles.muted} t-body-s`}>Ready to sort into decks</span>
+                </span>
+                <span className={`${styles.sortPill} t-body-s`}>Sort</span>
+              </Link>
+            )}
             {pinned.length > 0 && <Shelf title="Pinned" decks={pinned} />}
             <Shelf
               title="All decks"
               decks={all}
               action={
                 <span className={styles.sort}>
-                  <DropdownPill label={sort === "name" ? "Name" : "Recent"} expanded={menu} onPress={() => setMenu(true)} />
+                  <DropdownPill label={SORTS.find((x) => x.value === sort)!.title} expanded={menu} onPress={() => setMenu(true)} />
                   {menu && <button type="button" className={styles.backdrop} aria-label="Close menu" onClick={() => setMenu(false)} />}
                   {menu && (
                     <span className={styles.menu}>
                       <Menu label="Sort decks" onClose={() => setMenu(false)}>
-                        {(["recent", "name"] as const).map((s) => (
+                        {SORTS.map((x) => (
                           <MenuItem
-                            key={s}
-                            icon={s === "recent" ? "refresh" : "sort"}
-                            title={s === "recent" ? "Recent" : "Name"}
-                            selected={sort === s}
+                            key={x.value}
+                            icon={x.icon}
+                            title={x.title}
+                            subtitle={x.subtitle}
+                            selected={sort === x.value}
                             onSelect={() => {
-                              setParams(s === "recent" ? {} : { sort: s }, { replace: true });
+                              setParams(x.value === "recent" ? {} : { sort: x.value }, { replace: true });
                               setMenu(false);
                             }}
                           />

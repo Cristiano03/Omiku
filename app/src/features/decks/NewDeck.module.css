@@ -20,3 +20,10 @@
 }
 .way:focus-visible { outline: 2px solid var(--text-primary); outline-offset: var(--space-2); }
 .thumb { flex: none; width: 40px; height: 56px; border-radius: var(--radius-xs); background: var(--bg-chip); object-fit: cover; }
+.wayHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); width: 100%; }
+.summary { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-16); border-radius: var(--radius-lg); background: var(--bg-surface); }
+.summaryLine { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
+.track { height: 6px; overflow: hidden; border-radius: var(--radius-full); background: var(--bg-chip); }
+.track > span { display: block; height: 100%; border-radius: inherit; background: var(--text-primary); transform-origin: left; }
+.group { overflow: hidden; border-radius: var(--radius-lg); background: var(--bg-surface); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-8); padding-top: var(--space-20); }

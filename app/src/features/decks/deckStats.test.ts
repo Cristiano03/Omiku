@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DeckCard } from "../../services/omiku/decks";
-import { colorBalance, estimateBracket, findSwaps, manaCurve, missingCards, producedColors, roleCounts, rolesOf } from "./deckStats";
+import { buildFromCollection, colorBalance, estimateBracket, findSwaps, manaCurve, missingCards, producedColors, roleCounts, rolesOf } from "./deckStats";
 
 const card = (name: string, typeLine: string, oracleText: string, manaCost = "", manaValue = 0, qty = 1): DeckCard => ({
   oracleId: name, printingId: null, name, typeLine, oracleText, manaCost, manaValue, colors: [], image: null, set: null, number: null,
@@ -59,5 +59,30 @@ describe("missing cards and swaps", () => {
     expect(missing.map((r) => r.name)).toEqual(["Counterspell", "Island"]);
     const swaps = findSwaps(missing, [owned("Negate", "Instant", "Counter target noncreature spell.", 2), owned("Shock", "Instant", "Shock deals 2 damage to any target.", 1), owned("Opt", "Instant", "Scry 1. Draw a card.", 1, 0)], { colors: ["U"], rows: deckRows });
     expect(swaps.map((s) => [s.missing.name, s.owned.name])).toEqual([["Counterspell", "Negate"]]);
+  });
+});
+
+describe("build from collection", () => {
+  const own = (name: string, typeLine: string, oracleText: string, colors: ("U" | "B" | "R")[], free = 1, priceEur = 1) => ({
+    itemId: name.length, printingId: `p-${name}`, oracleId: name, name, typeLine, oracleText, manaValue: 2, colors, free, qty: free, legal: true, priceEur,
+  });
+
+  it("fills role slots with cards in the commander's colours, basics shared out", () => {
+    const { picks } = buildFromCollection(
+      [
+        own("Sol Ring", "Artifact", "{T}: Add {C}{C}.", [], 1, 2),
+        own("Counterspell", "Instant", "Counter target spell.", ["U"]),
+        own("Lightning Bolt", "Instant", "Lightning Bolt deals 3 damage to any target.", ["R"]),
+        own("Watery Grave", "Land — Island Swamp", "({T}: Add {U} or {B}.)", ["U", "B"]),
+        own("Island", "Basic Land — Island", "", [], 30),
+        own("Swamp", "Basic Land — Swamp", "", [], 3),
+        own("Yuriko", "Legendary Creature — Ninja", "", ["U", "B"]),
+      ],
+      { oracleId: "Yuriko", colors: ["U", "B"] },
+      "free",
+    );
+    expect(picks.ramp.map((p) => p.name)).toEqual(["Sol Ring"]);
+    expect(picks.interaction.map((p) => p.name)).toEqual(["Counterspell"]); // no red card, no commander
+    expect(picks.lands.map((p) => [p.name, p.qty])).toEqual([["Watery Grave", 1], ["Island", 30], ["Swamp", 3]]); // all you own: 34 of 36 land slots
   });
 });

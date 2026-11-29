@@ -116,3 +116,56 @@ export function findSwaps<O extends Owned>(missing: DeckCard[], owned: O[], deck
   }
   return swaps;
 }
+
+// "Build from your collection": slots per role (99 cards besides the commander).
+export const BUILD_ROLES = [
+  ["ramp", "Ramp", 10],
+  ["draw", "Card draw", 10],
+  ["interaction", "Removal", 8],
+  ["wipes", "Board wipes", 2],
+  ["other", "Other spells", 33],
+  ["lands", "Lands", 36],
+] as const;
+export type BuildRole = (typeof BUILD_ROLES)[number][0];
+type Ownable = Owned & { printingId: string; qty: number; legal: boolean; priceEur: number | null };
+export type Pick = { oracleId: string; printingId: string; name: string; qty: number; priceEur: number | null };
+
+/** One card per role slot from what you own, in the commander's colours. Best known price first (a rough stand-in for strength). */
+export function buildFromCollection(owned: Ownable[], commander: { oracleId: string; colors: ManaColor[] }, use: "free" | "any") {
+  const byCard = new Map<string, Ownable & { available: number }>();
+  for (const o of owned) {
+    if (!o.legal || o.oracleId === commander.oracleId || !o.colors.every((c) => commander.colors.includes(c))) continue;
+    const n = use === "free" ? o.free : o.qty;
+    const prev = byCard.get(o.oracleId);
+    byCard.set(o.oracleId, prev ? { ...prev, available: prev.available + n } : { ...o, available: n });
+  }
+  const pool = [...byCard.values()].filter((o) => o.available > 0).sort((a, b) => (b.priceEur ?? 0) - (a.priceEur ?? 0) || a.name.localeCompare(b.name));
+  const taken = new Set<string>();
+  const pick = (o: Ownable, qty = 1): Pick => (taken.add(o.oracleId), { oracleId: o.oracleId, printingId: o.printingId, name: o.name, qty, priceEur: o.priceEur });
+  const basic = (o: Ownable) => /Basic Land/.test(o.typeLine);
+  const picks = {} as Record<BuildRole, Pick[]>;
+  // Other cards that could fill each role (to swap in by hand).
+  const spare = {} as Record<BuildRole, Pick[]>;
+  const asPick = (o: Ownable): Pick => ({ oracleId: o.oracleId, printingId: o.printingId, name: o.name, qty: 1, priceEur: o.priceEur });
+  for (const [role, , target] of BUILD_ROLES) {
+    if (role === "lands") continue;
+    const fits = pool.filter((o) => !taken.has(o.oracleId) && !isLand(o) && (role === "other" || rolesOf(o).includes(role)));
+    picks[role] = fits.slice(0, target).map((o) => pick(o));
+    spare[role] = fits.slice(target).map(asPick);
+  }
+  // Lands: non-basics that make the deck's colours first, then basics shared out among the colours.
+  const nonbasic = pool.filter((o) => isLand(o) && !basic(o) && (producedColors(o).some((c) => commander.colors.includes(c)) || !commander.colors.length));
+  picks.lands = nonbasic.slice(0, 36).map((o) => pick(o));
+  spare.lands = nonbasic.slice(36).map(asPick);
+  const basics = commander.colors.map((c) => pool.find((o) => basic(o) && producedColors(o).includes(c))).filter((o): o is NonNullable<typeof o> => !!o);
+  const counts = new Map<string, number>();
+  for (let room = 36 - picks.lands.length, i = 0; room > 0 && basics.some((b) => (counts.get(b.oracleId) ?? 0) < b.available); i++) {
+    const b = basics[i % basics.length];
+    if ((counts.get(b.oracleId) ?? 0) < b.available) {
+      counts.set(b.oracleId, (counts.get(b.oracleId) ?? 0) + 1);
+      room--;
+    }
+  }
+  for (const b of basics) if (counts.get(b.oracleId)) picks.lands.push(pick(b, counts.get(b.oracleId)));
+  return { picks, spare };
+}
