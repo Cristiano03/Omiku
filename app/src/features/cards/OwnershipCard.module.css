@@ -1,17 +1,22 @@
 .card { overflow: hidden; border-radius: var(--radius-lg); background: var(--bg-surface); }
-.head { display: flex; align-items: center; justify-content: space-between; padding: var(--space-14) var(--space-16) var(--space-6); box-shadow: inset 0 -1px 0 var(--border-on-surface); }
+.head { display: flex; align-items: center; justify-content: space-between; padding: var(--space-14) var(--space-16) var(--space-6); }
 .muted { color: var(--text-secondary); }
-.add {
+.copy, .add {
   display: flex;
   align-items: center;
-  gap: var(--space-10);
   width: 100%;
-  padding: var(--space-14) var(--space-16);
   border: 0;
   background: none;
+  box-shadow: inset 0 1px 0 var(--border-on-surface);
   color: var(--text-primary);
   font: inherit;
+  text-align: start;
   cursor: pointer;
 }
-.add:focus-visible { outline: 2px solid var(--text-primary); outline-offset: calc(-1 * var(--space-2)); border-radius: var(--radius-lg); }
+.copy { gap: var(--space-12); padding: var(--space-12) var(--space-12) var(--space-12) var(--space-16); }
+.add { gap: var(--space-10); padding: var(--space-14) var(--space-16); }
+.copy:focus-visible, .add:focus-visible { outline: 2px solid var(--text-primary); outline-offset: calc(-1 * var(--space-2)); border-radius: var(--radius-lg); }
+.qty { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--radius-md); background: var(--bg-chip); }
+.text { display: flex; flex: 1; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.chevron { flex: none; width: 16px; height: 16px; color: var(--text-tertiary); }
 .icon { width: 18px; height: 18px; }

@@ -17,6 +17,7 @@
 .grabber { width: 40px; height: 5px; border-radius: var(--radius-full); background: var(--fill-inactive); }
 .header { display: flex; align-items: center; gap: var(--space-12); }
 .titles { display: flex; flex: 1; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.titles h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .subtitle { color: var(--text-secondary); }
 
 /* From 600 px: centred dialog, 480 wide, all corners rounded, no grabber. */

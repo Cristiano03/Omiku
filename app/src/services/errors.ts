@@ -8,6 +8,9 @@ const messages: Record<string, string> = {
   NOT_FOUND: "We couldn't find this card.",
   BAD_SHAPE: "The card data looks wrong. Try again later.",
   SERVER: "Card data isn't available right now. Try again in a minute.",
+  SIGNED_OUT: "Log in again to see your cards.",
+  IN_DECK: "Some of these copies are in a deck. Take them out of the deck first.",
+  SAVE_FAILED: "Couldn't save. Try again.",
 };
 
 export class AppError extends Error {

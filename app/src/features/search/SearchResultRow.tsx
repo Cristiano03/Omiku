@@ -4,10 +4,10 @@ import { Badge } from "../../components/ui/Badge";
 import { mainType, type Card } from "../../services/scryfall";
 import styles from "./SearchResultRow.module.css";
 
-type Props = { card: Card; ownedCount?: number; onOpen: () => void; onWish: () => void; onAdd: () => void };
+type Props = { card: Card; ownedCount?: number; wished?: boolean; onOpen: () => void; onWish: () => void; onAdd: () => void };
 
 /** Row of Search (all Magic cards): thumb, name, colours · set · type, You own N, star and +. */
-export function SearchResultRow({ card, ownedCount = 0, onOpen, onWish, onAdd }: Props) {
+export function SearchResultRow({ card, ownedCount = 0, wished = false, onOpen, onWish, onAdd }: Props) {
   return (
     <div className={styles.row}>
       <button type="button" className={styles.open} onClick={onOpen}>
@@ -28,8 +28,8 @@ export function SearchResultRow({ card, ownedCount = 0, onOpen, onWish, onAdd }:
         </span>
       </button>
       <span className={styles.actions}>
-        <button type="button" className={styles.wish} aria-label={`Add ${card.name} to wishlist`} onClick={onWish}>
-          <Icon name="star" className={styles.icon} />
+        <button type="button" className={styles.wish} aria-label={`Add ${card.name} to wishlist`} aria-pressed={wished} onClick={onWish}>
+          <Icon name={wished ? "star-filled" : "star"} className={styles.icon} />
         </button>
         <button type="button" className={styles.add} aria-label={`Add ${card.name} to collection`} onClick={onAdd}>
           <Icon name="plus" className={styles.icon} />

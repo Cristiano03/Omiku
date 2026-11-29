@@ -1,0 +1,168 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
+import { Screen } from "../../app/layouts/Screen";
+import { toast } from "../../components/feedback/Toast";
+import { Icon } from "../../components/icons/Icon";
+import { PageHeader } from "../../components/layout/PageHeader";
+import { ManaFilters } from "../../components/mana/ManaFilter";
+import { EmptyState } from "../../components/ui/EmptyState";
+import { FilterButton } from "../../components/ui/FilterButton";
+import { IconButton } from "../../components/ui/IconButton";
+import { SearchField } from "../../components/ui/SearchField";
+import { SegmentedControl } from "../../components/ui/SegmentedControl";
+import { Spinner } from "../../components/ui/Spinner";
+import { formatPrice } from "../../lib/formatPrice";
+import { userMessage } from "../../services/errors";
+import { gotWish, setQuantity, type CopyGroup } from "../../services/omiku/collection";
+import { AddSheet } from "../add/AddSheet";
+import { requireAccount } from "../auth/AccountNeeded";
+import { accountId } from "../auth/account";
+import { save, useCollection, useWishlist } from "./data";
+import { activeFilters, filterCopies, filterWishes, readFilters, totals, writeFilters, type Filters, type SortKey } from "./model";
+import { FiltersSheet } from "./FiltersSheet";
+import { CollectionRow, WishRow } from "./Rows";
+import styles from "./CollectionPage.module.css";
+
+type Scope = "cards" | "wishlist";
+const SORT_LABEL: Record<SortKey, string> = { price: "Price", name: "Name", added: "Date added", mana: "Mana cost", copies: "Copies" };
+
+/** Collection (/collection) and Wishlist (/collection/wishlist). Filters live in the URL (replace). */
+export function CollectionPage() {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const scope: Scope = pathname.endsWith("/wishlist") ? "wishlist" : "cards";
+  const [params, setParams] = useSearchParams();
+  const filters = readFilters(params);
+  const setFilters = (f: Filters) => setParams(writeFilters(f), { replace: true });
+  const [adding, setAdding] = useState(false);
+  const [filtering, setFiltering] = useState(false);
+
+  const collection = useCollection();
+  const wishlist = useWishlist();
+  const query = scope === "cards" ? collection : wishlist;
+  const all = scope === "cards" ? (collection.data ?? []) : (wishlist.data ?? []);
+  const empty = query.isSuccess && all.length === 0;
+
+  return (
+    <Screen>
+      <div className={styles.page}>
+        <PageHeader
+          title="Collection"
+          actions={<IconButton icon="plus" label="Add cards" onPress={() => setAdding(true)} />}
+        />
+        <SegmentedControl
+          label="Show"
+          options={[
+            { label: "My cards", value: "cards" },
+            { label: "Wishlist", value: "wishlist" },
+          ]}
+          value={scope}
+          onChange={(s) => navigate({ pathname: s === "cards" ? "/collection" : "/collection/wishlist", search: params.toString() }, { replace: true })}
+        />
+        {query.isPending && query.fetchStatus === "fetching" ? (
+          <div className={styles.loading} role="status" aria-label="Loading">
+            <Spinner />
+          </div>
+        ) : query.isError ? (
+          <EmptyState icon="alert" title="Can't load your cards" text={userMessage(query.error)} primary={{ label: "Try again", onPress: () => query.refetch() }} />
+        ) : empty || query.isPending ? (
+          scope === "cards" ? (
+            <EmptyState
+              icon="scan"
+              title="Your binder is empty"
+              text="Scan your first card, or import a list from Moxfield or a CSV file."
+              primary={{ label: "Scan a card", icon: "scan", onPress: () => navigate("/scan") }}
+              secondary={{ label: "Import list", icon: "swap", onPress: () => requireAccount(() => navigate("/import")) }}
+            />
+          ) : (
+            <EmptyState
+              icon="star"
+              title="Nothing on your wishlist"
+              text="Tap the star on any card to save it for a deck you're building."
+              secondary={{ label: "Search cards", icon: "search", onPress: () => navigate("/search") }}
+            />
+          )
+        ) : (
+          <Lists scope={scope} filters={filters} setFilters={setFilters} onFilters={() => setFiltering(true)} />
+        )}
+      </div>
+      <AddSheet open={adding} onClose={() => setAdding(false)} />
+      <FiltersSheet
+        open={filtering}
+        onClose={() => setFiltering(false)}
+        filters={filters}
+        wishlist={scope === "wishlist"}
+        count={(f) => (scope === "cards" ? filterCopies(collection.data ?? [], f).length : filterWishes(wishlist.data ?? [], f).length)}
+        onApply={setFilters}
+      />
+    </Screen>
+  );
+}
+
+function Lists({ scope, filters, setFilters, onFilters }: { scope: Scope; filters: Filters; setFilters: (f: Filters) => void; onFilters: () => void }) {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const collection = useCollection();
+  const wishlist = useWishlist();
+  const copies = scope === "cards" ? filterCopies(collection.data ?? [], filters) : [];
+  const wishes = scope === "wishlist" ? filterWishes(wishlist.data ?? [], filters) : [];
+
+  // The stepper answers at once; the server confirms (and the list is read again) right after.
+  const changeQty = (g: CopyGroup, qty: number) => {
+    queryClient.setQueryData<CopyGroup[]>(["collection", accountId()], (rows) => rows?.map((r) => (r.id === g.id ? { ...r, qty, free: r.free + qty - r.qty } : r)));
+    void save(() => setQuantity(g.id, qty));
+  };
+
+  let summary: string;
+  if (scope === "cards") {
+    const t = totals(copies);
+    summary = `${t.printings} ${t.printings === 1 ? "printing" : "printings"} · ${t.copies} ${t.copies === 1 ? "copy" : "copies"} · ${formatPrice(t.value)}`;
+  } else {
+    const value = wishes.reduce((n, w) => n + (w.priceEur ?? 0) * w.qtyWanted, 0);
+    summary = `${wishes.length} ${wishes.length === 1 ? "card" : "cards"} · about ${formatPrice(value)}`;
+  }
+
+  return (
+    <>
+      <div className={styles.toolbar}>
+        <SearchField
+          value={filters.text}
+          onChange={(text) => setFilters({ ...filters, text })}
+          placeholder={scope === "cards" ? "Filter your cards" : "Filter wishlist"}
+        />
+        <FilterButton count={activeFilters(filters)} onPress={onFilters} />
+      </div>
+      <ManaFilters
+        selected={filters.colors}
+        onToggle={(c) => setFilters({ ...filters, colors: filters.colors.includes(c) ? filters.colors.filter((x) => x !== c) : [...filters.colors, c] })}
+      />
+      <p className={`${styles.summary} t-body-s`} role="status">
+        {summary}
+      </p>
+      <button type="button" className={`${styles.sort} t-body-s`} onClick={onFilters}>
+        <Icon name="sort" className={styles.sortIcon} />
+        {SORT_LABEL[filters.sort]}
+      </button>
+      <div className={styles.list}>
+        {scope === "cards"
+          ? copies.map((g) => <CollectionRow key={g.id} group={g} onOpen={() => navigate(`/card/${g.printingId}`)} onQuantity={(q) => changeQty(g, q)} />)
+          : wishes.map((w) => (
+              <WishRow
+                key={w.id}
+                entry={w}
+                onOpen={() => w.shownPrintingId && navigate(`/card/${w.shownPrintingId}`)}
+                onGotIt={async () => {
+                  if (!w.shownPrintingId) return;
+                  const ok = await save(() => gotWish(w.id, { printingId: w.shownPrintingId!, qty: 1, finish: "nonfoil", condition: "NM" }));
+                  if (ok) toast({ label: "Moved to your collection", icon: "check" });
+                }}
+              />
+            ))}
+      </div>
+      {(scope === "cards" ? copies : wishes).length === 0 && (
+        <EmptyState icon="filter" title="No cards match these filters" text="Change or reset the filters to see more." secondary={{ label: "Reset filters", onPress: () => setFilters({ ...filters, text: "", colors: [], rarities: [], status: "all", multiple: false, foilOnly: false }) }} />
+      )}
+    </>
+  );
+}

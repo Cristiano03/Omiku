@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { clearSnapshots } from "../../data/db";
 import { supabase, type Session } from "../../services/omiku/client";
 
 /** "new" = first run (no account, never chose guest) · "loading" = reading the saved session. */
@@ -23,6 +24,8 @@ supabase.auth.onAuthStateChange((_event, session) => set(session));
 const subscribe = (l: () => void) => (listeners.add(l), () => listeners.delete(l));
 export const useAccount = () => useSyncExternalStore(subscribe, () => state);
 export const getAccount = () => state;
+/** Signed-in player id, or null. */
+export const accountId = () => (state.status === "account" ? state.session.user.id : null);
 
 /** "Continue without an account": remembered, so the app opens on Home · Guest next time. */
 export function continueAsGuest() {
@@ -51,4 +54,5 @@ export async function sendPasswordReset(email: string) {
 
 export async function logOut() {
   await supabase.auth.signOut();
+  await clearSnapshots(); // the next player on this device must not see these cards
 }

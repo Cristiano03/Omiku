@@ -9,6 +9,8 @@ import { HowToStart } from "../features/onboarding/HowToStart";
 import { CardPage } from "../features/cards/CardPage";
 import { RulesPage } from "../features/cards/RulesPage";
 import { SearchPage } from "../features/search/SearchPage";
+import { CollectionPage } from "../features/collection/CollectionPage";
+import { CollectionSheets } from "../features/collection";
 import { Welcome } from "../features/onboarding/Welcome";
 
 // shortcut: every screen is a Placeholder with its title; each one is replaced by its feature page as we build it.
@@ -25,6 +27,7 @@ export const router = createBrowserRouter([
       <>
         <Outlet />
         <AccountNeededSheet />
+        <CollectionSheets />
       </>
     ),
     children: [
@@ -35,8 +38,8 @@ export const router = createBrowserRouter([
         element: <TabLayout />,
         children: [
           { path: "/", element: <Home /> },
-          page("/collection", "Collection"),
-          page("/collection/wishlist", "Wishlist"),
+          { path: "/collection", element: <CollectionPage /> },
+          { path: "/collection/wishlist", element: <CollectionPage /> },
           page("/decks", "Decks"),
           page("/friends", "Friends"),
           page("/friends/list", "Your friends"),

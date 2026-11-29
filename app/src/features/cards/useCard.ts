@@ -5,7 +5,7 @@ import { getCard, getPrints, getRulings, type Card } from "../../services/scryfa
 const HOUR = 60 * 60_000;
 
 export const useCard = (id: string) =>
-  useQuery({ queryKey: ["card", id], queryFn: ({ signal }) => getCard(id, signal), staleTime: HOUR });
+  useQuery({ queryKey: ["card", id], queryFn: ({ signal }) => getCard(id, signal), enabled: id !== "", staleTime: HOUR });
 
 export const usePrints = (card: Card | undefined, enabled = true) =>
   useQuery({

@@ -11,7 +11,7 @@ import { Spinner } from "../../components/ui/Spinner";
 import { StatTile } from "../../components/ui/StatTile";
 import { userMessage } from "../../services/errors";
 import type { Card } from "../../services/scryfall";
-import { addToCollection, addToWishlist } from "../collection";
+import { addToCollection, addToWishlist, editCopies, editWish, useCollection, useWishlist } from "../collection";
 import { CardBackground, CardHero } from "./CardHero";
 import { CardSummary } from "./CardSummary";
 import { OracleLine } from "./OracleText";
@@ -35,6 +35,8 @@ export function CardPage() {
   const [params, setParams] = useSearchParams();
   const tab = (TABS.some((t) => t.value === params.get("tab")) ? params.get("tab") : "card") as Tab;
   const card = useCard(id);
+  const collection = useCollection();
+  const wishlist = useWishlist();
 
   if (card.isPending)
     return (
@@ -54,6 +56,9 @@ export function CardPage() {
     );
 
   const c = card.data;
+  // Copies of this card in any printing (the collection list has names, not oracle ids).
+  const copies = (collection.data ?? []).filter((g) => g.name === c.name);
+  const wish = wishlist.data?.find((w) => w.oracleId === c.oracleId);
   return (
     <>
       <CardBackground card={c} />
@@ -62,7 +67,7 @@ export function CardPage() {
         <div className={styles.content}>
           <CardHero card={c} />
           <CardSummary card={c} />
-          <OwnershipCard onAddCopy={() => addToCollection(c)} />
+          <OwnershipCard copies={copies} wish={wish} onAddCopy={() => addToCollection(c)} onOpenCopy={editCopies} />
           <div className={styles.tabs}>
             <SectionTabs label="Card sections" tabs={TABS} value={tab} onChange={(t) => setParams({ tab: t }, { replace: true })} />
             <div className={styles.panel} role="tabpanel">
@@ -74,7 +79,11 @@ export function CardPage() {
         </div>
       </Screen>
       <ActionBar
-        side={{ icon: "star", label: "Add to wishlist", onPress: () => addToWishlist(c) }}
+        side={
+          wish
+            ? { icon: "star-filled", label: "On your wishlist", active: true, onPress: () => editWish(wish) }
+            : { icon: "star", label: "Add to wishlist", onPress: () => addToWishlist(c) }
+        }
         primary={{ label: "Add to collection", icon: "plus", onPress: () => addToCollection(c) }}
       />
     </>

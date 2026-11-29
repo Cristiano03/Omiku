@@ -13,6 +13,8 @@ type SheetProps = {
   subtitle?: string;
   /** Close button next to the title (sheets without a Cancel/Done action). */
   closeButton?: boolean;
+  /** Small picture before the title (card thumbnail). */
+  media?: ReactNode;
   children: ReactNode;
 };
 
@@ -23,17 +25,17 @@ const CLOSE_VELOCITY = 500;
  * Bottom sheet on phone, centred dialog from 600 px. Closes three ways with the same curve:
  * tap outside, drag down (phone), explicit action. Escape closes; focus stays inside while open.
  */
-export function Sheet({ open, onClose, title, subtitle, closeButton, children }: SheetProps) {
+export function Sheet({ open, onClose, title, subtitle, closeButton, media, children }: SheetProps) {
   const wide = useWide();
   return createPortal(
     <AnimatePresence>
-      {open && <SheetBody key="sheet" wide={wide} onClose={onClose} title={title} subtitle={subtitle} closeButton={closeButton}>{children}</SheetBody>}
+      {open && <SheetBody key="sheet" wide={wide} onClose={onClose} title={title} subtitle={subtitle} closeButton={closeButton} media={media}>{children}</SheetBody>}
     </AnimatePresence>,
     document.body,
   );
 }
 
-function SheetBody({ wide, onClose, title, subtitle, closeButton, children }: Omit<SheetProps, "open"> & { wide: boolean }) {
+function SheetBody({ wide, onClose, title, subtitle, closeButton, media, children }: Omit<SheetProps, "open"> & { wide: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
 
@@ -98,6 +100,7 @@ function SheetBody({ wide, onClose, title, subtitle, closeButton, children }: Om
           </div>
         )}
         <div className={styles.header}>
+          {media}
           <div className={styles.titles}>
             <h2 id={titleId} className="t-title-m">
               {title}

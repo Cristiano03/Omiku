@@ -12,7 +12,7 @@ import { Spinner } from "../../components/ui/Spinner";
 import { utilityFade } from "../../design/motion";
 import { userMessage } from "../../services/errors";
 import type { Card } from "../../services/scryfall";
-import { addToCollection, addToWishlist } from "../collection";
+import { addToCollection, addToWishlist, useCollection, useWishlist } from "../collection";
 import { addRecent, clearRecent, readRecent } from "./recent";
 import { SearchResultRow } from "./SearchResultRow";
 import { SUGGESTIONS, toQuery } from "./suggestions";
@@ -27,6 +27,10 @@ export function SearchPage() {
   const [recent, setRecent] = useState(readRecent);
   const { q, order } = toQuery(text);
   const search = useCardSearch(q, order);
+  const collection = useCollection();
+  const wishlist = useWishlist();
+  const owned = (name: string) => (collection.data ?? []).reduce((n, g) => (g.name === name ? n + g.qty : n), 0);
+  const wished = (oracleId: string) => !!wishlist.data?.some((w) => w.oracleId === oracleId);
 
   const change = (value: string) => {
     setText(value);
@@ -107,7 +111,15 @@ export function SearchPage() {
             </p>
             <div className={styles.list}>
               {cards.map((card) => (
-                <SearchResultRow key={card.id} card={card} onOpen={() => open(card)} onWish={() => addToWishlist(card)} onAdd={() => addToCollection(card)} />
+                <SearchResultRow
+                  key={card.id}
+                  card={card}
+                  ownedCount={owned(card.name)}
+                  wished={wished(card.oracleId)}
+                  onOpen={() => open(card)}
+                  onWish={() => addToWishlist(card)}
+                  onAdd={() => addToCollection(card)}
+                />
               ))}
             </div>
             {search.hasNextPage && (
