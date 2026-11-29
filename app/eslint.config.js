@@ -15,6 +15,8 @@ export default tseslint.config(
     plugins: { "react-hooks": reactHooks },
     rules: {
       ...reactHooks.configs.recommended.rules,
+      // A leading underscore marks a parameter kept on purpose (signature of a stub filled in later).
+      "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
       // Design tokens only: colours, sizes and timings come from tokens.css and motion.ts.
       "no-restricted-syntax": [
         "error",

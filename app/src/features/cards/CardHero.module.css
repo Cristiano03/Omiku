@@ -1,0 +1,14 @@
+/* Figma Card Detail: background 577 tall from the top of the screen, hero 400 tall with the card 250 × 349.
+   Outside the Screen on purpose: it sits behind the floating header and ignores the side gutter. */
+.background { position: absolute; top: 0; inset-inline: 0; z-index: -1; height: 577px; overflow: hidden; pointer-events: none; }
+.glow, .tint, .shades { position: absolute; inset: 0; width: 100%; height: 100%; }
+.glow { object-fit: cover; }
+.tint { mix-blend-mode: color; }
+/* Top shade 181 tall; bottom shade from 321, fully opaque at 84% of its 291 height. */
+.shades {
+  background:
+    linear-gradient(var(--bg-app), var(--bg-app-clear) 181px),
+    linear-gradient(var(--bg-app-clear) 321px, var(--bg-app) 566px);
+}
+.hero { display: grid; place-items: center; height: 400px; }
+.card { width: 250px; aspect-ratio: 250 / 349; border-radius: var(--radius-md); background: var(--bg-chip); object-fit: cover; }

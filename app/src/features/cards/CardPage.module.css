@@ -1,0 +1,28 @@
+.content { display: flex; flex-direction: column; gap: var(--space-24); }
+.tabs { display: flex; flex-direction: column; gap: var(--space-24); }
+/* Panels keep a minimum height so switching tabs never makes the scroll jump. */
+.panel { display: flex; flex-direction: column; gap: var(--space-28); min-height: 60dvh; }
+.section { display: flex; flex-direction: column; gap: var(--space-12); }
+.oracle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16) var(--space-18) var(--space-18);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  white-space: pre-wrap;
+}
+.oracle svg { vertical-align: -0.15em; margin: 0 0.05em; }
+.faceBreak { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--border-on-surface); }
+.stats { display: flex; gap: var(--space-10); }
+.stats > * { flex: 1; }
+.list { display: flex; flex-direction: column; padding: 0 var(--space-16); border-radius: var(--radius-lg); background: var(--bg-surface); }
+.list > :last-child { box-shadow: none; }
+.costRow { display: flex; align-items: center; justify-content: space-between; padding: var(--space-12) 0; box-shadow: inset 0 -1px 0 var(--border-on-surface); }
+.pips { display: flex; gap: var(--space-4); }
+.format { display: flex; flex-direction: column; gap: var(--space-10); padding: var(--space-14) 0; box-shadow: inset 0 -1px 0 var(--border-on-surface); }
+.badges { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.muted { color: var(--text-secondary); }
+.note { color: var(--text-secondary); text-align: center; padding: var(--space-24) 0; }
+.loading { display: flex; justify-content: center; padding: var(--space-48) 0; color: var(--text-secondary); }

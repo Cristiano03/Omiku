@@ -6,6 +6,9 @@ import { Placeholder } from "./Placeholder";
 import { AccountNeededSheet } from "../features/auth/AccountNeeded";
 import { Home } from "../features/home/Home";
 import { HowToStart } from "../features/onboarding/HowToStart";
+import { CardPage } from "../features/cards/CardPage";
+import { RulesPage } from "../features/cards/RulesPage";
+import { SearchPage } from "../features/search/SearchPage";
 import { Welcome } from "../features/onboarding/Welcome";
 
 // shortcut: every screen is a Placeholder with its title; each one is replaced by its feature page as we build it.
@@ -39,6 +42,8 @@ export const router = createBrowserRouter([
           page("/friends/list", "Your friends"),
           page("/friends/search", "Find players"),
           page("/friends/exchanges", "Exchanges"),
+          // Search has the BottomNav (Figma 04 · Search), with no tab active.
+          { path: "/search", element: <SearchPage /> },
           ...(showcase ? [{ path: "/components", lazy: async () => ({ Component: (await import("./showcase/Showcase")).Showcase }) }] : []),
         ],
       },
@@ -46,9 +51,8 @@ export const router = createBrowserRouter([
         element: <DetailLayout />,
         children: [
           { path: "/start", element: <HowToStart /> },
-          page("/card/:id", "Card"),
-          page("/card/:id/rules", "Legality and rules"),
-          page("/search", "Search"),
+          { path: "/card/:id", element: <CardPage /> },
+          { path: "/card/:id/rules", element: <RulesPage /> },
           page("/scan", "Scan"),
           page("/import/*", "Import"),
           page("/decks/new", "New deck"),
