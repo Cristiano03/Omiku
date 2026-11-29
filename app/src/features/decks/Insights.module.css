@@ -1,0 +1,22 @@
+.insights { display: flex; flex-direction: column; gap: var(--space-16); }
+.panel { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-16); border-radius: var(--radius-xl); background: var(--bg-surface); }
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-12); }
+.muted { color: var(--text-secondary); }
+.tagLine { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); }
+.tag { padding: var(--space-4) var(--space-10); border: 1px solid var(--border-strong); border-radius: var(--radius-full); }
+.difficulty { margin-left: auto; color: var(--text-secondary); }
+.phase { display: grid; grid-template-columns: 48px 1fr; gap: var(--space-8); }
+.win { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12); border-radius: var(--radius-lg); background: var(--bg-control); }
+.pills { margin-inline: calc(-1 * var(--space-16)); padding-inline: var(--space-16); overflow-x: auto; scrollbar-width: none; }
+.curve { display: grid; grid-template-columns: repeat(8, 1fr); gap: var(--space-8); height: 150px; }
+.column { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--space-4); min-height: 0; }
+.bar { width: 100%; min-height: 4px; border-radius: var(--radius-xs); background: var(--text-primary); }
+.color { display: flex; flex-direction: column; gap: var(--space-6); }
+.colorName { display: flex; align-items: center; gap: var(--space-6); }
+.meter { display: grid; grid-template-columns: 88px 1fr 56px; align-items: center; gap: var(--space-12); }
+.track { height: 6px; overflow: hidden; border-radius: var(--radius-full); background: var(--bg-chip); }
+.track > span { display: block; height: 100%; border-radius: inherit; background: var(--fill, var(--text-primary)); transform-origin: left; }
+.track > .low { background: var(--status-warning); }
+.value { text-align: end; }
+.declared { display: flex; justify-content: space-between; padding: var(--space-12) 0 0; border: 0; border-top: 1px solid var(--border-on-surface); background: none; color: var(--text-primary); font: inherit; cursor: pointer; }
+.declared:focus-visible { outline: 2px solid var(--text-primary); outline-offset: var(--space-2); }

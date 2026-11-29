@@ -19,24 +19,31 @@ export function BoxColorSheet(p: {
   return (
     <Sheet open={p.open} onClose={p.onClose} closeButton title="Pick a box color" subtitle={p.subtitle} media={p.media}>
       <div className={styles.body}>
-        <div className={styles.swatches} role="radiogroup" aria-label="Box color">
-          {DECK_COLORS.map((c) => (
-            <button
-              key={c}
-              type="button"
-              role="radio"
-              aria-checked={c === color}
-              aria-label={c}
-              className={styles.swatch}
-              style={{ "--deck": `var(--deck-${c})` } as CSSProperties}
-              onClick={() => setColor(c)}
-            />
-          ))}
-        </div>
+        <Swatches value={color} onChange={setColor} />
         <Button state={p.busy ? "loading" : "default"} onPress={() => p.onPick(color)}>
           {p.action}
         </Button>
       </div>
     </Sheet>
+  );
+}
+
+/** Color Swatch row: the eight deck colours as a radio group. */
+export function Swatches({ value, onChange }: { value: DeckColor; onChange: (c: DeckColor) => void }) {
+  return (
+    <div className={styles.swatches} role="radiogroup" aria-label="Box color">
+      {DECK_COLORS.map((c) => (
+        <button
+          key={c}
+          type="button"
+          role="radio"
+          aria-checked={c === value}
+          aria-label={c}
+          className={styles.swatch}
+          style={{ "--deck": `var(--deck-${c})` } as CSSProperties}
+          onClick={() => onChange(c)}
+        />
+      ))}
+    </div>
   );
 }

@@ -205,7 +205,44 @@ export async function getDeck(id: number): Promise<Deck> {
   };
 }
 
-export type DeckPatch = Partial<{ name: string; description: string | null; box_color: DeckColor; pinned: boolean; visibility: Visibility }>;
+export type DeckPatch = Partial<{
+  name: string;
+  description: string | null;
+  box_color: DeckColor;
+  pinned: boolean;
+  visibility: Visibility;
+  playstyle: string | null;
+  game_plan: string | null;
+  bracket: number | null;
+}>;
+
+// Game plan (Figma Deck · Details › Game plan): kept as JSON in decks.game_plan (≤ 4000 characters).
+const gamePlanSchema = z.object({
+  difficulty: z.enum(["beginner", "intermediate", "complex"]).nullable().catch(null),
+  early: z.string().catch(""),
+  mid: z.string().catch(""),
+  close: z.string().catch(""),
+  wins: z.array(z.object({ name: z.string(), text: z.string().catch(""), cards: z.array(z.string()).catch([]) })).catch([]),
+  keys: z.array(z.string()).catch([]),
+});
+export type GamePlan = z.infer<typeof gamePlanSchema>;
+export const EMPTY_PLAN: GamePlan = { difficulty: null, early: "", mid: "", close: "", wins: [], keys: [] };
+
+/** Reads the stored plan. Plain text from elsewhere becomes the "Early" line rather than being lost. */
+export function readPlan(raw: string | null): GamePlan {
+  if (!raw) return EMPTY_PLAN;
+  try {
+    return gamePlanSchema.parse(JSON.parse(raw));
+  } catch {
+    return { ...EMPTY_PLAN, early: raw };
+  }
+}
+export const isEmptyPlan = (p: GamePlan) => !p.difficulty && !p.early && !p.mid && !p.close && !p.wins.length && !p.keys.length;
+export const writePlan = (p: GamePlan) => (isEmptyPlan(p) ? null : JSON.stringify(p));
+
+/** Playstyle tags, stored as one line ("Tempo · Ninja tribal", ≤ 200 characters). */
+export const readTags = (raw: string | null) => (raw ? raw.split(" · ").filter(Boolean) : []);
+export const writeTags = (tags: string[]) => (tags.length ? tags.join(" · ").slice(0, 200) : null);
 
 export async function updateDeck(id: number, patch: DeckPatch) {
   const res = await supabase.from("decks").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", id);
@@ -305,4 +342,62 @@ export async function duplicateDeck(deck: Deck): Promise<number> {
   const rows = deck.rows.filter((r) => r.printingId).map((r) => ({ printingId: r.printingId!, qty: r.qty, commander: r.commander, exact: true }));
   if (rows.length) await importToDeck(id, rows);
   return id;
+}
+
+/** Missing cards → wishlist (one row per card, at least the missing copies), marked as "for" this deck. */
+export async function missingToWishlist(deckId: number, oracleIds: string[]) {
+  await rpc("wishlist_from_deck", { p_id: deckId });
+  if (!oracleIds.length) return;
+  const res = await supabase.from("wishlist").update({ deck_id: deckId }).in("oracle_id", oracleIds).is("deck_id", null);
+  if (res.error) fail(res.error);
+}
+
+/** Swap: an owned card takes the place of a missing one. The missing card leaves the wishlist if it was there for this deck. */
+export async function swapCard(deckId: number, missing: DeckCard, owned: { itemId: number }) {
+  await addFromCollection(deckId, [owned.itemId]);
+  await changeCard(deckId, missing, -missing.qty, missing.commander);
+  const res = await supabase.from("wishlist").delete().eq("oracle_id", missing.oracleId).eq("deck_id", deckId);
+  if (res.error) fail(res.error);
+}
+
+/** Every owned copy with its card text (for roles and swaps). */
+export type OwnedCard = { itemId: number; oracleId: string; name: string; typeLine: string; oracleText: string; manaValue: number; colors: ManaColor[]; free: number; priceEur: number | null; image: string | null };
+
+export async function listOwnedCards(): Promise<OwnedCard[]> {
+  const res = await supabase
+    .from("collection_items")
+    .select("id,qty,printings(oracle_id,image_small,price_eur,cards(name,type_line,oracle_text,cmc,color_identity))")
+    .order("id")
+    .range(0, 4999); // shortcut: one request, up to the server's row limit; page it when collections grow past that.
+  if (res.error) fail(res.error);
+  const rows = z
+    .array(
+      z.object({
+        id: z.number(),
+        qty: z.number(),
+        printings: z.object({
+          oracle_id: z.string(),
+          image_small: z.string().nullable(),
+          price_eur: z.number().nullable(),
+          cards: z.object({ name: z.string(), type_line: z.string(), oracle_text: z.string().nullable(), cmc: z.number().nullable(), color_identity: z.array(z.string()).nullable() }),
+        }),
+      }),
+    )
+    .parse(res.data);
+  const reserved = await supabase.from("deck_assignments").select("item_id,qty");
+  if (reserved.error) fail(reserved.error);
+  const used = new Map<number, number>();
+  for (const a of z.array(z.object({ item_id: z.number(), qty: z.number() })).parse(reserved.data)) used.set(a.item_id, (used.get(a.item_id) ?? 0) + a.qty);
+  return rows.map((r) => ({
+    itemId: r.id,
+    oracleId: r.printings.oracle_id,
+    name: r.printings.cards.name,
+    typeLine: r.printings.cards.type_line,
+    oracleText: r.printings.cards.oracle_text ?? "",
+    manaValue: r.printings.cards.cmc ?? 0,
+    colors: colors(r.printings.cards.color_identity),
+    free: r.qty - (used.get(r.id) ?? 0),
+    priceEur: r.printings.price_eur,
+    image: r.printings.image_small,
+  }));
 }

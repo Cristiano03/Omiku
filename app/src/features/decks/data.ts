@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "../../app/queryClient";
 import { withSnapshot } from "../../data/db";
-import { decksWithCard, getDeck, listDecks } from "../../services/omiku/decks";
+import { decksWithCard, getDeck, listDecks, listOwnedCards } from "../../services/omiku/decks";
+import { searchCards } from "../../services/scryfall";
 import { accountId, useAccount } from "../auth/account";
 
 const useUid = () => {
@@ -26,4 +27,19 @@ export function useDecksWithCard(oracleId: string | undefined) {
 
 /** After a deck change: decks, that deck and the collection (reserved copies) are read again. */
 export const refreshDecks = () =>
-  Promise.all(["decks", "deck", "decksWithCard", "collection"].map((k) => queryClient.invalidateQueries({ queryKey: [k, accountId()] })));
+  Promise.all(["decks", "deck", "decksWithCard", "collection", "owned", "wishlist"].map((k) => queryClient.invalidateQueries({ queryKey: [k, accountId()] })));
+
+/** Names of the official Game Changers (Scryfall keeps the list). Changes a few times a year. */
+export function useGameChangers() {
+  return useQuery({
+    queryKey: ["gameChangers"],
+    queryFn: async ({ signal }) => new Set((await searchCards("is:gamechanger", { signal })).cards.map((c) => c.name)),
+    staleTime: 24 * 60 * 60_000,
+  });
+}
+
+/** Owned copies with their card text (Swaps). */
+export function useOwnedCards() {
+  const uid = useUid();
+  return useQuery({ queryKey: ["owned", uid], queryFn: listOwnedCards, enabled: !!uid, staleTime: 60_000 });
+}

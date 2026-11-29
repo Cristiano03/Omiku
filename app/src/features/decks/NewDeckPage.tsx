@@ -3,7 +3,6 @@ import { useNavigate, useSearchParams } from "react-router";
 import { Screen } from "../../app/layouts/Screen";
 import { DetailHeader } from "../../components/layout/DetailHeader";
 import { PageHeader } from "../../components/layout/PageHeader";
-import type { ManaColor } from "../../components/mana/ManaSymbol";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { SearchField } from "../../components/ui/SearchField";
 import { Spinner } from "../../components/ui/Spinner";
@@ -17,12 +16,11 @@ import { save } from "../collection/data";
 import { setDraft } from "../import/store";
 import { useCardSearch } from "../search/useCardSearch";
 import { BoxColorSheet } from "./BoxColorSheet";
+import { colorNames } from "./deckStats";
 import { refreshDecks, useDecks } from "./data";
 import { CardRow } from "./Rows";
 import styles from "./NewDeck.module.css";
 
-const COLOR_NAME: Record<ManaColor, string> = { W: "White", U: "Blue", B: "Black", R: "Red", G: "Green", C: "Colorless" };
-export const colorNames = (c: ManaColor[]) => (c.length ? c.map((x) => COLOR_NAME[x]).join("–") : "Colorless");
 
 /** New deck (/decks/new): 1 · choose the commander, 2 (?commander=printing id) · how to start, then the box colour. */
 export function NewDeckPage() {

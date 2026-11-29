@@ -17,7 +17,9 @@ import { ScanPage } from "../features/scan/ScanPage";
 import { DecksPage } from "../features/decks/DecksPage";
 import { DeckPage } from "../features/decks/DeckPage";
 import { DeckSheets } from "../features/decks/DeckSheets";
+import { DeckDetailsPage } from "../features/decks/DeckDetailsPage";
 import { EditDeckPage } from "../features/decks/EditDeckPage";
+import { MissingPage, SwapsPage } from "../features/decks/MissingPage";
 import { NewDeckPage } from "../features/decks/NewDeckPage";
 import { Welcome } from "../features/onboarding/Welcome";
 
@@ -72,9 +74,9 @@ export const router = createBrowserRouter([
           { path: "/decks/new", element: <NewDeckPage /> },
           { path: "/deck/:id", element: <DeckPage /> },
           { path: "/deck/:id/edit", element: <EditDeckPage /> },
-          page("/deck/:id/details", "Deck details"),
-          page("/deck/:id/missing", "Missing cards"),
-          page("/deck/:id/swaps", "Swaps"),
+          { path: "/deck/:id/details", element: <DeckDetailsPage /> },
+          { path: "/deck/:id/missing", element: <MissingPage /> },
+          { path: "/deck/:id/swaps", element: <SwapsPage /> },
           page("/u/:user", "Player"),
           page("/u/:user/deck/:id", "Deck"),
           page("/friends/invite", "Invite"),

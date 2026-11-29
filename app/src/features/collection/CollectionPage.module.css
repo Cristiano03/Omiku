@@ -18,3 +18,4 @@
 .sortIcon { width: 16px; height: 16px; }
 .list { display: flex; flex-direction: column; margin-top: calc(-1 * var(--space-12)); }
 .loading { display: flex; justify-content: center; padding: var(--space-48) 0; color: var(--text-secondary); }
+.groupHead { display: flex; align-items: baseline; justify-content: space-between; padding: var(--space-16) 0 var(--space-4); }

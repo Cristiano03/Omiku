@@ -16,9 +16,9 @@
 button.row, a.row, label.row { cursor: pointer; }
 .row:focus-visible { outline: 2px solid var(--text-primary); outline-offset: calc(-1 * var(--space-2)); border-radius: var(--radius-md); }
 
-.label { color: var(--text-secondary); }
+.label { flex: none; color: var(--text-secondary); }
 .fill { flex: 1; }
-.value { flex: 1; text-align: end; }
+.value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: end; } /* one line, like Figma Field Row */
 .danger { color: var(--status-danger); }
 .chevron { flex: none; width: 16px; height: 16px; color: var(--text-tertiary); }
 

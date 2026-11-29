@@ -18,11 +18,14 @@ import { Spinner } from "../../components/ui/Spinner";
 import { StatTile } from "../../components/ui/StatTile";
 import { formatPriceWhole } from "../../lib/formatPrice";
 import { userMessage } from "../../services/errors";
-import { deckToText, deleteDeck, duplicateDeck, imageSize, updateDeck, type Deck, type DeckCard } from "../../services/omiku/decks";
+import { deckToText, deleteDeck, duplicateDeck, imageSize, readTags, updateDeck, type Deck, type DeckCard } from "../../services/omiku/decks";
 import { save } from "../collection/data";
 import { ArtistCredits } from "./ArtistCredits";
 import { DeckBox } from "./DeckBox";
-import { refreshDecks, useDeck } from "./data";
+import { BracketSheet } from "./BracketSheet";
+import { refreshDecks, useDeck, useGameChangers } from "./data";
+import { Insights } from "./Insights";
+import { estimateBracket, missingCards } from "./deckStats";
 import { countCards, groupByType } from "./sections";
 import { openCardInDeck } from "./DeckSheets";
 import styles from "./DeckPage.module.css";
@@ -57,6 +60,17 @@ function DeckView({ deck }: { deck: Deck }) {
   const filter = params.get("type") ?? "All";
   const [menu, setMenu] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [bracketOpen, setBracketOpen] = useState(false);
+  const [savingBracket, setSavingBracket] = useState(false);
+  const gameChangers = useGameChangers();
+  const estimate = gameChangers.data ? estimateBracket(deck.rows, gameChangers.data) : null;
+  const declare = async (bracket: number) => {
+    setSavingBracket(true);
+    const ok = await save(() => updateDeck(deck.id, { bracket }));
+    if (ok) await refreshDecks();
+    setSavingBracket(false);
+    if (ok) setBracketOpen(false);
+  };
   const set = (patch: Record<string, string | null>) => {
     const next = new URLSearchParams(params);
     for (const [k, v] of Object.entries(patch)) if (v) next.set(k, v); else next.delete(k);
@@ -69,7 +83,7 @@ function DeckView({ deck }: { deck: Deck }) {
   const value = deck.rows.reduce((n, r) => n + (r.priceEur ?? 0) * r.qty, 0);
   const avg = nonLands.reduce((n, r) => n + r.manaValue * r.qty, 0) / Math.max(1, nonLands.reduce((n, r) => n + r.qty, 0));
   // Physical decks miss what isn't reserved for them; virtual ones what you don't own at all.
-  const missing = deck.rows.reduce((n, r) => n + Math.max(0, r.qty - (deck.physical ? r.inDeck : r.owned)), 0);
+  const missing = missingCards(deck).reduce((n, m) => n + m.n, 0);
   const groups = groupByType(deck.rows);
   const count = countCards;
 
@@ -140,19 +154,21 @@ function DeckView({ deck }: { deck: Deck }) {
                 <ColorBadge key={c} color={c} />
               ))}
             </div>
-            {(deck.bracket || deck.playstyle) && (
-              <div className={styles.badges}>
-                {deck.bracket && <Badge label={`Bracket ${deck.bracket}`} />}
-                {deck.playstyle && <Badge label={deck.playstyle} />}
-              </div>
-            )}
+            <div className={styles.badges}>
+              <button type="button" className={styles.badgeButton} onClick={() => setBracketOpen(true)}>
+                <Badge label={deck.bracket ? `Bracket ${deck.bracket}` : "Declare bracket"} />
+              </button>
+              {readTags(deck.playstyle).map((t) => (
+                <Badge key={t} label={t} />
+              ))}
+            </div>
             {deck.description && <p className={`${styles.description} t-body-s`}>{deck.description}</p>}
           </div>
 
           <div className={styles.stats}>
             <StatTile value={formatPriceWhole(value)} label="Value" />
             <StatTile value={avg.toFixed(1)} label="Avg cost" />
-            <StatTile value={missing} label="Missing" />
+            <StatTile value={missing} label="Missing" onPress={missing ? () => navigate(`/deck/${deck.id}/missing`) : undefined} />
             {/* shortcut: games played come with Play (step 9). */}
             <StatTile value={deck.cards} label="Cards" />
           </div>
@@ -170,7 +186,7 @@ function DeckView({ deck }: { deck: Deck }) {
           {tab === "list" && !main.length ? (
             <EmptyState icon="deck-box" title="Your deck is empty" text={`${100 - deck.cards} cards to add. Find them in your collection or discover new ones in Edit deck.`} />
           ) : tab === "insights" ? (
-            <p className={`${styles.note} t-body-s`}>Mana curve, card roles and the estimated bracket arrive in the next update.</p>
+            <Insights deck={deck} estimate={estimate} onDeclare={() => setBracketOpen(true)} />
           ) : (
             <>
               <div className={styles.pills}>
@@ -198,6 +214,18 @@ function DeckView({ deck }: { deck: Deck }) {
       <ActionBar
         primary={main.length ? { label: "Edit deck", icon: "edit", onPress: () => navigate(`/deck/${deck.id}/edit`) } : { label: "Add cards", icon: "plus", onPress: () => navigate(`/deck/${deck.id}/edit?tab=collection`) }}
       />
+      {estimate && (
+        <BracketSheet
+          key={`${deck.bracket}:${estimate.bracket}`}
+          open={bracketOpen}
+          onClose={() => setBracketOpen(false)}
+          estimate={estimate}
+          declared={deck.bracket}
+          busy={savingBracket}
+          media={commander?.image && <img className={styles.sheetThumb} src={commander.image} alt="" />}
+          onSave={(b) => void declare(b)}
+        />
+      )}
       <Sheet open={deleting} onClose={() => setDeleting(false)} title="Delete deck?" subtitle="Cards go back to your collection.">
         <div className={styles.confirm}>
           <Button variant="secondary" onPress={() => setDeleting(false)}>

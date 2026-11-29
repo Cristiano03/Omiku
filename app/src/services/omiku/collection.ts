@@ -45,6 +45,7 @@ export type WishEntry = {
   image: string | null;
   priceEur: number | null; // chosen printing, else the cheapest one we know
   addedAt: string;
+  deckId: number | null; // the deck it is for ("For Yuriko Ninja")
 };
 
 const ORDER: ManaColor[] = ["W", "U", "B", "R", "G"];
@@ -149,6 +150,7 @@ const wishRow = z.object({
   qty_wanted: z.number(),
   note: z.string().nullable(),
   created_at: z.string(),
+  deck_id: z.number().nullable().optional(),
   cards: z.object({ name: z.string(), type_line: z.string(), color_identity: z.array(z.string()).nullable() }),
   printings: z.object({ id: z.string(), set_code: z.string(), price_eur: z.number().nullable(), price_eur_foil: z.number().nullable(), image_small: z.string().nullable() }).nullable(),
 });
@@ -157,7 +159,7 @@ const printRow = z.object({ id: z.string(), oracle_id: z.string(), set_code: z.s
 export async function listWishlist(): Promise<WishEntry[]> {
   const res = await supabase
     .from("wishlist")
-    .select("id,oracle_id,printing_id,qty_wanted,note,created_at,cards(name,type_line,color_identity),printings(id,set_code,price_eur,price_eur_foil,image_small)")
+    .select("id,oracle_id,printing_id,qty_wanted,note,created_at,deck_id,cards(name,type_line,color_identity),printings(id,set_code,price_eur,price_eur_foil,image_small)")
     .order("created_at", { ascending: false });
   if (res.error) fail(res.error);
   const rows = z.array(wishRow).parse(res.data);
@@ -188,6 +190,7 @@ export async function listWishlist(): Promise<WishEntry[]> {
       image: p?.image_small ?? null,
       priceEur: p?.price_eur ?? null,
       addedAt: r.created_at,
+      deckId: r.deck_id ?? null,
     };
   });
 }

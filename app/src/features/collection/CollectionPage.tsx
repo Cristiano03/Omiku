@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { Screen } from "../../app/layouts/Screen";
 import { toast } from "../../components/feedback/Toast";
@@ -14,7 +14,8 @@ import { SegmentedControl } from "../../components/ui/SegmentedControl";
 import { Spinner } from "../../components/ui/Spinner";
 import { formatPrice } from "../../lib/formatPrice";
 import { userMessage } from "../../services/errors";
-import { gotWish, setQuantity, type CopyGroup } from "../../services/omiku/collection";
+import { gotWish, setQuantity, type CopyGroup, type WishEntry } from "../../services/omiku/collection";
+import { useDecks } from "../decks/data";
 import { AddSheet } from "../add/AddSheet";
 import { requireAccount } from "../auth/AccountNeeded";
 import { accountId } from "../auth/account";
@@ -100,11 +101,23 @@ export function CollectionPage() {
   );
 }
 
+/** Wishlist by deck: "For <deck>" groups first (cards saved from Missing cards), then the rest. No groups when no wish has a deck. */
+function wishGroups(wishes: WishEntry[], decks: { id: number; name: string }[]) {
+  const named = new Map(decks.map((d) => [d.id, d.name]));
+  const forDeck = (w: WishEntry) => (w.deckId && named.has(w.deckId) ? w.deckId : null);
+  if (!wishes.some(forDeck)) return [{ key: "all", title: "", items: wishes }];
+  const ids = [...new Set(wishes.map(forDeck).filter((x): x is number => x !== null))];
+  const groups = ids.map((id) => ({ key: `deck${id}`, title: `For ${named.get(id)}`, items: wishes.filter((w) => forDeck(w) === id) }));
+  const other = wishes.filter((w) => !forDeck(w));
+  return other.length ? [...groups, { key: "other", title: "Other", items: other }] : groups;
+}
+
 function Lists({ scope, filters, setFilters, onFilters }: { scope: Scope; filters: Filters; setFilters: (f: Filters) => void; onFilters: () => void }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const collection = useCollection();
   const wishlist = useWishlist();
+  const decks = useDecks();
   const copies = scope === "cards" ? filterCopies(collection.data ?? [], filters) : [];
   const wishes = scope === "wishlist" ? filterWishes(wishlist.data ?? [], filters) : [];
 
@@ -147,17 +160,27 @@ function Lists({ scope, filters, setFilters, onFilters }: { scope: Scope; filter
       <div className={styles.list}>
         {scope === "cards"
           ? copies.map((g) => <CollectionRow key={g.id} group={g} onOpen={() => navigate(`/card/${g.printingId}`)} onQuantity={(q) => changeQty(g, q)} />)
-          : wishes.map((w) => (
-              <WishRow
-                key={w.id}
-                entry={w}
-                onOpen={() => w.shownPrintingId && navigate(`/card/${w.shownPrintingId}`)}
-                onGotIt={async () => {
-                  if (!w.shownPrintingId) return;
-                  const ok = await save(() => gotWish(w.id, { printingId: w.shownPrintingId!, qty: 1, finish: "nonfoil", condition: "NM" }));
-                  if (ok) toast({ label: "Moved to your collection", icon: "check" });
-                }}
-              />
+          : wishGroups(wishes, decks.data ?? []).map((g) => (
+              <Fragment key={g.key}>
+                {g.title && (
+                  <div className={styles.groupHead}>
+                    <h2 className="t-subtitle-m">{g.title}</h2>
+                    <span className={`${styles.summary} t-body-s`}>{g.items.length}</span>
+                  </div>
+                )}
+                {g.items.map((w) => (
+                  <WishRow
+                    key={w.id}
+                    entry={w}
+                    onOpen={() => w.shownPrintingId && navigate(`/card/${w.shownPrintingId}`)}
+                    onGotIt={async () => {
+                      if (!w.shownPrintingId) return;
+                      const ok = await save(() => gotWish(w.id, { printingId: w.shownPrintingId!, qty: 1, finish: "nonfoil", condition: "NM" }));
+                      if (ok) toast({ label: "Moved to your collection", icon: "check" });
+                    }}
+                  />
+                ))}
+              </Fragment>
             ))}
       </div>
       {(scope === "cards" ? copies : wishes).length === 0 && (
