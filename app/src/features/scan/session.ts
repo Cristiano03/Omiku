@@ -1,7 +1,7 @@
 // Cards added during this scan session (the "N scanned · €total" bar). Kept until the tab closes.
 import { useSyncExternalStore } from "react";
 
-export type Scanned = { key: string; name: string; set: string; image?: string; priceEur: number | null; qty: number; to: "collection" | "wishlist" };
+export type Scanned = { key: string; name: string; set: string; image?: string; priceEur: number | null; qty: number; to: string }; // to = "collection", "wishlist" or the deck name
 
 const KEY = "omiku.scanSession";
 let items: Scanned[] = (() => {

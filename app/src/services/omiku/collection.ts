@@ -115,7 +115,7 @@ export async function listCollection(): Promise<CopyGroup[]> {
 }
 
 /** Puts Scryfall printings into the shared card catalogue (needed before saving them). The server takes 75 at a time. */
-async function ensureInCatalog(...printingIds: string[]) {
+export async function ensureInCatalog(...printingIds: string[]) {
   const ids = [...new Set(printingIds)];
   for (let i = 0; i < ids.length; i += 75) await rpc("catalog_fetch", { p_ids: ids.slice(i, i + 75) });
 }

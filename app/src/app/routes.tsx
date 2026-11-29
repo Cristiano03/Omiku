@@ -14,6 +14,11 @@ import { CollectionSheets } from "../features/collection";
 import { ImportPage } from "../features/import/ImportPage";
 import { ReviewPage } from "../features/import/ReviewPage";
 import { ScanPage } from "../features/scan/ScanPage";
+import { DecksPage } from "../features/decks/DecksPage";
+import { DeckPage } from "../features/decks/DeckPage";
+import { DeckSheets } from "../features/decks/DeckSheets";
+import { EditDeckPage } from "../features/decks/EditDeckPage";
+import { NewDeckPage } from "../features/decks/NewDeckPage";
 import { Welcome } from "../features/onboarding/Welcome";
 
 // shortcut: every screen is a Placeholder with its title; each one is replaced by its feature page as we build it.
@@ -31,6 +36,7 @@ export const router = createBrowserRouter([
         <Outlet />
         <AccountNeededSheet />
         <CollectionSheets />
+        <DeckSheets />
       </>
     ),
     children: [
@@ -45,7 +51,7 @@ export const router = createBrowserRouter([
           { path: "/", element: <Home /> },
           { path: "/collection", element: <CollectionPage /> },
           { path: "/collection/wishlist", element: <CollectionPage /> },
-          page("/decks", "Decks"),
+          { path: "/decks", element: <DecksPage /> },
           page("/friends", "Friends"),
           page("/friends/list", "Your friends"),
           page("/friends/search", "Find players"),
@@ -63,9 +69,9 @@ export const router = createBrowserRouter([
           { path: "/card/:id/rules", element: <RulesPage /> },
           { path: "/import", element: <ImportPage /> },
           { path: "/import/review", element: <ReviewPage /> },
-          page("/decks/new", "New deck"),
-          page("/deck/:id", "Deck"),
-          page("/deck/:id/edit", "Edit deck"),
+          { path: "/decks/new", element: <NewDeckPage /> },
+          { path: "/deck/:id", element: <DeckPage /> },
+          { path: "/deck/:id/edit", element: <EditDeckPage /> },
           page("/deck/:id/details", "Deck details"),
           page("/deck/:id/missing", "Missing cards"),
           page("/deck/:id/swaps", "Swaps"),

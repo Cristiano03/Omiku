@@ -1,0 +1,6 @@
+.page { display: flex; flex-direction: column; gap: var(--space-20); }
+.section { display: flex; flex-direction: column; gap: var(--space-4); }
+.head { display: flex; align-items: baseline; justify-content: space-between; }
+.muted { color: var(--text-secondary); }
+.pills { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); overflow-x: auto; scrollbar-width: none; }
+.loading { display: flex; justify-content: center; padding: var(--space-48) 0; color: var(--text-secondary); }

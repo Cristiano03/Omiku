@@ -18,6 +18,9 @@ import { OracleLine } from "./OracleText";
 import { OwnershipCard } from "./OwnershipCard";
 import { PrintRow } from "./PrintRow";
 import { useCard, usePrints } from "./useCard";
+import { useDecksWithCard } from "../decks/data";
+import { addToDeck } from "../decks/DeckSheets";
+import { Link } from "react-router";
 import styles from "./CardPage.module.css";
 
 type Tab = "card" | "printings" | "decks";
@@ -73,7 +76,7 @@ export function CardPage() {
             <div className={styles.panel} role="tabpanel">
               {tab === "card" && <CardTab card={c} />}
               {tab === "printings" && <PrintingsTab card={c} />}
-              {tab === "decks" && <p className={`${styles.note} t-body-s`}>Not in any of your decks yet.</p>}
+              {tab === "decks" && <DecksTab card={c} />}
             </div>
           </div>
         </div>
@@ -84,7 +87,8 @@ export function CardPage() {
             ? { icon: "star-filled", label: "On your wishlist", active: true, onPress: () => editWish(wish) }
             : { icon: "star", label: "Add to wishlist", onPress: () => addToWishlist(c) }
         }
-        primary={{ label: "Add to collection", icon: "plus", onPress: () => addToCollection(c) }}
+        // Figma: a card you own goes into a deck; one you don't goes into the collection first.
+        primary={copies.length ? { label: "Add to a deck", icon: "deck-box", onPress: () => addToDeck(c) } : { label: "Add to collection", icon: "plus", onPress: () => addToCollection(c) }}
       />
     </>
   );
@@ -172,5 +176,26 @@ function PrintingsTab({ card }: { card: Card }) {
       </div>
       <p className={`${styles.muted} t-caption`}>Tap a printing to preview it and update the price.</p>
     </section>
+  );
+}
+
+function DecksTab({ card }: { card: Card }) {
+  const decks = useDecksWithCard(card.oracleId);
+  if (decks.isPending && decks.fetchStatus === "fetching")
+    return (
+      <div className={styles.loading} role="status" aria-label="Loading decks">
+        <Spinner />
+      </div>
+    );
+  if (!decks.data?.length) return <p className={`${styles.note} t-body-s`}>Not in any of your decks yet.</p>;
+  return (
+    <div className={styles.list}>
+      {decks.data.map((d) => (
+        <Link key={`${d.id}:${d.commander}`} to={`/deck/${d.id}`} className={`${styles.deckRow} t-body-m`}>
+          <span>{d.name}</span>
+          <span className={`${styles.muted} t-body-s`}>{d.commander ? "Commander" : `${d.qty} ${d.qty === 1 ? "copy" : "copies"}`}</span>
+        </Link>
+      ))}
+    </div>
   );
 }

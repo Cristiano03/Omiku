@@ -13,6 +13,8 @@ import { Spinner } from "../../components/ui/Spinner";
 import { formatPrice } from "../../lib/formatPrice";
 import { userMessage } from "../../services/errors";
 import { importToCollection, importToWishlist } from "../../services/omiku/collection";
+import { importToDeck } from "../../services/omiku/decks";
+import { refreshDecks } from "../decks/data";
 import type { Card } from "../../services/scryfall";
 import { useCollection } from "../collection";
 import { save } from "../collection/data";
@@ -82,7 +84,8 @@ export function ReviewPage() {
   const toImport = duplicates === "skip" ? recognized.filter((r) => !owned.has(r.card.name)) : recognized;
   const copies = toImport.reduce((n, r) => n + r.line.qty, 0);
   const value = toImport.reduce((n, r) => n + (r.card.priceEur ?? 0) * r.line.qty, 0);
-  const where = draft.target === "collection" ? "Collection" : "Wishlist";
+  const deck = draft.target === "deck" ? draft.deck : undefined;
+  const where = deck ? deck.name : draft.target === "collection" ? "Collection" : "Wishlist";
 
   const commit = async () => {
     setBusy(true);
@@ -93,10 +96,25 @@ export function ReviewPage() {
       finish: r.card.finishes.includes(r.line.finish) ? r.line.finish : r.card.finishes.includes("nonfoil") ? ("nonfoil" as const) : ("foil" as const),
       condition: r.line.condition ?? ("NM" as const),
     }));
-    const ok = await save(() => (draft.target === "collection" ? importToCollection(rows) : importToWishlist(rows)));
+    const ok = await save(() =>
+      deck
+        ? importToDeck(
+            deck.id,
+            toImport.map((r) => ({ printingId: r.card.id, qty: r.line.qty, commander: !!r.line.commander, exact: !!(r.line.scryfallId || (r.line.set && r.line.number)) || chosen.has(r.line) })),
+          )
+        : draft.target === "collection"
+          ? importToCollection(rows)
+          : importToWishlist(rows),
+    );
     setBusy(false);
     if (!ok) return;
     clearDraft();
+    if (deck) {
+      await refreshDecks();
+      toast({ label: `${copies} ${copies === 1 ? "card" : "cards"} added to ${deck.name}`, icon: "deck-box" });
+      navigate(`/deck/${deck.id}`, { replace: true });
+      return;
+    }
     toast({ label: `${copies} ${copies === 1 ? "card" : "cards"} added to your ${where.toLowerCase()}`, icon: draft.target === "collection" ? "check" : "star" });
     navigate(draft.target === "collection" ? "/collection" : "/collection/wishlist", { replace: true });
   };
@@ -110,7 +128,7 @@ export function ReviewPage() {
           <div className={styles.summary}>
             <span className="t-title-s">{recognized.length} recognized</span>
             <span className={`${styles.muted} t-body-s`}>
-              {[toCheck.length && `${toCheck.length} to check`, formatPrice(value), `adding to ${where}`].filter(Boolean).join(" · ")}
+              {[toCheck.length && `${toCheck.length} to check`, formatPrice(value), deck ? `into ${where}` : `adding to ${where}`].filter(Boolean).join(" · ")}
             </span>
           </div>
 
@@ -190,7 +208,7 @@ export function ReviewPage() {
       </Screen>
       <ActionBar
         primary={{
-          label: `Import ${copies} ${copies === 1 ? "card" : "cards"}`,
+          label: deck ? `Add ${copies} ${copies === 1 ? "card" : "cards"} to the deck` : `Import ${copies} ${copies === 1 ? "card" : "cards"}`,
           state: busy ? "loading" : copies ? "default" : "disabled",
           onPress: commit,
         }}

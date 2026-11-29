@@ -14,6 +14,7 @@ describe("text lists", () => {
       [1, "Ingenious Infiltrator", undefined, undefined, "foil"],
       [1, "Arcane Signet", undefined, undefined, "nonfoil"],
     ]);
+    expect(lines.map((l) => !!l.commander)).toEqual([true, false, false, false, false]);
   });
 });
 

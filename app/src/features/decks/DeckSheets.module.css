@@ -1,0 +1,19 @@
+.body { display: flex; flex-direction: column; gap: var(--space-16); padding-top: var(--space-20); }
+.section { display: flex; flex-direction: column; gap: var(--space-10); }
+.thumb { flex: none; width: 40px; height: 56px; border-radius: var(--radius-xs); background: var(--bg-chip); object-fit: cover; }
+.muted { color: var(--text-secondary); }
+.loading { display: flex; justify-content: center; padding: var(--space-32) 0; color: var(--text-secondary); }
+.group { overflow: hidden; border-radius: var(--radius-lg); background: var(--bg-surface); }
+.footer { display: flex; gap: var(--space-10); }
+.oracle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16) var(--space-18) var(--space-18);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  white-space: pre-wrap;
+}
+.oracle svg { vertical-align: -0.15em; margin: 0 0.05em; }
+.faceBreak { width: 100%; height: 1px; margin: 0; border: 0; background: var(--border-subtle); }

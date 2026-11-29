@@ -3,7 +3,8 @@ import { useSyncExternalStore } from "react";
 import type { CsvResult } from "./parse";
 
 export type Draft = {
-  target: "collection" | "wishlist";
+  target: "collection" | "wishlist" | "deck";
+  deck?: { id: number; name: string }; // when target is "deck"
   source: "paste" | "file";
   text: string;
   file?: { name: string; csv: CsvResult };

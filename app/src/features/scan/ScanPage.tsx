@@ -18,6 +18,8 @@ import { requireAccount } from "../auth/AccountNeeded";
 import { getAccount } from "../auth/account";
 import { addToCollection, useCollection } from "../collection";
 import { save } from "../collection/data";
+import { changeCard } from "../../services/omiku/decks";
+import { refreshDecks, useDecks } from "../decks/data";
 import { FindCardSheet } from "../search/FindCardSheet";
 import { matchScan } from "./match";
 import { frameInVideo, loadOcr, readCard, stopOcr } from "./ocr";
@@ -26,7 +28,7 @@ import { useCamera } from "./useCamera";
 import styles from "./Scan.module.css";
 
 type Mode = "single" | "continuous";
-type Dest = "collection" | "wishlist";
+type Dest = "collection" | "wishlist" | { id: number; name: string }; // a deck
 type Status = "preparing" | "searching" | "unreadable" | "notFound" | "ocrFailed";
 const PILL: Record<Status, string> = {
   preparing: "Getting the scanner ready…",
@@ -56,6 +58,8 @@ export function ScanPage() {
   const [reviewing, setReviewing] = useState(false);
   const scanned = useScanned();
   const collection = useCollection();
+  const decks = useDecks();
+  const destLabel = dest === "collection" ? "Collection" : dest === "wishlist" ? "Wishlist" : dest.name;
   // The read loop must see the latest values without restarting.
   const live = useRef({ mode, dest, paused: false, lastKey: "", lastAt: 0, misses: 0 });
   live.current.mode = mode;
@@ -126,6 +130,15 @@ export function ScanPage() {
       if (to === "collection") {
         const row = await addCopies({ printingId: card.id, qty: n, finish: finishOf(card), condition: "NM" });
         undo = () => setQuantity(row.id, row.qty - n);
+      } else if (typeof to === "object") {
+        // A scanned card is in your hands: it joins the collection and goes into the deck.
+        const row = await addCopies({ printingId: card.id, qty: n, finish: finishOf(card), condition: "NM" });
+        await changeCard(to.id, card, n);
+        undo = async () => {
+          await changeCard(to.id, card, -n);
+          await setQuantity(row.id, row.qty - n);
+        };
+        void refreshDecks();
       } else {
         await addWish(card.id, card.oracleId);
         undo = async () => {
@@ -136,7 +149,7 @@ export function ScanPage() {
     });
     if (!ok) return false;
     const key = `${card.id}:${Date.now()}`;
-    addScanned({ key, name: card.name, set: card.set, image: card.image?.small, priceEur: card.priceEur, qty: n, to });
+    addScanned({ key, name: card.name, set: card.set, image: card.image?.small, priceEur: card.priceEur, qty: n, to: typeof to === "object" ? to.name : to });
     setLast({
       text: `${card.name} added`,
       undo: () => {
@@ -188,14 +201,25 @@ export function ScanPage() {
         <header className={styles.top}>
           <IconButton icon="close" label="Close" onPress={() => navigate(-1)} />
           <div className={styles.dest}>
-            <DropdownPill label={dest === "collection" ? "Collection" : "Wishlist"} expanded={menu} onPress={() => setMenu(true)} />
+            <DropdownPill label={destLabel} expanded={menu} onPress={() => setMenu(true)} />
             {menu && <button type="button" className={styles.menuBackdrop} aria-label="Close menu" onClick={() => setMenu(false)} />}
             {menu && (
               <div className={styles.menu}>
                 <Menu label="Add scanned cards to" onClose={() => setMenu(false)}>
                   <MenuItem icon="collection" title="Collection" subtitle="Cards you own" selected={dest === "collection"} onSelect={() => (setDest("collection"), setMenu(false))} />
                   <MenuItem icon="star" title="Wishlist" subtitle="Cards you want" selected={dest === "wishlist"} onSelect={() => (setDest("wishlist"), setMenu(false))} />
-                  {/* shortcut: decks as destination come with Decks (step 7). */}
+                  {(decks.data ?? [])
+                    .filter((d) => !d.archived)
+                    .map((d) => (
+                      <MenuItem
+                        key={d.id}
+                        icon="deck-box"
+                        title={d.name}
+                        subtitle={`Deck · ${d.cards} of 100`}
+                        selected={typeof dest === "object" && dest.id === d.id}
+                        onSelect={() => (setDest({ id: d.id, name: d.name }), setMenu(false))}
+                      />
+                    ))}
                 </Menu>
               </div>
             )}
@@ -277,7 +301,7 @@ export function ScanPage() {
                   if (await add(result, qty)) setResult(null);
                 }}
               >
-                {dest === "collection" ? "Add to collection" : "Add to wishlist"}
+                {dest === "collection" ? "Add to collection" : dest === "wishlist" ? "Add to wishlist" : "Add to deck"}
               </Button>
             </div>
           </div>
@@ -296,7 +320,7 @@ export function ScanPage() {
                   {s.qty} × {s.name}
                 </span>
                 <span className={`${styles.muted} t-caption`}>
-                  {s.set.toUpperCase()} · {s.to === "collection" ? "Collection" : "Wishlist"}
+                  {s.set.toUpperCase()} · {s.to === "collection" ? "Collection" : s.to === "wishlist" ? "Wishlist" : s.to}
                 </span>
               </span>
               <span className="t-body-m">{formatPrice(s.priceEur)}</span>

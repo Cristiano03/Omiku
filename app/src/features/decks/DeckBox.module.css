@@ -1,0 +1,65 @@
+/* Figma Deck Box · Large: 170 × 216 (lid 36 + body 180). Parts are placed in % of the box, so --s scales it all. */
+/* Fluid: fills its column up to the Figma size; text scales with the box (container units). */
+.box { --s: 1; position: relative; display: block; width: 100%; max-width: calc(170px * var(--s)); aspect-ratio: 170 / 216; container-type: inline-size; text-align: start; }
+.hero { --s: 1.45; }
+.lid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 16.667%;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: linear-gradient(var(--shade-32), var(--shade-32)), var(--deck);
+  box-shadow: inset 0 -1px 0 var(--shade-35);
+}
+.body {
+  position: absolute;
+  top: 16.667%;
+  left: 0;
+  width: 100%;
+  height: 83.333%;
+  overflow: hidden;
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  background: var(--sheen), var(--deck);
+}
+.notch {
+  position: absolute;
+  top: -8.333%;
+  left: 41.18%;
+  width: 17.65%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-full);
+  background: linear-gradient(var(--shade-32), var(--shade-32)), var(--deck);
+}
+/* Two light streaks on the plastic, behind the window (Deck Box/Glint). */
+.glint {
+  position: absolute;
+  top: -7%;
+  left: -18%;
+  width: 10.6%;
+  height: 83%;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text-primary) 20%, transparent), transparent);
+  transform: rotate(38deg);
+}
+.thin { left: -5%; width: 3.5%; opacity: 0.75; }
+.window {
+  position: absolute;
+  top: 12.78%;
+  left: 8.235%;
+  width: 83.53%;
+  height: 43.33%;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--shade-35);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--text-primary) 60%, transparent);
+}
+.window img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+.info { position: absolute; top: 62.22%; left: 8.235%; width: 83.53%; display: flex; flex-direction: column; gap: var(--space-2); }
+.name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-primary); font-size: 11.2cqi; }
+.status { display: flex; align-items: center; gap: var(--space-4); color: var(--text-on-deck-secondary); }
+.status svg { flex: none; }
+.ready, .problem { width: 12px; height: 12px; }
+.problem { color: var(--status-warning); }
+.spacer { flex: 1; }
+.track { position: absolute; top: 90%; left: 8.235%; width: 83.53%; height: 4px; overflow: hidden; border-radius: var(--radius-full); background: var(--shade-30); }
+.track span { display: block; height: 100%; background: var(--text-primary); transform-origin: left; }

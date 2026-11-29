@@ -12,6 +12,7 @@ export type Line = {
   finish: Finish;
   condition?: Condition;
   lang?: string;
+  commander?: boolean; // under a "Commander" header (decks)
 };
 
 export const MAX_LINES = 600;
@@ -21,18 +22,19 @@ export function parseText(text: string): { lines: Line[]; skipped: string[] } {
   const lines: Line[] = [];
   const skipped: string[] = [];
   let ignore = false; // inside Sideboard / Maybeboard / Tokens
+  let commander = false;
   for (const raw of text.split(/\r?\n/)) {
     const l = raw.trim();
     if (!l || l.startsWith("#")) continue;
     const head = l.replace(/^\/\/\s*/, "").replace(/\s*\(\d+\)\s*$/, "").replace(/:$/, "").trim();
-    if (/^(sideboard|maybeboard|considering|tokens?)$/i.test(head)) { ignore = true; continue; }
-    if (/^(commanders?|companions?|mainboard|main|deck|the deck|cards?)$/i.test(head)) { ignore = false; continue; }
+    if (/^(sideboard|maybeboard|considering|tokens?)$/i.test(head)) { ignore = true; commander = false; continue; }
+    if (/^(commanders?|companions?|mainboard|main|deck|the deck|cards?)$/i.test(head)) { ignore = false; commander = /^commanders?$/i.test(head); continue; }
     if (l.startsWith("//") || ignore) continue;
     const finish: Finish = /\*E\*\s*$/.test(l) ? "etched" : /\*F\*\s*$/.test(l) ? "foil" : "nonfoil";
     const clean = l.replace(/\s*\[[^\]]*\]/g, "").replace(/\s+\*[FE]\*\s*$/, "");
     const m = clean.match(/^(\d+)\s*x?\s+(.+?)(?:\s+\((\w+)\)(?:\s+(\S+))?)?$/i) ?? clean.match(/^()(.+?)(?:\s+\((\w+)\)(?:\s+(\S+))?)?$/);
     if (!m || !m[2]) { skipped.push(l); continue; }
-    lines.push({ text: l, qty: Math.max(1, Number(m[1] || 1)), name: m[2].trim(), set: m[3]?.toLowerCase(), number: m[4], finish });
+    lines.push({ text: l, qty: Math.max(1, Number(m[1] || 1)), name: m[2].trim(), set: m[3]?.toLowerCase(), number: m[4], finish, ...(commander && { commander }) });
   }
   return { lines, skipped };
 }
