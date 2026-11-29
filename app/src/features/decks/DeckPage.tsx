@@ -22,7 +22,11 @@ import { deckToText, deleteDeck, duplicateDeck, imageSize, readTags, updateDeck,
 import { save } from "../collection/data";
 import { ArtistCredits } from "./ArtistCredits";
 import { DeckBox } from "./DeckBox";
+import { accountId } from "../auth/account";
+import { CommentsSheet, SocialBar, useDeckSocial } from "../friends/Social";
+import { postDeck } from "../../services/omiku/social";
 import { BracketSheet } from "./BracketSheet";
+import { TextSheet } from "./DeckDetailsPage";
 import { refreshDecks, useDeck, useGameChangers } from "./data";
 import { Insights } from "./Insights";
 import { estimateBracket, missingCards } from "./deckStats";
@@ -62,6 +66,16 @@ export function DeckView({ deck, owner, onClone }: { deck: Deck; owner?: { id: s
   const [menu, setMenu] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [bracketOpen, setBracketOpen] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [commentsOpen, setCommentsOpen] = useState(false);
+  const social = useDeckSocial(deck.id);
+  const share = async (text: string) => {
+    if (!text.trim()) return setSharing(false);
+    if (!(await save(() => postDeck(deck.id, text)))) return;
+    setSharing(false);
+    const link = `${window.location.origin}/u/${accountId()}/deck/${deck.id}`;
+    toast({ label: "Shared with your friends", icon: "share", action: { label: "Copy link", onPress: () => void navigator.clipboard.writeText(link) } });
+  };
   const [savingBracket, setSavingBracket] = useState(false);
   const gameChangers = useGameChangers();
   const estimate = gameChangers.data ? estimateBracket(deck.rows, gameChangers.data) : null;
@@ -134,7 +148,7 @@ export function DeckView({ deck, owner, onClone }: { deck: Deck; owner?: { id: s
                   <Menu label="Deck menu" onClose={() => setMenu(false)}>
                     <MenuItem icon="pin" title={deck.pinned ? "Unpin" : "Pin to the top"} subtitle="In your decks" onSelect={() => (setMenu(false), void togglePin())} />
                     <MenuItem icon="download" title="Export list" subtitle="Text · Moxfield, Arena" onSelect={() => (setMenu(false), void exportList())} />
-                    {/* shortcut: Share comes with Friends (step 11). */}
+                    <MenuItem icon="share" title="Share" subtitle="A message for your friends' feed" onSelect={() => (setMenu(false), setSharing(true))} />
                     <MenuItem icon="copy" title="Duplicate" subtitle="Same cards and settings" onSelect={() => (setMenu(false), void duplicate())} />
                     <MenuItem icon="trash" title="Delete deck" subtitle="Cards go back to your collection" destructive onSelect={() => (setMenu(false), setDeleting(true))} />
                   </Menu>
@@ -171,6 +185,11 @@ export function DeckView({ deck, owner, onClone }: { deck: Deck; owner?: { id: s
             </div>
             {deck.description && <p className={`${styles.description} t-body-s`}>{deck.description}</p>}
             {owner && <p className={`${styles.muted} t-body-s`}>by {owner.name}</p>}
+            {social.data && (
+              <span className={styles.social}>
+                <SocialBar deckId={deck.id} social={social.data} onComments={() => setCommentsOpen(true)} />
+              </span>
+            )}
           </div>
 
           <div className={styles.stats}>
@@ -234,6 +253,8 @@ export function DeckView({ deck, owner, onClone }: { deck: Deck; owner?: { id: s
           onSave={(b) => void declare(b)}
         />
       )}
+      <CommentsSheet deckId={deck.id} open={commentsOpen} onClose={() => setCommentsOpen(false)} />
+      {!owner && <TextSheet open={sharing} onClose={() => setSharing(false)} title="Share with your friends" value="" multiline max={500} action="Post" onSave={(t) => void share(t)} />}
       <Sheet open={deleting} onClose={() => setDeleting(false)} title="Delete deck?" subtitle="Cards go back to your collection.">
         <div className={styles.confirm}>
           <Button variant="secondary" onPress={() => setDeleting(false)}>

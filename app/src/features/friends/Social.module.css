@@ -1,0 +1,25 @@
+.muted { color: var(--text-secondary); }
+.loading { display: flex; justify-content: center; padding: var(--space-32) 0; color: var(--text-secondary); }
+.post { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-16); border-radius: var(--radius-xl); background: var(--bg-surface); }
+.author { display: flex; align-items: center; gap: var(--space-8); color: var(--text-primary); text-decoration: none; }
+.deck { display: flex; gap: var(--space-14); color: var(--text-primary); text-decoration: none; }
+.author:focus-visible, .deck:focus-visible, .count:focus-visible, .delete:focus-visible, .send:focus-visible { outline: 2px solid var(--text-primary); outline-offset: var(--space-2); border-radius: var(--radius-md); }
+.box { flex: none; width: 122px; }
+.deckText { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); padding-top: var(--space-6); }
+.toGo { padding: var(--space-2) var(--space-8); border-radius: var(--radius-full); background: var(--status-warning-tint); color: var(--status-warning); }
+.bar { display: flex; align-items: center; gap: var(--space-12); }
+.count { display: inline-flex; align-items: center; gap: var(--space-4); padding: var(--space-4); border: 0; background: none; color: var(--text-secondary); font: inherit; text-decoration: none; cursor: pointer; }
+.icon { width: 20px; height: 20px; }
+.liked { color: var(--status-danger); fill: currentColor; }
+.spacer { flex: 1; }
+.comments { display: flex; flex-direction: column; gap: var(--space-16); padding-top: var(--space-16); }
+.empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); padding: var(--space-24) 0; text-align: center; }
+.comment { display: flex; align-items: flex-start; gap: var(--space-12); }
+.commentText { display: flex; flex: 1; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.delete { flex: none; padding: var(--space-4); border: 0; background: none; color: var(--text-tertiary); cursor: pointer; }
+.delete svg { width: 18px; height: 18px; }
+.compose { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-4) var(--space-4) var(--space-4) var(--space-16); border-radius: var(--radius-lg); background: var(--bg-surface); }
+.input { flex: 1; min-width: 0; height: 44px; border: 0; background: none; color: var(--text-primary); }
+.input:focus-visible { outline: none; }
+.send { padding: var(--space-8) var(--space-12); border: 0; background: none; color: var(--text-primary); font: inherit; cursor: pointer; }
+.send:disabled { color: var(--text-disabled); cursor: default; }

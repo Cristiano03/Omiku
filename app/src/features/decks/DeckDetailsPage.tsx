@@ -262,7 +262,7 @@ function Details({ deck }: { deck: Deck }) {
 }
 
 /** One text value in a sheet (Name, Description, a phase of the game plan). */
-export function TextSheet(p: { open: boolean; onClose: () => void; title: string; value: string; max: number; multiline?: boolean; onSave: (v: string) => void }) {
+export function TextSheet(p: { open: boolean; onClose: () => void; title: string; value: string; max: number; multiline?: boolean; action?: string; onSave: (v: string) => void }) {
   return (
     <Sheet open={p.open} onClose={p.onClose} closeButton title={p.title}>
       {/* Remounted on open, so it starts from the current value. */}
@@ -271,7 +271,7 @@ export function TextSheet(p: { open: boolean; onClose: () => void; title: string
   );
 }
 
-function TextForm({ title, value, max, multiline, onSave }: { title: string; value: string; max: number; multiline?: boolean; onSave: (v: string) => void }) {
+function TextForm({ title, value, max, multiline, action = "Done", onSave }: { title: string; value: string; max: number; multiline?: boolean; action?: string; onSave: (v: string) => void }) {
   const [text, setText] = useState(value);
   return (
     <form
@@ -286,7 +286,7 @@ function TextForm({ title, value, max, multiline, onSave }: { title: string; val
       ) : (
         <TextField label={title} value={text} onChange={(v) => setText(v.slice(0, max))} />
       )}
-      <Button type="submit">Done</Button>
+      <Button type="submit">{action}</Button>
     </form>
   );
 }

@@ -25,7 +25,7 @@ import { GamePage } from "../features/play/GamePage";
 import { PlaySetupPage } from "../features/play/PlaySetupPage";
 import { RecapPage } from "../features/play/RecapPage";
 import { TablePage } from "../features/play/TablePage";
-import { FriendsPage, FriendsSearchPage, InvitePage } from "../features/friends/FriendsPage";
+import { FriendsListPage, FriendsPage, FriendsSearchPage, InvitePage } from "../features/friends/FriendsPage";
 import { PlayerCollectionPage, PlayerDeckPage, PlayerPage } from "../features/friends/PlayerPages";
 import { AboutPage, TermsPage } from "../features/profile/AboutPages";
 import { AppTheme } from "../features/profile/AppTheme";
@@ -73,7 +73,7 @@ export const router = createBrowserRouter([
           { path: "/collection/wishlist", element: <CollectionPage /> },
           { path: "/decks", element: <DecksPage /> },
           { path: "/friends", element: <FriendsPage /> },
-          { path: "/friends/list", element: <FriendsPage /> },
+          { path: "/friends/list", element: <FriendsListPage /> },
           { path: "/friends/search", element: <FriendsSearchPage /> },
           page("/friends/exchanges", "Exchanges"),
           // Search has the BottomNav (Figma 04 · Search), with no tab active.

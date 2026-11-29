@@ -14,6 +14,9 @@ import { removeFriend, respondToRequest, sendFriendRequest, type Person } from "
 import { requireAccount } from "../auth/AccountNeeded";
 import { useAccount } from "../auth/account";
 import { LinkRow } from "../../components/ui/LinkRow";
+import { BadgeButton } from "../../components/ui/BadgeButton";
+import { ArtistCredits } from "../decks/ArtistCredits";
+import { CommentsSheet, PostCard, useFeed } from "./Social";
 import { useProfile } from "../profile/data";
 import { refreshFriends, useFriends, usePlayerSearch } from "./data";
 import { PersonRow } from "./PersonRow";
@@ -67,14 +70,72 @@ function UsernameHint() {
   return <LinkRow icon="user" title="Pick a username" subtitle="So your friends can find you and add you" href="/me/edit" />;
 }
 
-/** Friends (/friends, /friends/list): requests and your friends. The feed (Latest) comes in 11b. */
+/** Friends (/friends): the Latest feed — your friends' decks, newest first, with likes and comments. */
 export function FriendsPage() {
+  const navigate = useNavigate();
+  const account = useAccount();
+  const friends = useFriends();
+  const items = useFeed();
+  const [comments, setComments] = useState<number | null>(null);
+  const requests = (friends.data ?? []).filter((f) => f.relation === "incoming").length;
+  const hasFriends = (friends.data ?? []).some((f) => f.relation === "friend");
+  const header = (
+    <PageHeader
+      title="Friends"
+      actions={
+        // shortcut: the Exchanges button (trades, gifts, loans) comes in 11c.
+        <BadgeButton icon="people" label="Your friends" count={requests} onPress={() => requireAccount(() => navigate("/friends/list"))} />
+      }
+    />
+  );
+  if (account.status !== "account" || (friends.isSuccess && !hasFriends && !requests))
+    return (
+      <Screen>
+        <div className={styles.page}>
+          {header}
+          {account.status === "account" && <UsernameHint />}
+          <EmptyState
+            icon="people"
+            title="Your playgroup lives here"
+            text="Add the people you play with to see their decks, even the ones still in progress."
+            primary={{ label: "Invite your playgroup", icon: "people", onPress: () => requireAccount(() => navigate("/friends/invite")) }}
+            secondary={{ label: "Find players", icon: "search", onPress: () => requireAccount(() => navigate("/friends/search")) }}
+          />
+        </div>
+      </Screen>
+    );
+  const list = items.data ?? [];
+  return (
+    <Screen>
+      <div className={styles.page}>
+        {header}
+        {requests > 0 && <LinkRow icon="people" title={`${requests} friend ${requests === 1 ? "request" : "requests"}`} subtitle="Accept or decline" href="/friends/list" />}
+        {items.isPending ? (
+          <div className={styles.loading} role="status" aria-label="Loading">
+            <Spinner />
+          </div>
+        ) : items.isError ? (
+          <EmptyState icon="alert" title="Can't load the latest" text={userMessage(items.error)} primary={{ label: "Try again", onPress: () => items.refetch() }} />
+        ) : !list.length ? (
+          <p className={`${styles.muted} t-body-s`}>Nothing new yet. When your friends build or share a deck, it shows up here.</p>
+        ) : (
+          list.map((item) => <PostCard key={item.deck.id} item={item} onComments={() => setComments(item.deck.id)} />)
+        )}
+        <ArtistCredits printingIds={list.map((i) => i.deck.artPrintingId)} />
+      </div>
+      <CommentsSheet deckId={comments} open={comments !== null} onClose={() => setComments(null)} />
+    </Screen>
+  );
+}
+
+/** Your friends (/friends/list): requests, friends, requests you sent. */
+export function FriendsListPage() {
   const navigate = useNavigate();
   const account = useAccount();
   const friends = useFriends();
   const header = (
     <PageHeader
-      title="Friends"
+      title="Your friends"
       subtitle={friends.data?.some((f) => f.relation === "friend") ? `${friends.data.filter((f) => f.relation === "friend").length} friends` : undefined}
       actions={
         <>
@@ -87,6 +148,7 @@ export function FriendsPage() {
   if (account.status !== "account")
     return (
       <Screen>
+      <DetailHeader parent="/friends" />
         <div className={styles.page}>
           {header}
           <EmptyState
@@ -105,6 +167,7 @@ export function FriendsPage() {
 
   return (
     <Screen>
+      <DetailHeader parent="/friends" />
       <div className={styles.page}>
         {header}
         <UsernameHint />
