@@ -51,3 +51,5 @@ export const scryfallList = z.object({
 export const scryfallRulings = z.object({
   data: z.array(z.object({ source: z.string(), published_at: z.string(), comment: z.string() })),
 });
+
+export const scryfallCollection = z.object({ data: z.array(scryfallCard) });

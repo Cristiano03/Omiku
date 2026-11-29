@@ -1,7 +1,7 @@
 import { AppError } from "../errors";
 import { scryfall } from "./client";
 import { toCard, type Card } from "./mappers";
-import { scryfallCard, scryfallList, scryfallRulings } from "./schemas";
+import { scryfallCard, scryfallCollection, scryfallList, scryfallRulings } from "./schemas";
 
 export type { Card, Legality } from "./mappers";
 export { splitName, printMeta, mainType } from "./mappers";
@@ -33,4 +33,22 @@ export async function getPrints(card: Card, signal?: AbortSignal): Promise<Card[
 export async function getRulings(card: Card, signal?: AbortSignal): Promise<Ruling[]> {
   const res = await scryfall(card.rulingsUri, scryfallRulings, signal);
   return res.data.map((r) => ({ text: r.comment, date: r.published_at, official: r.source === "wotc" }));
+}
+
+export type Identifier = { id: string } | { set: string; collector_number: string } | { name: string };
+
+/** Up to 75 cards in one request (Scryfall /cards/collection). Identifiers it can't find are simply missing from the answer. */
+export async function getCollection(ids: Identifier[], signal?: AbortSignal): Promise<Card[]> {
+  const res = await scryfall("/cards/collection", scryfallCollection, signal, { identifiers: ids });
+  return res.data.map(toCard);
+}
+
+/** Best guess for a misspelled name ("Sol Rnig" → Sol Ring), or null. */
+export async function guessCard(name: string, signal?: AbortSignal): Promise<Card | null> {
+  try {
+    return toCard(await scryfall(`/cards/named?${new URLSearchParams({ fuzzy: name })}`, scryfallCard, signal));
+  } catch (e) {
+    if (e instanceof AppError && e.code === "SCRYFALL_NOT_FOUND") return null; // no guess: on purpose
+    throw e;
+  }
 }

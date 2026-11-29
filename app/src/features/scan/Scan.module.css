@@ -1,0 +1,62 @@
+/* Scan: the camera fills the screen; controls float over it (Figma 05 · Scan). */
+.scan, .blocked { position: fixed; inset: 0; overflow: hidden; background: var(--bg-app); }
+.blocked { display: flex; flex-direction: column; padding: max(var(--layout-status-bar), env(safe-area-inset-top)) var(--gutter) 0; }
+.blocked > :last-child { margin: auto 0; }
+.feed { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: calc(max(var(--layout-status-bar), env(safe-area-inset-top)) - var(--space-8)) var(--gutter) var(--space-safe-bottom);
+  background: linear-gradient(var(--shade-35), transparent 25%, transparent 60%, var(--bg-app) 92%);
+}
+.top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
+.spacer { width: 52px; height: 52px; }
+.dest { position: relative; }
+.menu { position: absolute; top: calc(100% + var(--space-8)); left: 50%; z-index: 2; width: 280px; transform: translateX(-50%); }
+.menuBackdrop { position: fixed; inset: 0; z-index: 1; border: 0; background: none; }
+
+/* Card frame 63 × 88, centred in the free space; only the corners are drawn. */
+.frame { position: relative; align-self: center; width: min(78vw, 44dvh * 63 / 88 * 1.4); aspect-ratio: 63 / 88; margin-top: var(--space-16); }
+.corner { position: absolute; width: 28px; height: 28px; border: 3px solid var(--text-primary); }
+.corner:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: var(--radius-lg); }
+.corner:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: var(--radius-lg); }
+.corner:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: var(--radius-lg); }
+.corner:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: var(--radius-lg); }
+
+.status { display: flex; flex-direction: column; align-items: center; gap: var(--space-12); text-align: center; }
+.pill { display: inline-flex; align-items: center; gap: var(--space-8); padding: var(--space-6) var(--space-12); border-radius: var(--radius-full); background: var(--bg-glass); color: var(--text-secondary); }
+.added { padding: var(--space-8) var(--space-8) var(--space-8) var(--space-14); border: 1px solid var(--border-glass-strong); color: var(--text-primary); }
+.pillIcon { width: 16px; height: 16px; }
+.undo { padding: var(--space-4) var(--space-10); border: 0; border-left: 1px solid var(--border-glass-strong); background: none; color: var(--text-primary); font: inherit; cursor: pointer; }
+.hint { color: var(--text-secondary); }
+.status > button { width: 100%; }
+
+.bottom { display: flex; flex-direction: column; gap: var(--space-12); margin-top: auto; }
+.session {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-14) var(--space-16);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.session:disabled { cursor: default; }
+.session:disabled > :not(:first-child) { visibility: hidden; }
+.sessionText { display: flex; flex: 1; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.muted { color: var(--text-secondary); }
+.chevron { width: 16px; height: 16px; color: var(--text-tertiary); }
+
+.result { display: flex; flex-direction: column; gap: var(--space-16); padding-top: var(--space-12); }
+.group { overflow: hidden; border-radius: var(--radius-lg); background: var(--bg-surface); }
+.actions { display: flex; align-items: center; gap: var(--space-12); }
+.review { display: flex; flex-direction: column; gap: var(--space-12); padding-top: var(--space-16); }
+.scannedRow { display: flex; align-items: center; gap: var(--space-12); }
+.thumb { flex: none; width: 40px; height: 56px; border-radius: var(--radius-xs); background: var(--bg-chip); object-fit: cover; }

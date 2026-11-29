@@ -11,6 +11,9 @@ import { RulesPage } from "../features/cards/RulesPage";
 import { SearchPage } from "../features/search/SearchPage";
 import { CollectionPage } from "../features/collection/CollectionPage";
 import { CollectionSheets } from "../features/collection";
+import { ImportPage } from "../features/import/ImportPage";
+import { ReviewPage } from "../features/import/ReviewPage";
+import { ScanPage } from "../features/scan/ScanPage";
 import { Welcome } from "../features/onboarding/Welcome";
 
 // shortcut: every screen is a Placeholder with its title; each one is replaced by its feature page as we build it.
@@ -33,6 +36,8 @@ export const router = createBrowserRouter([
     children: [
       // First run: Welcome / Sign up / Log in (?mode=), full screen, no nav.
       { path: "/welcome", element: <Welcome /> },
+      // Scan: the camera fills the screen, no nav.
+      { path: "/scan", element: <ScanPage /> },
       {
         // Main places: BottomNav on phone.
         element: <TabLayout />,
@@ -56,8 +61,8 @@ export const router = createBrowserRouter([
           { path: "/start", element: <HowToStart /> },
           { path: "/card/:id", element: <CardPage /> },
           { path: "/card/:id/rules", element: <RulesPage /> },
-          page("/scan", "Scan"),
-          page("/import/*", "Import"),
+          { path: "/import", element: <ImportPage /> },
+          { path: "/import/review", element: <ReviewPage /> },
           page("/decks/new", "New deck"),
           page("/deck/:id", "Deck"),
           page("/deck/:id/edit", "Edit deck"),

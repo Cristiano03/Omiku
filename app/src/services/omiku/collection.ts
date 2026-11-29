@@ -114,12 +114,23 @@ export async function listCollection(): Promise<CopyGroup[]> {
   }));
 }
 
-/** Puts a Scryfall printing into the shared card catalogue (needed before saving it). */
-const ensureInCatalog = (printingId: string) => rpc("catalog_fetch", { p_ids: [printingId] });
+/** Puts Scryfall printings into the shared card catalogue (needed before saving them). The server takes 75 at a time. */
+async function ensureInCatalog(...printingIds: string[]) {
+  const ids = [...new Set(printingIds)];
+  for (let i = 0; i < ids.length; i += 75) await rpc("catalog_fetch", { p_ids: ids.slice(i, i + 75) });
+}
 
+/** Returns the saved row (id and its new total), so the add can be undone. */
 export async function addCopies(p: { printingId: string; qty: number; lang?: string; finish: Finish; condition: Condition }) {
   await ensureInCatalog(p.printingId);
-  await rpc("collection_add", { p_printing: p.printingId, p_qty: p.qty, p_lang: p.lang ?? null, p_finish: p.finish, p_condition: p.condition });
+  const row = await rpc<{ id: number; qty: number }>("collection_add", {
+    p_printing: p.printingId,
+    p_qty: p.qty,
+    p_lang: p.lang ?? null,
+    p_finish: p.finish,
+    p_condition: p.condition,
+  });
+  return { id: row.id, qty: row.qty };
 }
 
 /** 0 removes the row. Copies reserved by a deck need `release` (they leave the deck too). */
@@ -201,4 +212,23 @@ export async function removeWish(id: number) {
 export async function gotWish(id: number, p: { printingId: string; qty: number; finish: Finish; condition: Condition }) {
   await ensureInCatalog(p.printingId);
   await rpc("wishlist_purchase", { p_id: id, p: { printing_id: p.printingId, qty: p.qty, finish: p.finish, condition: p.condition } });
+}
+
+export type ImportRow = { printingId: string; oracleId: string; qty: number; finish: Finish; condition: Condition };
+
+/** Whole list into the collection in one server step (all or nothing). Returns the number of copies added. */
+export async function importToCollection(rows: ImportRow[]): Promise<number> {
+  await ensureInCatalog(...rows.map((r) => r.printingId));
+  const res = await rpc<{ imported: number }>("import_commit", {
+    p_target: "collection",
+    p_rows: rows.map((r) => ({ printing_id: r.printingId, qty: r.qty, finish: r.finish, condition: r.condition })),
+  });
+  return res.imported;
+}
+
+/** Each card adds its quantity to the wishlist (any printing). */
+export async function importToWishlist(rows: ImportRow[]): Promise<number> {
+  await ensureInCatalog(...rows.map((r) => r.printingId));
+  for (const r of rows) await rpc("wishlist_add", { p_oracle: r.oracleId, p_qty: r.qty });
+  return rows.reduce((n, r) => n + r.qty, 0);
 }
