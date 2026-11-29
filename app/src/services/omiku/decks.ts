@@ -409,3 +409,18 @@ export async function listOwnedCards(): Promise<OwnedCard[]> {
     image: r.printings.image_small,
   }));
 }
+
+/** Clone someone else's deck into yours (Clone deck). Missing cards can go straight to your wishlist. */
+export async function cloneDeck(deck: Deck, addMissingToWishlist: boolean): Promise<number> {
+  const res = await supabase
+    .from("decks")
+    .insert({ name: deck.name.slice(0, 120), mode: "physical", description: deck.description, box_color: deck.color, playstyle: deck.playstyle, game_plan: deck.gamePlan, bracket: deck.bracket })
+    .select("id")
+    .single();
+  if (res.error) fail(res.error);
+  const id = z.object({ id: z.number() }).parse(res.data).id;
+  const rows = deck.rows.filter((r) => r.printingId).map((r) => ({ printingId: r.printingId!, qty: r.qty, commander: r.commander, exact: true }));
+  if (rows.length) await importToDeck(id, rows);
+  if (addMissingToWishlist) await missingToWishlist(id, deck.rows.filter((r) => r.owned < r.qty).map((r) => r.oracleId));
+  return id;
+}

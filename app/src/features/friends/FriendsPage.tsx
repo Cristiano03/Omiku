@@ -1,0 +1,228 @@
+import { useState } from "react";
+import { useNavigate } from "react-router";
+import { Screen } from "../../app/layouts/Screen";
+import { toast } from "../../components/feedback/Toast";
+import { ActionBar } from "../../components/layout/ActionBar";
+import { DetailHeader } from "../../components/layout/DetailHeader";
+import { PageHeader } from "../../components/layout/PageHeader";
+import { EmptyState } from "../../components/ui/EmptyState";
+import { IconButton } from "../../components/ui/IconButton";
+import { SearchField } from "../../components/ui/SearchField";
+import { Spinner } from "../../components/ui/Spinner";
+import { userMessage } from "../../services/errors";
+import { removeFriend, respondToRequest, sendFriendRequest, type Person } from "../../services/omiku/friends";
+import { requireAccount } from "../auth/AccountNeeded";
+import { useAccount } from "../auth/account";
+import { LinkRow } from "../../components/ui/LinkRow";
+import { useProfile } from "../profile/data";
+import { refreshFriends, useFriends, usePlayerSearch } from "./data";
+import { PersonRow } from "./PersonRow";
+import styles from "./Friends.module.css";
+
+/** Runs a friendship change, shows a toast, reads the lists again. */
+async function act(change: () => Promise<unknown>, done: string) {
+  try {
+    await change();
+    await refreshFriends();
+    toast({ label: done, icon: "people" });
+  } catch (e) {
+    toast({ label: userMessage(e), icon: "alert" });
+  }
+}
+
+/** The buttons a person row offers for each relation. */
+export function RelationActions({ person }: { person: Person }) {
+  const [busy, setBusy] = useState(false);
+  const run = (change: () => Promise<unknown>, done: string) => (setBusy(true), void act(change, done).finally(() => setBusy(false)));
+  if (person.relation === "incoming")
+    return (
+      <>
+        <button type="button" className={`${styles.small} ${styles.accept} t-body-s`} disabled={busy} onClick={() => run(() => respondToRequest(person.id, true), "You're friends now")}>
+          Accept
+        </button>
+        <button type="button" className={`${styles.small} t-body-s`} disabled={busy} onClick={() => run(() => respondToRequest(person.id, false), "Request declined")}>
+          Decline
+        </button>
+      </>
+    );
+  if (person.relation === "outgoing")
+    return (
+      <button type="button" className={`${styles.small} t-body-s`} disabled={busy} onClick={() => run(() => removeFriend(person.id), "Request canceled")}>
+        Requested · Cancel
+      </button>
+    );
+  if (person.relation === "none")
+    return (
+      <button type="button" className={`${styles.small} ${styles.accept} t-body-s`} disabled={busy} onClick={() => run(() => sendFriendRequest(person.id), "Request sent")}>
+        Add
+      </button>
+    );
+  return null;
+}
+
+/** Without a saved username nobody can find you or send you a request: say so where it matters. */
+function UsernameHint() {
+  const profile = useProfile();
+  if (!profile.data || profile.data.username) return null;
+  return <LinkRow icon="user" title="Pick a username" subtitle="So your friends can find you and add you" href="/me/edit" />;
+}
+
+/** Friends (/friends, /friends/list): requests and your friends. The feed (Latest) comes in 11b. */
+export function FriendsPage() {
+  const navigate = useNavigate();
+  const account = useAccount();
+  const friends = useFriends();
+  const header = (
+    <PageHeader
+      title="Friends"
+      subtitle={friends.data?.some((f) => f.relation === "friend") ? `${friends.data.filter((f) => f.relation === "friend").length} friends` : undefined}
+      actions={
+        <>
+          <IconButton icon="search" label="Find players" onPress={() => requireAccount(() => navigate("/friends/search"))} />
+          <IconButton icon="plus" label="Invite your playgroup" onPress={() => requireAccount(() => navigate("/friends/invite"))} />
+        </>
+      }
+    />
+  );
+  if (account.status !== "account")
+    return (
+      <Screen>
+        <div className={styles.page}>
+          {header}
+          <EmptyState
+            icon="people"
+            title="Your playgroup lives here"
+            text="Add the people you play with to see their decks, even the ones still in progress."
+            primary={{ label: "Invite your playgroup", icon: "people", onPress: () => requireAccount(() => navigate("/friends/invite")) }}
+          />
+        </div>
+      </Screen>
+    );
+  const all = friends.data ?? [];
+  const incoming = all.filter((f) => f.relation === "incoming");
+  const outgoing = all.filter((f) => f.relation === "outgoing");
+  const mine = all.filter((f) => f.relation === "friend");
+
+  return (
+    <Screen>
+      <div className={styles.page}>
+        {header}
+        <UsernameHint />
+        {friends.isPending ? (
+          <div className={styles.loading} role="status" aria-label="Loading friends">
+            <Spinner />
+          </div>
+        ) : friends.isError ? (
+          <EmptyState icon="alert" title="Can't load your friends" text={userMessage(friends.error)} primary={{ label: "Try again", onPress: () => friends.refetch() }} />
+        ) : !all.length ? (
+          <EmptyState
+            icon="people"
+            title="Your playgroup lives here"
+            text="Add the people you play with to see their decks, even the ones still in progress."
+            primary={{ label: "Invite your playgroup", icon: "people", onPress: () => navigate("/friends/invite") }}
+            secondary={{ label: "Find players", icon: "search", onPress: () => navigate("/friends/search") }}
+          />
+        ) : (
+          <>
+            {incoming.length > 0 && (
+              <section className={styles.section}>
+                <h2 className={`${styles.muted} t-body-s`}>Requests · {incoming.length}</h2>
+                {incoming.map((p) => (
+                  <PersonRow key={p.id} person={p} subtitle="Wants to be your friend" action={<RelationActions person={p} />} />
+                ))}
+              </section>
+            )}
+            <section className={styles.section}>
+              <h2 className={`${styles.muted} t-body-s`}>Friends · {mine.length}</h2>
+              {mine.map((p) => (
+                <PersonRow key={p.id} person={p} subtitle={`Friends since ${new Date(p.since ?? "").toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`} />
+              ))}
+              {!mine.length && <p className={`${styles.muted} t-body-s`}>No friends yet. Find players or share your invite link.</p>}
+            </section>
+            {outgoing.length > 0 && (
+              <section className={styles.section}>
+                <h2 className={`${styles.muted} t-body-s`}>Sent · {outgoing.length}</h2>
+                {outgoing.map((p) => (
+                  <PersonRow key={p.id} person={p} subtitle="Waiting for an answer" action={<RelationActions person={p} />} />
+                ))}
+              </section>
+            )}
+          </>
+        )}
+      </div>
+    </Screen>
+  );
+}
+
+/** Friends · Search (/friends/search): players by username. */
+export function FriendsSearchPage() {
+  const [text, setText] = useState("");
+  const results = usePlayerSearch(text);
+  const q = text.trim();
+  return (
+    <Screen>
+      <DetailHeader parent="/friends" />
+      <div className={styles.page}>
+        <PageHeader title="Find players" />
+        <SearchField value={text} onChange={setText} placeholder="Username" />
+        {q.length < 3 ? (
+          <p className={`${styles.muted} t-body-s`}>Type at least 3 letters of their username.</p>
+        ) : results.isFetching && !results.data ? (
+          <div className={styles.loading} role="status" aria-label="Searching">
+            <Spinner />
+          </div>
+        ) : results.isError ? (
+          <p className={`${styles.muted} t-body-s`}>{userMessage(results.error)}</p>
+        ) : (
+          <section className={styles.section}>
+            <h2 className={`${styles.muted} t-body-s`}>Players · {results.data?.length ?? 0}</h2>
+            {(results.data ?? []).map((p) => (
+              <PersonRow
+                key={p.id}
+                person={p}
+                subtitle={p.relation === "friend" ? "Your friend" : p.mutual ? `${p.mutual} ${p.mutual === 1 ? "friend" : "friends"} in common` : "On Omiku"}
+                action={<RelationActions person={p} />}
+              />
+            ))}
+          </section>
+        )}
+      </div>
+    </Screen>
+  );
+}
+
+/** Friends · Invite (/friends/invite): your link; whoever opens it lands on your profile and can add you. */
+export function InvitePage() {
+  const account = useAccount();
+  const id = account.status === "account" ? account.session.user.id : "";
+  const link = `${window.location.origin}/u/${id}`;
+  const share = async () => {
+    try {
+      if (navigator.share) await navigator.share({ title: "Omiku", text: "Add me on Omiku", url: link });
+      else {
+        await navigator.clipboard.writeText(link);
+        toast({ label: "Link copied", icon: "copy" });
+      }
+    } catch {
+      /* closed the share sheet */
+    }
+  };
+  return (
+    <>
+    <Screen>
+      <DetailHeader parent="/friends" />
+      <div className={styles.page}>
+        <PageHeader title="Invite your playgroup" subtitle="They open it and add you." />
+        <UsernameHint />
+        {/* shortcut: the QR code needs a QR library; for now players share the link. */}
+        <div className={styles.code}>
+          <span className="t-subtitle-m">Your friend link</span>
+          <span className={`${styles.muted} t-body-s`}>{link}</span>
+        </div>
+        <p className={`${styles.muted} t-caption`}>Opens Omiku in their browser. No app needed to start.</p>
+      </div>
+    </Screen>
+    <ActionBar primary={{ label: "Share link", icon: "share", onPress: () => void share() }} />
+    </>
+  );
+}

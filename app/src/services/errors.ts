@@ -11,6 +11,7 @@ const messages: Record<string, string> = {
   SIGNED_OUT: "Log in again to see your cards.",
   IN_DECK: "Some of these copies are in a deck. Take them out of the deck first.",
   SAVE_FAILED: "Couldn't save. Try again.",
+  NOT_ACCEPTING: "This player isn't accepting friend requests.",
 };
 
 export class AppError extends Error {

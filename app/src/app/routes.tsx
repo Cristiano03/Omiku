@@ -25,6 +25,8 @@ import { GamePage } from "../features/play/GamePage";
 import { PlaySetupPage } from "../features/play/PlaySetupPage";
 import { RecapPage } from "../features/play/RecapPage";
 import { TablePage } from "../features/play/TablePage";
+import { FriendsPage, FriendsSearchPage, InvitePage } from "../features/friends/FriendsPage";
+import { PlayerCollectionPage, PlayerDeckPage, PlayerPage } from "../features/friends/PlayerPages";
 import { AboutPage, TermsPage } from "../features/profile/AboutPages";
 import { AppTheme } from "../features/profile/AppTheme";
 import { EditProfilePage } from "../features/profile/EditProfilePage";
@@ -70,9 +72,9 @@ export const router = createBrowserRouter([
           { path: "/collection", element: <CollectionPage /> },
           { path: "/collection/wishlist", element: <CollectionPage /> },
           { path: "/decks", element: <DecksPage /> },
-          page("/friends", "Friends"),
-          page("/friends/list", "Your friends"),
-          page("/friends/search", "Find players"),
+          { path: "/friends", element: <FriendsPage /> },
+          { path: "/friends/list", element: <FriendsPage /> },
+          { path: "/friends/search", element: <FriendsSearchPage /> },
           page("/friends/exchanges", "Exchanges"),
           // Search has the BottomNav (Figma 04 · Search), with no tab active.
           { path: "/search", element: <SearchPage /> },
@@ -93,9 +95,10 @@ export const router = createBrowserRouter([
           { path: "/deck/:id/details", element: <DeckDetailsPage /> },
           { path: "/deck/:id/missing", element: <MissingPage /> },
           { path: "/deck/:id/swaps", element: <SwapsPage /> },
-          page("/u/:user", "Player"),
-          page("/u/:user/deck/:id", "Deck"),
-          page("/friends/invite", "Invite"),
+          { path: "/u/:user", element: <PlayerPage /> },
+          { path: "/u/:user/collection", element: <PlayerCollectionPage /> },
+          { path: "/u/:user/deck/:id", element: <PlayerDeckPage /> },
+          { path: "/friends/invite", element: <InvitePage /> },
           page("/give/new", "Give a card"),
           page("/lend/new", "Lend a card"),
           page("/gift/:id", "Gift"),

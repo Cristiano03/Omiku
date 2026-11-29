@@ -53,7 +53,8 @@ export function DeckPage() {
   return <DeckView deck={deck.data} />;
 }
 
-function DeckView({ deck }: { deck: Deck }) {
+/** A deck page. With owner it is someone else's deck: read only, with Clone deck instead of Edit deck. */
+export function DeckView({ deck, owner, onClone }: { deck: Deck; owner?: { id: string; name: string }; onClone?: () => void }) {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const tab = params.get("tab") === "insights" ? "insights" : "list";
@@ -101,6 +102,8 @@ function DeckView({ deck }: { deck: Deck }) {
       toast({ label: deck.pinned ? "Unpinned" : "Pinned to the top", icon: "pin" });
     }
   };
+  // Your cards open the Card in deck sheet; someone else's open the card page.
+  const open = (r: DeckCard) => (owner ? r.printingId && navigate(`/card/${r.printingId}`) : openCardInDeck(deck, r));
   const duplicate = async () => {
     let id = 0;
     if (!(await save(async () => void (id = await duplicateDeck(deck))))) return;
@@ -121,9 +124,9 @@ function DeckView({ deck }: { deck: Deck }) {
       <div className={styles.glow} style={{ "--deck": `var(--deck-${deck.color})` } as CSSProperties} aria-hidden="true" />
       <Screen>
         <DetailHeader
-          parent="/decks"
+          parent={owner ? `/u/${owner.id}` : "/decks"}
           action={
-            <span className={styles.more}>
+            owner ? undefined : <span className={styles.more}>
               <IconButton icon="more" label="Deck menu" expanded={menu} onPress={() => setMenu(true)} />
               {menu && <button type="button" className={styles.backdrop} aria-label="Close menu" onClick={() => setMenu(false)} />}
               {menu && (
@@ -155,20 +158,25 @@ function DeckView({ deck }: { deck: Deck }) {
               ))}
             </div>
             <div className={styles.badges}>
-              <button type="button" className={styles.badgeButton} onClick={() => setBracketOpen(true)}>
-                <Badge label={deck.bracket ? `Bracket ${deck.bracket}` : "Declare bracket"} />
-              </button>
+              {owner ? (
+                deck.bracket && <Badge label={`Bracket ${deck.bracket}`} />
+              ) : (
+                <button type="button" className={styles.badgeButton} onClick={() => setBracketOpen(true)}>
+                  <Badge label={deck.bracket ? `Bracket ${deck.bracket}` : "Declare bracket"} />
+                </button>
+              )}
               {readTags(deck.playstyle).map((t) => (
                 <Badge key={t} label={t} />
               ))}
             </div>
             {deck.description && <p className={`${styles.description} t-body-s`}>{deck.description}</p>}
+            {owner && <p className={`${styles.muted} t-body-s`}>by {owner.name}</p>}
           </div>
 
           <div className={styles.stats}>
             <StatTile value={formatPriceWhole(value)} label="Value" />
             <StatTile value={avg.toFixed(1)} label="Avg cost" />
-            <StatTile value={missing} label="Missing" onPress={missing ? () => navigate(`/deck/${deck.id}/missing`) : undefined} />
+            <StatTile value={missing} label="Missing" onPress={missing && !owner ? () => navigate(`/deck/${deck.id}/missing`) : undefined} />
             {/* shortcut: games played come with Play (step 9). */}
             <StatTile value={deck.cards} label="Cards" />
           </div>
@@ -186,7 +194,7 @@ function DeckView({ deck }: { deck: Deck }) {
           {tab === "list" && !main.length ? (
             <EmptyState icon="deck-box" title="Your deck is empty" text={`${100 - deck.cards} cards to add. Find them in your collection or discover new ones in Edit deck.`} />
           ) : tab === "insights" ? (
-            <Insights deck={deck} estimate={estimate} onDeclare={() => setBracketOpen(true)} />
+            <Insights deck={deck} estimate={estimate} onDeclare={() => !owner && setBracketOpen(true)} />
           ) : (
             <>
               <div className={styles.pills}>
@@ -200,11 +208,11 @@ function DeckView({ deck }: { deck: Deck }) {
               <p className={`${styles.muted} t-body-s`}>
                 Mana cost · {deck.cards} {deck.cards === 1 ? "card" : "cards"}
               </p>
-              {commander && filter === "All" && <Group label="Commander" rows={deck.rows.filter((r) => r.commander)} onOpen={(r) => openCardInDeck(deck, r)} />}
+              {commander && filter === "All" && <Group label="Commander" rows={deck.rows.filter((r) => r.commander)} onOpen={open} />}
               {groups
                 .filter((g) => filter === "All" || g.label === filter)
                 .map((g) => (
-                  <Group key={g.label} label={g.label} rows={g.rows} onOpen={(r) => openCardInDeck(deck, r)} />
+                  <Group key={g.label} label={g.label} rows={g.rows} onOpen={open} />
                 ))}
             </>
           )}
@@ -212,9 +220,9 @@ function DeckView({ deck }: { deck: Deck }) {
         </div>
       </Screen>
       <ActionBar
-        primary={main.length ? { label: "Edit deck", icon: "edit", onPress: () => navigate(`/deck/${deck.id}/edit`) } : { label: "Add cards", icon: "plus", onPress: () => navigate(`/deck/${deck.id}/edit?tab=collection`) }}
+        primary={owner ? { label: "Clone deck", icon: "copy", onPress: () => onClone?.() } : main.length ? { label: "Edit deck", icon: "edit", onPress: () => navigate(`/deck/${deck.id}/edit`) } : { label: "Add cards", icon: "plus", onPress: () => navigate(`/deck/${deck.id}/edit?tab=collection`) }}
       />
-      {estimate && (
+      {estimate && !owner && (
         <BracketSheet
           key={`${deck.bracket}:${estimate.bracket}`}
           open={bracketOpen}
