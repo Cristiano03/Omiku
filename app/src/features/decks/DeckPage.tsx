@@ -35,8 +35,9 @@ import { openCardInDeck } from "./DeckSheets";
 import styles from "./DeckPage.module.css";
 
 /** Deck page (/deck/:id): box, identity, stats, decklist by type. Tabs and type filter live in the URL (replace). */
-export function DeckPage() {
-  const id = Number(useParams().id);
+export function DeckPage({ paneId }: { paneId?: number } = {}) {
+  const params = useParams();
+  const id = paneId ?? Number(params.id);
   const deck = useDeck(id);
   if (deck.isPending)
     return (
@@ -54,11 +55,11 @@ export function DeckPage() {
         <EmptyState icon="alert" title="Can't open this deck" text={userMessage(deck.error)} primary={{ label: "Try again", onPress: () => deck.refetch() }} />
       </Screen>
     );
-  return <DeckView deck={deck.data} />;
+  return <DeckView deck={deck.data} pane={paneId !== undefined} />;
 }
 
 /** A deck page. With owner it is someone else's deck: read only, with Clone deck instead of Edit deck. */
-export function DeckView({ deck, owner, onClone }: { deck: Deck; owner?: { id: string; name: string }; onClone?: () => void }) {
+export function DeckView({ deck, owner, onClone, pane }: { deck: Deck; owner?: { id: string; name: string }; onClone?: () => void; pane?: boolean }) {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const tab = params.get("tab") === "insights" ? "insights" : "list";
@@ -139,6 +140,7 @@ export function DeckView({ deck, owner, onClone }: { deck: Deck; owner?: { id: s
       <Screen>
         <DetailHeader
           parent={owner ? `/u/${owner.id}` : "/decks"}
+          back={!pane}
           action={
             owner ? undefined : <span className={styles.more}>
               <IconButton icon="more" label="Deck menu" expanded={menu} onPress={() => setMenu(true)} />

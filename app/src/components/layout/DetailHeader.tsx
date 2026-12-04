@@ -8,17 +8,19 @@ type DetailHeaderProps = {
   parent: string;
   /** One optional action on the right (More, QR…). */
   action?: ReactNode;
+  /** false in a tablet pane opened from the list beside it (HANDOFF › Back on tablet). */
+  back?: boolean;
 };
 
 /** Floating header of pushed screens: glass Back + one optional action. */
-export function DetailHeader({ parent, action }: DetailHeaderProps) {
+export function DetailHeader({ parent, action, back: showBack = true }: DetailHeaderProps) {
   const navigate = useNavigate();
   const location = useLocation();
   // "default" = first entry of this tab: there is no screen of ours to go back to.
   const back = () => (location.key === "default" ? navigate(parent, { replace: true }) : navigate(-1));
   return (
     <header className={styles.detail}>
-      <IconButton icon="back" label="Back" onPress={back} />
+      {showBack ? <IconButton icon="back" label="Back" onPress={back} /> : <span />}
       {action}
     </header>
   );

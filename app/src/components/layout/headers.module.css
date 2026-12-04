@@ -7,7 +7,7 @@
 .detail {
   position: fixed;
   top: calc(max(var(--layout-status-bar), env(safe-area-inset-top)) - var(--space-8));
-  inset-inline: 0;
+  inset-inline: var(--rail) 0;
   z-index: 10;
   display: flex;
   align-items: center;

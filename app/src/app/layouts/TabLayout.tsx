@@ -1,3 +1,4 @@
+import { SideRail } from "../../components/navigation/SideRail";
 import { useState } from "react";
 import { useLocation } from "react-router";
 import { BottomNav, type NavTab } from "../../components/navigation/BottomNav";
@@ -18,6 +19,7 @@ export function TabLayout() {
   return (
     <div className={styles.tabs}>
       <div className={styles.shade} aria-hidden="true" />
+      <SideRail />
       <AnimatedOutlet />
       <ActionFan open={fanOpen} onClose={() => setFanOpen(false)} />
       <BottomNav active={activeTab(pathname)} fanOpen={fanOpen} onToggleFan={() => setFanOpen((o) => !o)} />

@@ -55,3 +55,6 @@
 @media (min-width: 600px) {
   .nav { display: none; }
 }
+
+/* Tablet and desktop use the side rail instead (HANDOFF › Navigation). */
+@media (min-width: 600px) { .nav { display: none; } }

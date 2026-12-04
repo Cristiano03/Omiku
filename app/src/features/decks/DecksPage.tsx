@@ -13,6 +13,9 @@ import { requireAccount } from "../auth/AccountNeeded";
 import { ArtistCredits } from "./ArtistCredits";
 import { DeckBox } from "./DeckBox";
 import { useDecks } from "./data";
+import { DeckPage } from "./DeckPage";
+import { DeckRow } from "./Rows";
+import { useWide } from "../../lib/useWide";
 import { cardsToSort, useKept } from "./sortStore";
 import { useCollection } from "../collection";
 import { useAccount } from "../auth/account";
@@ -49,8 +52,12 @@ export function DecksPage() {
   const toSort = collection.data && decks.data ? cardsToSort(collection.data, decks.data, keptIds) : [];
   const pinned = all.filter((d) => d.pinned);
   const newDeck = () => requireAccount(() => navigate("/decks/new"));
+  // Landscape tablet and desktop: the list on the left, the open deck on the right (/decks?deck=:id, replace).
+  const split = useWide("(min-width: 1024px)");
+  const open = Number(params.get("deck")) || all[0]?.id;
+  const openDeck = split ? (id: number) => setParams((p) => (p.set("deck", String(id)), p), { replace: true }) : undefined;
 
-  return (
+  const list = (
     <Screen>
       <div className={styles.page}>
         <PageHeader
@@ -87,10 +94,12 @@ export function DecksPage() {
                 <span className={`${styles.sortPill} t-body-s`}>Sort</span>
               </Link>
             )}
-            {pinned.length > 0 && <Shelf title="Pinned" decks={pinned} />}
+            {pinned.length > 0 && <Shelf title="Pinned" decks={pinned} onOpen={openDeck} selected={open} />}
             <Shelf
               title="All decks"
               decks={all}
+              onOpen={openDeck}
+              selected={open}
               action={
                 <span className={styles.sort}>
                   <DropdownPill label={SORTS.find((x) => x.value === sort)!.title} expanded={menu} onPress={() => setMenu(true)} />
@@ -123,15 +132,31 @@ export function DecksPage() {
       </div>
     </Screen>
   );
+  if (!split || !all.length) return list;
+  return (
+    <div className={styles.split}>
+      {list}
+      <div className={styles.pane}>{open && <DeckPage key={open} paneId={open} />}</div>
+    </div>
+  );
 }
 
-function Shelf({ title, decks, action }: { title: string; decks: DeckSummary[]; action?: React.ReactNode }) {
+function Shelf({ title, decks, action, onOpen, selected }: { title: string; decks: DeckSummary[]; action?: React.ReactNode; onOpen?: (id: number) => void; selected?: number }) {
   return (
     <section className={styles.shelf}>
       <div className={styles.head}>
         <h2 className="t-subtitle-m">{title}</h2>
         {action}
       </div>
+      {onOpen ? (
+        <div className={styles.rows}>
+          {decks.map((d) => (
+            <div key={d.id} className={d.id === selected ? styles.selected : undefined}>
+              <DeckRow deck={d} subtitle={`${d.cards}/100${d.commanders ? ` · ${d.commanders}` : ""}`} onPress={() => onOpen(d.id)} />
+            </div>
+          ))}
+        </div>
+      ) : (
       <div className={styles.grid}>
         {decks.map((d) => (
           <Link key={d.id} to={`/deck/${d.id}`} className={styles.tile} aria-label={`${d.name}, ${d.cards} of 100 cards`}>
@@ -139,6 +164,7 @@ function Shelf({ title, decks, action }: { title: string; decks: DeckSummary[]; 
           </Link>
         ))}
       </div>
+      )}
     </section>
   );
 }

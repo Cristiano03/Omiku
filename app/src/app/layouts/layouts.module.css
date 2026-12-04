@@ -1,12 +1,14 @@
 /* Tab screens: the Page Header scrolls with the content, right under the status bar. */
 .tabs {
   min-height: 100dvh;
+  padding-left: var(--rail);
   padding-top: max(var(--layout-status-bar), env(safe-area-inset-top));
   padding-bottom: var(--layout-bottom-bar);
 }
 /* Pushed screens: the Detail Header floats, content starts below it. */
 .detail {
   min-height: 100dvh;
+  padding-left: var(--rail);
   padding-top: var(--layout-header);
   padding-bottom: var(--layout-bottom-bar);
 }
@@ -14,7 +16,7 @@
 .shade {
   position: fixed;
   top: 0;
-  inset-inline: 0;
+  inset-inline: var(--rail) 0;
   z-index: 5;
   height: max(var(--layout-status-bar), env(safe-area-inset-top));
   background: linear-gradient(var(--bg-app), var(--bg-app-clear));
