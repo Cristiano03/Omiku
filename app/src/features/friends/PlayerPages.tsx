@@ -33,8 +33,9 @@ import profile from "../profile/Profile.module.css";
 import styles from "./Friends.module.css";
 
 /** Friends · Player (/u/:user): someone's profile. Friends also see their collection and the cards that fit your decks. */
-export function PlayerPage() {
-  const { user = "" } = useParams();
+export function PlayerPage({ paneId }: { paneId?: string } = {}) {
+  const params = useParams();
+  const user = paneId ?? params.user ?? "";
   const navigate = useNavigate();
   const account = useAccount();
   const player = usePlayer(user);
@@ -44,7 +45,7 @@ export function PlayerPage() {
   const [exchanging, setExchanging] = useState(false);
   if (account.status === "account" && user === account.session.user.id) return <Navigate to="/me" replace />;
 
-  const header = <DetailHeader parent="/friends" />;
+  const header = <DetailHeader parent="/friends" back={paneId === undefined} />;
   if (player.isPending)
     return (
       <Screen>

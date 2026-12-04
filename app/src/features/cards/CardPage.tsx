@@ -33,8 +33,10 @@ const TABS = [
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Card Detail (/card/:id, id = Scryfall printing id). Tabs live in ?tab= with replace. */
-export function CardPage() {
-  const { id = "" } = useParams();
+export function CardPage({ paneId }: { paneId?: string } = {}) {
+  const params0 = useParams();
+  const id = paneId ?? params0.id ?? "";
+  const back = paneId === undefined;
   const [params, setParams] = useSearchParams();
   const tab = (TABS.some((t) => t.value === params.get("tab")) ? params.get("tab") : "card") as Tab;
   const card = useCard(id);
@@ -44,7 +46,7 @@ export function CardPage() {
   if (card.isPending)
     return (
       <Screen>
-        <DetailHeader parent="/search" />
+        <DetailHeader parent="/search" back={back} />
         <div className={styles.loading} role="status" aria-label="Loading card">
           <Spinner />
         </div>
@@ -53,7 +55,7 @@ export function CardPage() {
   if (card.isError)
     return (
       <Screen>
-        <DetailHeader parent="/search" />
+        <DetailHeader parent="/search" back={back} />
         <EmptyState icon="alert" title="Can't open this card" text={userMessage(card.error)} primary={{ label: "Try again", onPress: () => card.refetch() }} />
       </Screen>
     );
@@ -66,13 +68,13 @@ export function CardPage() {
     <>
       <CardBackground card={c} />
       <Screen>
-        <DetailHeader parent="/search" />
+        <DetailHeader parent="/search" back={back} />
         <div className={styles.content}>
           <CardHero card={c} />
           <CardSummary card={c} />
           <OwnershipCard copies={copies} wish={wish} onAddCopy={() => addToCollection(c)} onOpenCopy={editCopies} />
           <div className={styles.tabs}>
-            <SectionTabs label="Card sections" tabs={TABS} value={tab} onChange={(t) => setParams({ tab: t }, { replace: true })} />
+            <SectionTabs label="Card sections" tabs={TABS} value={tab} onChange={(t) => setParams((p) => (p.set("tab", t), p), { replace: true })} />
             <div className={styles.panel} role="tabpanel">
               {tab === "card" && <CardTab card={c} />}
               {tab === "printings" && <PrintingsTab card={c} />}

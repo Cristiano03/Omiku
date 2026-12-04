@@ -116,7 +116,7 @@ export function SignedInHome() {
         <Featured cards={featured(groups)} />
 
         {attention.length > 0 && (
-          <Link to={attention.length === 1 ? `/deck/${attention[0].id}/missing` : "/decks"} className={styles.shortcut}>
+          <Link to={attention.length === 1 ? `/deck/${attention[0].id}/missing` : "/decks"} className={`${styles.shortcut} ${styles.attention}`}>
             <span className={styles.dot} aria-hidden="true" />
             <span className={styles.shortcutText}>
               <span className="t-subtitle-m">
@@ -138,7 +138,7 @@ export function SignedInHome() {
           <StatTile value={groups.reduce((n, g) => n + g.inDecks, 0)} label="In decks" onPress={() => navigate("/collection?s=decks")} />
         </div>
 
-        <section className={styles.section}>
+        <section className={`${styles.section} ${styles.deckShelf}`}>
           <SectionHeader title="Your decks" linkLabel="See all" onLink={() => navigate("/decks")} />
           <div className={styles.shelf}>
             {allDecks.slice(0, 8).map((d) => (
@@ -180,7 +180,7 @@ export function SignedInHome() {
           )}
         </div>
 
-        <section className={styles.section}>
+        <section className={`${styles.section} ${styles.recentBox}`}>
           <SectionHeader title="Recently added" linkLabel="Collection" onLink={() => navigate("/collection")} />
           <div>
             {recentlyAdded(groups).map((g) => (

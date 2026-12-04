@@ -60,7 +60,7 @@ function stateOf(e: Exchange): { badge: string; tone: "accent" | "warn" | "plain
 }
 
 /** Exchanges (/friends/exchanges): trades, gifts and loans, the ones waiting for you first. */
-export function ExchangesPage() {
+export function ExchangesPage({ pane }: { pane?: boolean } = {}) {
   const navigate = useNavigate();
   const list = useExchanges();
   const [creating, setCreating] = useState(false);
@@ -88,7 +88,7 @@ export function ExchangesPage() {
   return (
     <>
       <Screen>
-        <DetailHeader parent="/friends" />
+        <DetailHeader parent="/friends" back={!pane} />
         <div className={styles.page}>
           <PageHeader title="Exchanges" actions={<IconButton icon="plus" label="New exchange" onPress={() => setCreating(true)} />} />
           {list.isPending ? (

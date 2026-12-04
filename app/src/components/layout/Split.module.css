@@ -1,0 +1,10 @@
+.split { display: grid; grid-template-columns: 5fr 7fr; align-items: start; }
+.pane {
+  --rail: 0px;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow-y: auto;
+  border-left: 1px solid var(--border-subtle);
+  transform: translateZ(0); /* fixed children (header, action bar) stay inside the pane */
+}

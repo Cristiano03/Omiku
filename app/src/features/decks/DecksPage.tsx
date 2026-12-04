@@ -16,6 +16,7 @@ import { useDecks } from "./data";
 import { DeckPage } from "./DeckPage";
 import { DeckRow } from "./Rows";
 import { useWide } from "../../lib/useWide";
+import { Split, SPLIT } from "../../components/layout/Split";
 import { cardsToSort, useKept } from "./sortStore";
 import { useCollection } from "../collection";
 import { useAccount } from "../auth/account";
@@ -53,7 +54,7 @@ export function DecksPage() {
   const pinned = all.filter((d) => d.pinned);
   const newDeck = () => requireAccount(() => navigate("/decks/new"));
   // Landscape tablet and desktop: the list on the left, the open deck on the right (/decks?deck=:id, replace).
-  const split = useWide("(min-width: 1024px)");
+  const split = useWide(SPLIT);
   const open = Number(params.get("deck")) || all[0]?.id;
   const openDeck = split ? (id: number) => setParams((p) => (p.set("deck", String(id)), p), { replace: true }) : undefined;
 
@@ -133,12 +134,7 @@ export function DecksPage() {
     </Screen>
   );
   if (!split || !all.length) return list;
-  return (
-    <div className={styles.split}>
-      {list}
-      <div className={styles.pane}>{open && <DeckPage key={open} paneId={open} />}</div>
-    </div>
-  );
+  return <Split list={list} pane={open && <DeckPage key={open} paneId={open} />} />;
 }
 
 function Shelf({ title, decks, action, onOpen, selected }: { title: string; decks: DeckSummary[]; action?: React.ReactNode; onOpen?: (id: number) => void; selected?: number }) {

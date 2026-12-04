@@ -18,17 +18,6 @@
 .toSortText { display: flex; flex: 1; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .muted { color: var(--text-secondary); }
 .sortPill { padding: var(--space-6) var(--space-14); border-radius: var(--radius-full); background: var(--text-primary); color: var(--bg-app); }
-/* Split view (≥ 1024 px): list cols 1–5, open deck cols 6–12. The pane scrolls on its own and holds its own fixed bars. */
-.split { display: grid; grid-template-columns: 5fr 7fr; align-items: start; }
-.pane {
-  --rail: 0px;
-  position: sticky;
-  top: 0;
-  height: 100dvh;
-  overflow-y: auto;
-  border-left: 1px solid var(--border-subtle);
-  transform: translateZ(0); /* fixed children (header, action bar) stay inside the pane */
-}
 .rows { display: flex; flex-direction: column; gap: var(--space-8); }
 .selected { border-radius: var(--radius-xl); box-shadow: inset 0 0 0 1px var(--border-strong); }
 .selected > button { background: var(--bg-control); }

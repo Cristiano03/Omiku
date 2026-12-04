@@ -17,6 +17,9 @@ import { userMessage } from "../../services/errors";
 import { gotWish, setQuantity, type CopyGroup, type WishEntry } from "../../services/omiku/collection";
 import { useDecks } from "../decks/data";
 import { AddSheet } from "../add/AddSheet";
+import { CardPage } from "../cards/CardPage";
+import { Split, SPLIT } from "../../components/layout/Split";
+import { useWide } from "../../lib/useWide";
 import { requireAccount } from "../auth/AccountNeeded";
 import { accountId } from "../auth/account";
 import { save, useCollection, useWishlist } from "./data";
@@ -35,7 +38,16 @@ export function CollectionPage() {
   const scope: Scope = pathname.endsWith("/wishlist") ? "wishlist" : "cards";
   const [params, setParams] = useSearchParams();
   const filters = readFilters(params);
-  const setFilters = (f: Filters) => setParams(writeFilters(f), { replace: true });
+  // The open card (split view) survives filter changes.
+  const setFilters = (f: Filters) =>
+    setParams((p) => {
+      const next = new URLSearchParams(writeFilters(f));
+      if (p.get("card")) next.set("card", p.get("card")!);
+      return next;
+    }, { replace: true });
+  const split = useWide(SPLIT);
+  const card = split ? params.get("card") : null;
+  const openCard = (id: string) => (split ? setParams((p) => (p.set("card", id), p), { replace: true }) : navigate(`/card/${id}`));
   const [adding, setAdding] = useState(false);
   const [filtering, setFiltering] = useState(false);
 
@@ -45,7 +57,7 @@ export function CollectionPage() {
   const all = scope === "cards" ? (collection.data ?? []) : (wishlist.data ?? []);
   const empty = query.isSuccess && all.length === 0;
 
-  return (
+  const page = (
     <Screen>
       <div className={styles.page}>
         <PageHeader
@@ -85,7 +97,7 @@ export function CollectionPage() {
             />
           )
         ) : (
-          <Lists scope={scope} filters={filters} setFilters={setFilters} onFilters={() => setFiltering(true)} />
+          <Lists scope={scope} filters={filters} setFilters={setFilters} onFilters={() => setFiltering(true)} openCard={openCard} />
         )}
       </div>
       <AddSheet open={adding} onClose={() => setAdding(false)} />
@@ -99,6 +111,7 @@ export function CollectionPage() {
       />
     </Screen>
   );
+  return card ? <Split list={page} pane={<CardPage key={card} paneId={card} />} /> : page;
 }
 
 /** Wishlist by deck: "For <deck>" groups first (cards saved from Missing cards), then the rest. No groups when no wish has a deck. */
@@ -112,8 +125,7 @@ function wishGroups(wishes: WishEntry[], decks: { id: number; name: string }[]) 
   return other.length ? [...groups, { key: "other", title: "Other", items: other }] : groups;
 }
 
-function Lists({ scope, filters, setFilters, onFilters }: { scope: Scope; filters: Filters; setFilters: (f: Filters) => void; onFilters: () => void }) {
-  const navigate = useNavigate();
+function Lists({ scope, filters, setFilters, onFilters, openCard }: { scope: Scope; filters: Filters; setFilters: (f: Filters) => void; onFilters: () => void; openCard: (id: string) => void }) {
   const queryClient = useQueryClient();
   const collection = useCollection();
   const wishlist = useWishlist();
@@ -159,7 +171,7 @@ function Lists({ scope, filters, setFilters, onFilters }: { scope: Scope; filter
       </button>
       <div className={styles.list}>
         {scope === "cards"
-          ? copies.map((g) => <CollectionRow key={g.id} group={g} onOpen={() => navigate(`/card/${g.printingId}`)} onQuantity={(q) => changeQty(g, q)} />)
+          ? copies.map((g) => <CollectionRow key={g.id} group={g} onOpen={() => openCard(g.printingId)} onQuantity={(q) => changeQty(g, q)} />)
           : wishGroups(wishes, decks.data ?? []).map((g) => (
               <Fragment key={g.key}>
                 {g.title && (
@@ -172,7 +184,7 @@ function Lists({ scope, filters, setFilters, onFilters }: { scope: Scope; filter
                   <WishRow
                     key={w.id}
                     entry={w}
-                    onOpen={() => w.shownPrintingId && navigate(`/card/${w.shownPrintingId}`)}
+                    onOpen={() => w.shownPrintingId && openCard(w.shownPrintingId)}
                     onGotIt={async () => {
                       if (!w.shownPrintingId) return;
                       const ok = await save(() => gotWish(w.id, { printingId: w.shownPrintingId!, qty: 1, finish: "nonfoil", condition: "NM" }));

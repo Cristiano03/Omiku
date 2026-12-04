@@ -43,3 +43,17 @@
 .plus { width: 20px; height: 20px; }
 .recent { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-10) 0; color: var(--text-primary); text-decoration: none; box-shadow: inset 0 -1px 0 var(--border-on-surface); }
 .thumb { flex: none; width: 40px; height: 56px; border-radius: var(--radius-xs); background: var(--bg-chip); object-fit: cover; }
+
+/* Tablet landscape and desktop (HANDOFF › Home): featured card cols 1–8 with the short blocks beside it (9–12),
+   decks full width, colour identity 1–6 and recently added 7–12. The phone order stays the same. */
+@media (min-width: 1024px) {
+  .home { display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-flow: row dense; column-gap: var(--grid-gutter); row-gap: var(--space-24); align-items: start; }
+  .home > * { grid-column: 1 / -1; }
+  .home > .featured { grid-column: 1 / 9; grid-row: span 3; order: 1; }
+  .home > .attention, .home > .stats, .home > .links { grid-column: 9 / 13; order: 2; }
+  .home > .stats { grid-template-columns: 1fr; }
+  .home > .deckShelf { order: 3; }
+  .home > .identity { grid-column: 1 / 7; order: 4; }
+  .home > .recentBox { grid-column: 7 / 13; order: 4; padding: var(--space-16); border-radius: var(--radius-xl); background: var(--bg-surface); }
+  .home > :last-child { order: 5; }
+}

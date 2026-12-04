@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { Screen } from "../../app/layouts/Screen";
 import { toast } from "../../components/feedback/Toast";
 import { ActionBar } from "../../components/layout/ActionBar";
@@ -18,7 +18,10 @@ import { QrCode } from "../../components/ui/QrCode";
 import { BadgeButton } from "../../components/ui/BadgeButton";
 import { ArtistCredits } from "../decks/ArtistCredits";
 import { CommentsSheet, PostCard, useFeed } from "./Social";
-import { useExchanges } from "./ExchangePages";
+import { ExchangesPage, useExchanges } from "./ExchangePages";
+import { PlayerPage } from "./PlayerPages";
+import { Split, SPLIT } from "../../components/layout/Split";
+import { useWide } from "../../lib/useWide";
 import { needsMe } from "../../services/omiku/exchanges";
 import { useProfile } from "../profile/data";
 import { refreshFriends, useFriends, usePlayerSearch } from "./data";
@@ -74,8 +77,11 @@ function UsernameHint() {
 }
 
 /** Friends (/friends): the Latest feed — your friends' decks, newest first, with likes and comments. */
-export function FriendsPage() {
+export function FriendsPage({ pane }: { pane?: boolean } = {}) {
   const navigate = useNavigate();
+  const split = useWide(SPLIT) && !pane;
+  const [params, setParams] = useSearchParams();
+  const view = params.get("view") ?? "latest";
   const account = useAccount();
   const friends = useFriends();
   const items = useFeed();
@@ -84,6 +90,14 @@ export function FriendsPage() {
   const exchanges = useExchanges();
   const waiting = (exchanges.data ?? []).filter(needsMe).length;
   const hasFriends = (friends.data ?? []).some((f) => f.relation === "friend");
+  // Tablet landscape: friends and views on the left, the Latest feed, a friend or Exchanges on the right (?view=, replace).
+  if (split && account.status === "account")
+    return (
+      <Split
+        list={<FriendsListPage split={{ view, onView: (v) => setParams({ view: v }, { replace: true }) }} />}
+        pane={view === "exchanges" ? <ExchangesPage pane /> : view.startsWith("u:") ? <PlayerPage key={view} paneId={view.slice(2)} /> : <FriendsPage pane />}
+      />
+    );
   const header = (
     <PageHeader
       title="Friends"
@@ -136,13 +150,14 @@ export function FriendsPage() {
 }
 
 /** Your friends (/friends/list): requests, friends, requests you sent. */
-export function FriendsListPage() {
+export function FriendsListPage({ split }: { split?: { view: string; onView: (v: string) => void } } = {}) {
   const navigate = useNavigate();
   const account = useAccount();
   const friends = useFriends();
+  const exchanges = useExchanges();
   const header = (
     <PageHeader
-      title="Your friends"
+      title={split ? "Friends" : "Your friends"}
       subtitle={friends.data?.some((f) => f.relation === "friend") ? `${friends.data.filter((f) => f.relation === "friend").length} friends` : undefined}
       actions={
         <>
@@ -155,7 +170,7 @@ export function FriendsListPage() {
   if (account.status !== "account")
     return (
       <Screen>
-      <DetailHeader parent="/friends" />
+      {!split && <DetailHeader parent="/friends" />}
         <div className={styles.page}>
           {header}
           <EmptyState
@@ -174,7 +189,7 @@ export function FriendsListPage() {
 
   return (
     <Screen>
-      <DetailHeader parent="/friends" />
+      {!split && <DetailHeader parent="/friends" />}
       <div className={styles.page}>
         {header}
         <UsernameHint />
@@ -194,6 +209,18 @@ export function FriendsListPage() {
           />
         ) : (
           <>
+            {split && (
+              <div className={styles.views}>
+                {[
+                  ["latest", "Latest"],
+                  ["exchanges", `Exchanges${(exchanges.data ?? []).filter(needsMe).length ? ` · ${(exchanges.data ?? []).filter(needsMe).length}` : ""}`],
+                ].map(([v, label]) => (
+                  <button key={v} type="button" className={`${styles.view} t-body-m`} aria-pressed={split.view === v} onClick={() => split.onView(v)}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
             {incoming.length > 0 && (
               <section className={styles.section}>
                 <h2 className={`${styles.muted} t-body-s`}>Requests · {incoming.length}</h2>
@@ -205,7 +232,12 @@ export function FriendsListPage() {
             <section className={styles.section}>
               <h2 className={`${styles.muted} t-body-s`}>Friends · {mine.length}</h2>
               {mine.map((p) => (
-                <PersonRow key={p.id} person={p} subtitle={`Friends since ${new Date(p.since ?? "").toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`} />
+                <PersonRow
+                  key={p.id}
+                  person={p}
+                  onOpen={split ? () => split.onView(`u:${p.id}`) : undefined}
+                  selected={split?.view === `u:${p.id}`}
+                  subtitle={`Friends since ${new Date(p.since ?? "").toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`} />
               ))}
               {!mine.length && <p className={`${styles.muted} t-body-s`}>No friends yet. Find players or share your invite link.</p>}
             </section>
