@@ -1,3 +1,4 @@
+import { pendingJoin } from "../play/JoinPage";
 import { motion } from "motion/react";
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
@@ -93,10 +94,10 @@ function AuthForm({ mode }: { mode: Mode }) {
         if (needsConfirmation) {
           toast({ label: "Check your email to confirm your account" });
           navigate("/welcome?mode=login", { replace: true });
-        } else navigate("/start", { replace: true });
+        } else navigate(pendingJoin() ?? "/start", { replace: true });
       } else {
         await logIn(email.trim(), password);
-        navigate("/", { replace: true });
+        navigate(pendingJoin() ?? "/", { replace: true });
       }
     } catch (err) {
       setErrors({ form: authMessage(err as Error) });

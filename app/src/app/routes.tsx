@@ -22,6 +22,7 @@ import { EditDeckPage } from "../features/decks/EditDeckPage";
 import { MissingPage, SwapsPage } from "../features/decks/MissingPage";
 import { SortTrayPage } from "../features/decks/SortTrayPage";
 import { GamePage } from "../features/play/GamePage";
+import { JoinPage } from "../features/play/JoinPage";
 import { PlaySetupPage } from "../features/play/PlaySetupPage";
 import { RecapPage } from "../features/play/RecapPage";
 import { TablePage } from "../features/play/TablePage";
@@ -115,7 +116,7 @@ export const router = createBrowserRouter([
           page("/waitlist", "Waitlist"),
           { path: "/play", element: <PlaySetupPage /> },
           { path: "/play/recap", element: <RecapPage /> },
-          page("/join/:gameId", "Join"),
+          { path: "/join/:gameId", element: <JoinPage /> },
           ...(showcase ? [{ path: "/components/detail", lazy: async () => ({ Component: (await import("./showcase/Showcase")).ShowcaseDetail }) }] : []),
           page("*", "Not found"),
         ],

@@ -1,4 +1,7 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router";
+import { myLastGame } from "../../services/omiku/games";
+import { accountId } from "../auth/account";
 import { Screen } from "../../app/layouts/Screen";
 import { DetailHeader } from "../../components/layout/DetailHeader";
 import { PageHeader } from "../../components/layout/PageHeader";
@@ -27,6 +30,7 @@ export function ProfilePage() {
   const decks = useDecks();
   const collection = useCollection();
   const pet = useCard(profile.data?.petPrintingId ?? "");
+  const last = useQuery({ queryKey: ["lastGame", accountId()], queryFn: myLastGame, enabled: !!accountId(), staleTime: 60_000 });
   const header = <DetailHeader parent="/" action={<IconButton icon="settings" label="Settings" onPress={() => navigate("/settings")} />} />;
 
   if (profile.isPending)
@@ -118,8 +122,15 @@ export function ProfilePage() {
 
         <div className={styles.group}>
           <FieldRow label="Collection" value={`${copies} ${copies === 1 ? "card" : "cards"}`} onPress={() => navigate("/collection")} />
+          {last.data && (
+            <FieldRow
+              label="Last game"
+              value={[last.data.winnerIsMe ? "You won" : last.data.winnerName && `${last.data.winnerName} won`, last.data.myCommander && `you played ${last.data.myCommander.split(",")[0]}`].filter(Boolean).join(" · ") || "Saved"}
+              onPress={() => navigate(`/join/${last.data!.id}`)}
+            />
+          )}
         </div>
-        {/* shortcut: social counts (likes, comments), hidden cards and "Last game" come with Friends (step 11). */}
+        {/* shortcut: likes and comments counts per deck and hidden cards are not on the profile yet. */}
         <ArtistCredits printingIds={[...shown, ...more].map((d) => d.artPrintingId)} />
       </div>
     </Screen>

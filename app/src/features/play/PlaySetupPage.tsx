@@ -12,6 +12,8 @@ import type { DeckSummary } from "../../services/omiku/decks";
 import { useAccount } from "../auth/account";
 import { useDecks } from "../decks/data";
 import { DeckRow } from "../decks/Rows";
+import { useFriends } from "../friends/data";
+import { Chip } from "../../components/ui/Chip";
 import { shuffle, type Seat } from "./gameReducer";
 import { commanderOfDeck, dispatch, getGame, inProgress, SEAT_COLORS, useGame } from "./store";
 import styles from "./Play.module.css";
@@ -30,12 +32,14 @@ export function PlaySetupPage() {
   const [count, setCount] = useState(last?.players.length ?? 4);
   const [life, setLife] = useState(last?.startingLife ?? 40);
   const [seats, setSeats] = useState<Seat[]>(() => {
-    const base: Seat[] = last?.players.map(({ name, me, deckId, deckName, commander }) => ({ name, me, deckId, deckName, commander })) ?? [{ name: "You", me: true }];
+    const base: Seat[] = last?.players.map(({ name, me, userId, deckId, deckName, commander }) => ({ name, me, userId, deckId, deckName, commander })) ?? [{ name: "You", me: true }];
     const mine = base.find((s) => s.me) ?? { name: "You", me: true };
     return [mine, ...base.filter((s) => !s.me)];
   });
   const [picking, setPicking] = useState(false);
+  const friends = useFriends();
   const shown = Array.from({ length: count }, (_, i) => seats[i] ?? { name: "" });
+  const freeFriends = (friends.data ?? []).filter((f) => f.relation === "friend" && !shown.some((s) => s.userId === f.id));
   const setSeat = (i: number, patch: Partial<Seat>) => setSeats(shown.map((s, j) => (j === i ? { ...s, ...patch } : s)));
   const myDeck = (d: DeckSummary | null) => {
     setSeat(0, d ? { deckId: d.id, deckName: d.name, commander: commanderOfDeck(d) } : { deckId: undefined, deckName: undefined, commander: undefined });
@@ -81,12 +85,35 @@ export function PlaySetupPage() {
                 </button>
               ) : (
                 <div key={i} className={styles.seatField}>
-                  <TextField label={`Seat ${i + 1}`} value={s.name} placeholder="Type their name" onChange={(name) => setSeat(i, { name: name.slice(0, 24) })} />
+                  {s.userId ? (
+                    <button
+                      type="button"
+                      className={styles.seat}
+                      style={{ "--seat": `var(--deck-${SEAT_COLORS[i % SEAT_COLORS.length]})` } as CSSProperties}
+                      onClick={() => setSeat(i, { name: "", userId: undefined, deckId: undefined, deckName: undefined, commander: undefined })}
+                    >
+                      <Avatar name={s.name} />
+                      <span className={styles.seatText}>
+                        <span className="t-subtitle-m">{s.name}</span>
+                        <span className="t-body-s">Friend · tap to free the seat</span>
+                      </span>
+                    </button>
+                  ) : (
+                    <>
+                      <TextField label={`Seat ${i + 1}`} value={s.name} placeholder="Pick a friend or type a name" onChange={(name) => setSeat(i, { name: name.slice(0, 24) })} />
+                      {freeFriends.length > 0 && (
+                        <div className={styles.friendChips}>
+                          {freeFriends.slice(0, 6).map((f) => (
+                            <Chip key={f.id} label={f.username ?? f.displayName} selected={false} onToggle={() => setSeat(i, { name: f.username ?? f.displayName, userId: f.id })} />
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  )}
                 </div>
               ),
             )}
-            {/* shortcut: picking friends for a seat comes with Friends (step 11); for now players type a name. */}
-            <p className={`${styles.muted} t-caption`}>Everyone picks or scans their commander at the table.</p>
+            <p className={`${styles.muted} t-caption`}>Everyone picks or scans their commander at the table. Guests get their name on the QR at the end, so the game and their commander land in their app.</p>
           </section>
         </div>
       </Screen>

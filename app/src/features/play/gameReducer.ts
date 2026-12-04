@@ -2,7 +2,7 @@
 import type { ManaColor } from "../../components/mana/ManaSymbol";
 
 export type Commander = { name: string; printingId: string; art: string | null; colors: ManaColor[] };
-export type Seat = { name: string; me?: boolean; deckId?: number; deckName?: string; commander?: Commander };
+export type Seat = { name: string; me?: boolean; userId?: string; deckId?: number; deckName?: string; commander?: Commander };
 export const COUNTERS = ["poison", "energy", "experience", "radiation", "tax"] as const;
 export type Counter = (typeof COUNTERS)[number];
 
@@ -29,6 +29,7 @@ export type Game = {
   day: "day" | "night" | null; // null until someone brings day/night into the game
   startedAt: number | null;
   endedAt: number | null;
+  savedId?: string; // the saved game (QR), once saved
 };
 
 export type Action =
@@ -49,7 +50,8 @@ export type Action =
   | { type: "RING_CHANGED"; seat: number; delta: number }
   | { type: "SPEED_RAISED"; seat: number }
   | { type: "RESTARTED" }
-  | { type: "ENDED"; at: number };
+  | { type: "ENDED"; at: number }
+  | { type: "SAVED"; id: string };
 
 export const LETHAL_DAMAGE = 21;
 export const LETHAL_POISON = 10;
@@ -143,11 +145,13 @@ export function gameReducer(g: Game, a: Action): Game {
       return update(g, a.seat, (p) => ({ ...p, speed: Math.min(MAX_SPEED, p.speed + 1) }));
     case "RESTARTED":
       return newGame(
-        g.players.map(({ name, me, deckId, deckName, commander }) => ({ name, me, deckId, deckName, commander })),
+        g.players.map(({ name, me, userId, deckId, deckName, commander }) => ({ name, me, userId, deckId, deckName, commander })),
         g.startingLife,
       );
     case "ENDED":
       return { ...g, phase: "over", endedAt: a.at };
+    case "SAVED":
+      return { ...g, savedId: a.id };
   }
 }
 

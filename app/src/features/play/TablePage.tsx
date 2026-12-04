@@ -7,6 +7,9 @@ import { useDecks } from "../decks/data";
 import { DeckRow } from "../decks/Rows";
 import { FindCard } from "../search/FindCardSheet";
 import { PlayerFace } from "./PlayerCard";
+import { Button } from "../../components/ui/Button";
+import { usePlayerDecks } from "../friends/data";
+import { TableSwaps, useTableSwaps } from "./TableSwaps";
 import { Table, TableButton } from "./Table";
 import { commanderOf, commanderOfDeck, dispatch, shortName, useGame } from "./store";
 import styles from "./PlayerCard.module.css";
@@ -18,10 +21,20 @@ export function TablePage() {
   const account = useAccount();
   const decks = useDecks();
   const [picking, setPicking] = useState<number | null>(null);
+  const [beforeStart, setBeforeStart] = useState(false);
+  const pickedUser = picking === null ? undefined : game?.players[picking]?.userId;
+  const friendDecks = usePlayerDecks(pickedUser ?? "");
+  const swaps = useTableSwaps(game?.players ?? []);
   if (!game) return <Navigate to="/play" replace />;
   if (game.phase !== "table") return <Navigate to="/play/game" replace />;
   const seat = picking === null ? null : game.players[picking];
-  const pickDeck = picking !== null && game.players[picking].me && account.status === "account";
+  const pickDeck = picking !== null && ((game.players[picking].me && account.status === "account") || !!pickedUser);
+  const deckList = pickedUser ? (friendDecks.data ?? []) : (decks.data ?? []);
+  const start = () => {
+    setBeforeStart(false);
+    dispatch({ type: "READY", at: Date.now() });
+    navigate("/play/game", { replace: true });
+  };
 
   return (
     <>
@@ -30,10 +43,7 @@ export function TablePage() {
         center={
           <TableButton
             label="Start"
-            onPress={() => {
-              dispatch({ type: "READY", at: Date.now() });
-              navigate("/play/game", { replace: true });
-            }}
+            onPress={() => (swaps.length ? setBeforeStart(true) : start())}
           >
             Start
           </TableButton>
@@ -56,17 +66,23 @@ export function TablePage() {
                 Scan commander
               </button>
               <button type="button" className={`${styles.link} t-body-s`} onClick={() => setPicking(i)}>
-                {p.me && account.status === "account" ? "Or pick a deck" : "Or search it"}
+                {(p.me && account.status === "account") || p.userId ? "Or pick a deck" : "Or search it"}
               </button>
             </div>
           );
         }}
       />
+      <Sheet open={beforeStart} onClose={() => setBeforeStart(false)} closeButton title="Before you start">
+        <TableSwaps swaps={swaps} />
+        <div className={styles.sheetList}>
+          <Button onPress={start}>After the game</Button>
+        </div>
+      </Sheet>
       <Sheet open={picking !== null} onClose={() => setPicking(null)} closeButton title={seat ? (pickDeck ? "Pick a deck" : `Commander for ${seat.name}`) : ""}>
         {picking !== null &&
           (pickDeck ? (
             <div className={styles.sheetList}>
-              {(decks.data ?? [])
+              {deckList
                 .filter((d) => !d.archived && d.commanders)
                 .map((d) => (
                   <DeckRow

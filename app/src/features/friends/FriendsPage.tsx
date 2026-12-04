@@ -14,6 +14,7 @@ import { removeFriend, respondToRequest, sendFriendRequest, type Person } from "
 import { requireAccount } from "../auth/AccountNeeded";
 import { useAccount } from "../auth/account";
 import { LinkRow } from "../../components/ui/LinkRow";
+import { QrCode } from "../../components/ui/QrCode";
 import { BadgeButton } from "../../components/ui/BadgeButton";
 import { ArtistCredits } from "../decks/ArtistCredits";
 import { CommentsSheet, PostCard, useFeed } from "./Social";
@@ -283,9 +284,9 @@ export function InvitePage() {
       <div className={styles.page}>
         <PageHeader title="Invite your playgroup" subtitle="They open it and add you." />
         <UsernameHint />
-        {/* shortcut: the QR code needs a QR library; for now players share the link. */}
         <div className={styles.code}>
-          <span className="t-subtitle-m">Your friend link</span>
+          <QrCode value={link} label="Your friend code" />
+          <span className="t-subtitle-m">Your friend code</span>
           <span className={`${styles.muted} t-body-s`}>{link}</span>
         </div>
         <p className={`${styles.muted} t-caption`}>Opens Omiku in their browser. No app needed to start.</p>
