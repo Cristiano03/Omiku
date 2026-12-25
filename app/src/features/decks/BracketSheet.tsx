@@ -7,7 +7,7 @@ import styles from "./BracketSheet.module.css";
 type Estimate = ReturnType<typeof estimateBracket>;
 
 /** Why the minimum is what it is (Figma: "Minimum 3: this deck has 2 Game Changers (…)"). */
-export function bracketReason(e: Estimate) {
+function bracketReason(e: Estimate) {
   if (e.landDenial.length) return `Minimum 4: mass land denial (${e.landDenial.join(", ")}).`;
   const n = e.gameChangers.length;
   if (n > 3) return `Minimum 4: this deck has ${n} Game Changers.`;

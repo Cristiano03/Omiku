@@ -1,6 +1,7 @@
 // Deck Insights, computed from the decklist alone (pure functions: deckStats.test.ts).
 // shortcut: roles and colour sources read the card text with simple patterns, not Scryfall's tags; good enough for a guide, upgrade if players report wrong counts.
 import type { ManaColor } from "../../components/mana/ManaSymbol";
+import { WUBRG } from "../../services/colors";
 import type { DeckCard } from "../../services/omiku/decks";
 
 const COLOR_NAME: Record<ManaColor, string> = { W: "White", U: "Blue", B: "Black", R: "Red", G: "Green", C: "Colorless" };
@@ -18,7 +19,6 @@ export function manaCurve(rows: DeckCard[]) {
   return { bars, average: n ? spells.reduce((s, r) => s + r.manaValue * r.qty, 0) / n : 0 };
 }
 
-const COLORS: ManaColor[] = ["W", "U", "B", "R", "G"];
 const BASIC: Record<string, ManaColor> = { Plains: "W", Island: "U", Swamp: "B", Mountain: "R", Forest: "G" };
 
 /** Colours a land or mana rock makes (empty for other cards). */
@@ -26,7 +26,7 @@ export function producedColors(r: { typeLine: string; oracleText: string }): Man
   const out = new Set<ManaColor>();
   for (const [type, c] of Object.entries(BASIC)) if (new RegExp(`\\b${type}\\b`).test(r.typeLine)) out.add(c);
   for (const m of r.oracleText.matchAll(/Add ([^.]*)/g)) {
-    if (/any color|any one color|mana of any/i.test(m[1])) COLORS.forEach((c) => out.add(c));
+    if (/any color|any one color|mana of any/i.test(m[1])) WUBRG.forEach((c) => out.add(c));
     for (const [, c] of m[1].matchAll(/\{([WUBRG])\}/g)) out.add(c as ManaColor);
   }
   return [...out];

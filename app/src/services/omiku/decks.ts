@@ -2,13 +2,13 @@
 // (box_color, pinned, visibility, playstyle, game_plan, bracket: supabase/aggiorna-omiku-mazzi.sql).
 import { z } from "zod";
 import type { ManaColor } from "../../components/mana/ManaSymbol";
-import { AppError } from "../errors";
+import { sortColors, WUBRG } from "../colors";
 import { ensureInCatalog } from "./collection";
-import { supabase } from "./client";
+import { backend, supabase, type Fail } from "./client";
 
 export const DECK_COLORS = ["blue", "purple", "red", "green", "gold", "teal", "slate", "rose"] as const;
 export type DeckColor = (typeof DECK_COLORS)[number];
-export type Visibility = "published" | "friends" | "hidden";
+type Visibility = "published" | "friends" | "hidden";
 
 export type DeckSummary = {
   id: number;
@@ -54,8 +54,6 @@ export type Deck = DeckSummary & {
   rows: DeckCard[];
 };
 
-const ORDER: ManaColor[] = ["W", "U", "B", "R", "G"];
-const colors = (ci: string[] | null | undefined) => ORDER.filter((c) => ci?.includes(c));
 /** Scryfall image URLs differ only by size folder. */
 export const imageSize = (small: string | null, size: "normal" | "art_crop") => small?.replace("/small/", `/${size}/`) ?? null;
 
@@ -65,11 +63,9 @@ export function suggestedColor(c: ManaColor[]): DeckColor {
   return ({ W: "gold", U: "blue", B: "purple", R: "red", G: "green", C: "slate" } as const)[c[0]];
 }
 
-function fail(e: { message?: string; code?: string }): never {
-  if (/fetch|network|load failed/i.test(e.message ?? "")) throw new AppError("OMIKU", navigator.onLine ? "SERVER" : "OFFLINE", { cause: e });
-  if (e.code === "PT404") throw new AppError("OMIKU", "NOT_FOUND", { status: 404, cause: e });
-  throw new AppError("OMIKU", "SAVE_FAILED", { cause: e });
-}
+const api = backend();
+const fail: Fail = api.fail;
+const rpc = api.rpc;
 
 const listRow = z.object({
   id: z.number(),
@@ -108,7 +104,7 @@ export async function listDecks(): Promise<DeckSummary[]> {
   };
   return rows.map((r) => {
     const s = extra.get(r.id);
-    const ci = colors(r.ci);
+    const ci = sortColors(r.ci);
     return {
       id: r.id,
       name: r.name,
@@ -174,7 +170,7 @@ export async function getDeck(id: number): Promise<Deck> {
     oracleText: r.oracle_text ?? "",
     manaCost: r.mana_cost ?? "",
     manaValue: r.cmc ?? 0,
-    colors: colors(r.color_identity),
+    colors: sortColors(r.color_identity),
     image: r.image,
     set: r.set_code,
     number: r.collector_number,
@@ -185,7 +181,7 @@ export async function getDeck(id: number): Promise<Deck> {
     inDeck: r.got_total,
   }));
   const commanders = rows.filter((r) => r.commander);
-  const ci = ORDER.filter((c) => commanders.some((r) => r.colors.includes(c)));
+  const ci = WUBRG.filter((c) => commanders.some((r) => r.colors.includes(c)));
   return {
     id: d.id,
     name: d.name,
@@ -230,7 +226,7 @@ const gamePlanSchema = z.object({
   keys: z.array(z.string()).catch([]),
 });
 export type GamePlan = z.infer<typeof gamePlanSchema>;
-export const EMPTY_PLAN: GamePlan = { difficulty: null, early: "", mid: "", close: "", wins: [], keys: [] };
+const EMPTY_PLAN: GamePlan = { difficulty: null, early: "", mid: "", close: "", wins: [], keys: [] };
 
 /** Reads the stored plan. Plain text from elsewhere becomes the "Early" line rather than being lost. */
 export function readPlan(raw: string | null): GamePlan {
@@ -275,12 +271,6 @@ export function deckToText(deck: Deck): string {
   const cmd = deck.rows.filter((r) => r.commander);
   const main = deck.rows.filter((r) => !r.commander);
   return [...(cmd.length ? ["Commander", ...cmd.map(line), "", "Deck"] : []), ...main.map(line)].join("\n");
-}
-
-async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
-  const { data, error } = await supabase.rpc(fn, args);
-  if (error) fail(error);
-  return data as T;
 }
 
 /** New deck led by its commander. Decks are "physical": they reserve your free copies, the rest counts as missing. */
@@ -403,7 +393,7 @@ export async function listOwnedCards(): Promise<OwnedCard[]> {
     typeLine: r.printings.cards.type_line,
     oracleText: r.printings.cards.oracle_text ?? "",
     manaValue: r.printings.cards.cmc ?? 0,
-    colors: colors(r.printings.cards.color_identity),
+    colors: sortColors(r.printings.cards.color_identity),
     free: r.qty - (used.get(r.id) ?? 0),
     priceEur: r.printings.price_eur,
     image: r.printings.image_small,

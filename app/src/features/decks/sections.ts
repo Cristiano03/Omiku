@@ -11,7 +11,7 @@ const TYPES = [
   ["Enchantment", "Enchantments"],
   ["Land", "Lands"],
 ] as const;
-export const typeOf = (r: DeckCard) => TYPES.find(([t]) => r.typeLine.split(" // ")[0].includes(t))?.[1] ?? "Other";
+const typeOf = (r: DeckCard) => TYPES.find(([t]) => r.typeLine.split(" // ")[0].includes(t))?.[1] ?? "Other";
 
 /** Non-commander cards by type section (Figma order), each sorted by mana value then name. Empty sections are left out. */
 export function groupByType(rows: DeckCard[]) {

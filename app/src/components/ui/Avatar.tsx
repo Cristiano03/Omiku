@@ -3,7 +3,7 @@ import s from "./bits.module.css";
 const textClass = { 20: "t-micro-xs", 32: "t-caption", 40: "t-subtitle-m", 64: "t-title-m" } as const;
 
 /** First two letters, upper case: the same initials everywhere for the same person. */
-export function initials(name: string): string {
+function initials(name: string): string {
   return name.replace(/[^\p{L}\p{N}]/gu, "").slice(0, 2).toUpperCase();
 }
 

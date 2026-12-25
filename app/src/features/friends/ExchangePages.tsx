@@ -22,18 +22,14 @@ import { TextField } from "../../components/ui/TextField";
 import { formatPrice } from "../../lib/formatPrice";
 import { userMessage } from "../../services/errors";
 import { actOnExchange, changeTrade, createExchange, exchangesList, friendItems, needsMe, type Exchange, type Kind } from "../../services/omiku/exchanges";
-import { accountId, useAccount } from "../auth/account";
+import { accountId, useAccountId } from "../auth/account";
 import { useCollection } from "../collection";
 import { refreshDecks } from "../decks/data";
 import { useFriends } from "./data";
 import styles from "./Exchanges.module.css";
 
-const useUid = () => {
-  const a = useAccount();
-  return a.status === "account" ? a.session.user.id : null;
-};
 export function useExchanges() {
-  const uid = useUid();
+  const uid = useAccountId();
   return useQuery({ queryKey: ["exchanges", uid], queryFn: () => exchangesList(uid!), enabled: !!uid, staleTime: 15_000 });
 }
 const refreshExchanges = () => Promise.all([queryClient.invalidateQueries({ queryKey: ["exchanges", accountId()] }), refreshDecks()]);
@@ -305,7 +301,7 @@ function MyCardsSheet({ picked, onToggle, onClose }: { picked: Draft[]; onToggle
 }
 
 function TheirCardsSheet({ user, name, picked, onToggle, onClose }: { user: string; name: string; picked: Draft[]; onToggle: (d: Draft) => void; onClose: () => void }) {
-  const uid = useUid();
+  const uid = useAccountId();
   const items = useQuery({ queryKey: ["friendItems", uid, user], queryFn: () => friendItems(user), enabled: !!uid && !!user });
   const [q, setQ] = useState("");
   const list = (items.data ?? []).filter((c) => c.name.toLowerCase().includes(q.trim().toLowerCase()));

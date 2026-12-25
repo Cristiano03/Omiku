@@ -9,20 +9,16 @@ import { Avatar } from "../../components/ui/Avatar";
 import { Spinner } from "../../components/ui/Spinner";
 import { userMessage } from "../../services/errors";
 import { addComment, ago, deckSocial, deleteComment, feed, listComments, setLike, type FeedItem, type Social } from "../../services/omiku/social";
-import { accountId, useAccount } from "../auth/account";
+import { accountId, useAccountId } from "../auth/account";
 import { DeckBox } from "../decks/DeckBox";
 import styles from "./Social.module.css";
 
-const useUid = () => {
-  const a = useAccount();
-  return a.status === "account" ? a.session.user.id : null;
-};
 export const useFeed = () => {
-  const uid = useUid();
+  const uid = useAccountId();
   return useQuery({ queryKey: ["feed", uid], queryFn: () => feed(), enabled: !!uid, staleTime: 30_000 });
 };
 export const useDeckSocial = (deckId: number) => {
-  const uid = useUid();
+  const uid = useAccountId();
   return useQuery({ queryKey: ["social", uid, deckId], queryFn: () => deckSocial(deckId), enabled: !!uid && deckId > 0, staleTime: 30_000 });
 };
 const refreshSocial = () => Promise.all(["feed", "social", "comments"].map((k) => queryClient.invalidateQueries({ queryKey: [k, accountId()] })));
@@ -99,7 +95,7 @@ export function PostCard({ item, onComments }: { item: FeedItem; onComments: () 
 
 /** ⧉ Comments of a deck: oldest first, then the field to add one. */
 export function CommentsSheet({ deckId, open, onClose }: { deckId: number | null; open: boolean; onClose: () => void }) {
-  const uid = useUid();
+  const uid = useAccountId();
   const comments = useQuery({ queryKey: ["comments", uid, deckId], queryFn: () => listComments(deckId!), enabled: !!uid && !!deckId && open });
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);

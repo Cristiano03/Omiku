@@ -30,7 +30,7 @@ export function cleanOcrName(text: string): string {
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z]/g, "");
 
 /** Similarity 0…1 (normalised Levenshtein), ignoring case, accents, spaces and punctuation. */
-export function similarity(a: string, b: string): number {
+function similarity(a: string, b: string): number {
   const x = norm(a), y = norm(b);
   if (!x.length || !y.length) return 0;
   let prev = Array.from({ length: y.length + 1 }, (_, j) => j);

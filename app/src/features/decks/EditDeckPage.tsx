@@ -6,6 +6,7 @@ import { DetailHeader } from "../../components/layout/DetailHeader";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { PillTabs } from "../../components/ui/PillTabs";
+import { LongList } from "../../components/ui/LongList";
 import { SearchField } from "../../components/ui/SearchField";
 import { SegmentedControl } from "../../components/ui/SegmentedControl";
 import { Spinner } from "../../components/ui/Spinner";
@@ -167,17 +168,19 @@ function FromCollection({ deck, busy, run }: PanelProps) {
         {cards.length} available {cards.length === 1 ? "card fits" : "cards fit"} {deck.commanders || "this deck"}
       </p>
       <div>
-        {cards.slice(0, 200).map((g) => (
-          <CardRow
-            key={g.id}
-            image={g.image}
-            name={g.name}
-            manaCost=""
-            typeLine={g.typeLine}
-            detail={`${g.set.toUpperCase()} · #${g.number} · ${g.free} available`}
-            right={<RowButton icon="plus" label={`Add ${g.name}`} disabled={busy} onPress={() => void run(() => addFromCollection(deck.id, [g.id]), `${g.name} added`)} />}
-          />
-        ))}
+        <LongList key={q} name="collection" items={cards}>
+          {(g) => (
+            <CardRow
+              key={g.id}
+              image={g.image}
+              name={g.name}
+              manaCost=""
+              typeLine={g.typeLine}
+              detail={`${g.set.toUpperCase()} · #${g.number} · ${g.free} available`}
+              right={<RowButton icon="plus" label={`Add ${g.name}`} disabled={busy} onPress={() => void run(() => addFromCollection(deck.id, [g.id]), `${g.name} added`)} />}
+            />
+          )}
+        </LongList>
       </div>
     </>
   );

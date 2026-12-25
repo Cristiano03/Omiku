@@ -1,27 +1,17 @@
 // Friends (step 11a): friendships and what a friend may see, through the functions in supabase/aggiorna-omiku-amici.sql.
 import { z } from "zod";
 import type { ManaColor } from "../../components/mana/ManaSymbol";
-import { AppError } from "../errors";
-import { supabase } from "./client";
+import { sortColors, WUBRG } from "../colors";
+import { backend, supabase, type Fail } from "./client";
 import { DECK_COLORS, imageSize, suggestedColor, type Deck, type DeckCard, type DeckSummary } from "./decks";
 import { THEMES } from "./profile";
 
 export type Relation = "friend" | "incoming" | "outgoing" | "none";
 export type Person = { id: string; username: string | null; displayName: string; cardColor: (typeof THEMES)[number] | null; relation: Relation; mutual?: number; since?: string };
 
-const ORDER: ManaColor[] = ["W", "U", "B", "R", "G"];
-const colors = (ci: string[] | null | undefined) => ORDER.filter((c) => ci?.includes(c));
-
-function fail(e: { message?: string; code?: string }): never {
-  if (/fetch|network|load failed/i.test(e.message ?? "")) throw new AppError("OMIKU", navigator.onLine ? "SERVER" : "OFFLINE", { cause: e });
-  if (e.code === "42501") throw new AppError("OMIKU", "NOT_ACCEPTING", { cause: e });
-  throw new AppError("OMIKU", "SAVE_FAILED", { cause: e });
-}
-async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
-  const { data, error } = await supabase.rpc(fn, args);
-  if (error) fail(error);
-  return data as T;
-}
+const api = backend({ "42501": "NOT_ACCEPTING" });
+const fail: Fail = api.fail;
+const rpc = api.rpc;
 
 const personRow = z.object({
   id: z.string(),
@@ -50,8 +40,8 @@ export const respondToRequest = (id: string, accept: boolean) => rpc("friend_res
 
 /** Unfriend, or cancel a request you sent. */
 export async function removeFriend(id: string) {
-  const { data } = await supabase.auth.getUser();
-  const me = data.user?.id;
+  const { data } = await supabase.auth.getSession();
+  const me = data.session?.user.id;
   const res = await supabase.from("friendships").delete().or(`and(requester.eq.${me},addressee.eq.${id}),and(requester.eq.${id},addressee.eq.${me})`);
   if (res.error) fail(res.error);
 }
@@ -100,7 +90,7 @@ export async function playerProfile(id: string): Promise<PlayerProfile | null> {
     username: r.username,
     displayName: r.display_name || r.username || "Player",
     bio: r.bio,
-    colors: colors(r.color_identity),
+    colors: sortColors(r.color_identity),
     cardColor: r.card_color,
     petPrintingId: r.pet_printing_id,
     petNote: r.pet_note,
@@ -129,7 +119,7 @@ export async function playerDecks(id: string): Promise<DeckSummary[]> {
     )
     .parse(await rpc("player_decks", { p_user: id }));
   return rows.map((r) => {
-    const ci = colors(r.ci);
+    const ci = sortColors(r.ci);
     return {
       id: r.id,
       name: r.name,
@@ -196,7 +186,7 @@ export async function playerDeck(deckId: number): Promise<{ deck: Deck; ownerId:
     oracleText: r.oracle_text ?? "",
     manaCost: r.mana_cost ?? "",
     manaValue: r.cmc ?? 0,
-    colors: colors(r.color_identity),
+    colors: sortColors(r.color_identity),
     image: r.image,
     set: r.set_code,
     number: r.collector_number,
@@ -207,7 +197,7 @@ export async function playerDeck(deckId: number): Promise<{ deck: Deck; ownerId:
     inDeck: 0,
   }));
   const commanders = rows.filter((r) => r.commander);
-  const ci = ORDER.filter((c) => commanders.some((r) => r.colors.includes(c)));
+  const ci = WUBRG.filter((c) => commanders.some((r) => r.colors.includes(c)));
   const d = res.deck;
   return {
     ownerId: d.user_id,
@@ -264,7 +254,7 @@ export async function friendCollection(id: string): Promise<FriendCard[]> {
       number: r.collector_number,
       image: r.image,
       typeLine: r.type_line,
-      colors: colors(r.color_identity),
+      colors: sortColors(r.color_identity),
       qty: r.qty,
       free: r.free,
       priceEur: r.price,

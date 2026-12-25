@@ -1,14 +1,9 @@
 // Saved games and Join (step 11d): supabase/aggiorna-omiku-partite.sql.
 import { z } from "zod";
-import { AppError } from "../errors";
-import { supabase } from "./client";
+import { backend, supabase, type Fail } from "./client";
 
-function fail(e: { message?: string; code?: string }): never {
-  if (/fetch|network|load failed/i.test(e.message ?? "")) throw new AppError("OMIKU", navigator.onLine ? "SERVER" : "OFFLINE", { cause: e });
-  if (e.code === "P0002") throw new AppError("OMIKU", "GAME_CLOSED", { cause: e });
-  if (e.code === "42501") throw new AppError("OMIKU", "SEAT_TAKEN", { cause: e });
-  throw new AppError("OMIKU", "SAVE_FAILED", { cause: e });
-}
+const api = backend({ P0002: "GAME_CLOSED", "42501": "SEAT_TAKEN" });
+const fail: Fail = api.fail;
 
 export type SavedSeat = { name: string; userId?: string; commanderName?: string; commanderPrinting?: string; commanderArt?: string | null; life: number };
 

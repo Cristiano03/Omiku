@@ -1,23 +1,13 @@
 // Trades, gifts and loans between friends (step 11c): supabase/aggiorna-omiku-scambi.sql.
 import { z } from "zod";
-import { AppError } from "../errors";
-import { supabase } from "./client";
+import { backend } from "./client";
 import { THEMES } from "./profile";
 
 export type Kind = "trade" | "gift" | "loan";
 export type Status = "open" | "agreed" | "done" | "declined" | "canceled" | "returned";
 
-function fail(e: { message?: string; code?: string }): never {
-  if (/fetch|network|load failed/i.test(e.message ?? "")) throw new AppError("OMIKU", navigator.onLine ? "SERVER" : "OFFLINE", { cause: e });
-  if (e.code === "P0002") throw new AppError("OMIKU", "CARDS_GONE", { cause: e });
-  if (e.code === "42501") throw new AppError("OMIKU", "NOT_NOW", { cause: e });
-  throw new AppError("OMIKU", "SAVE_FAILED", { cause: e });
-}
-async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
-  const { data, error } = await supabase.rpc(fn, args);
-  if (error) fail(error);
-  return data as T;
-}
+const api = backend({ P0002: "CARDS_GONE", "42501": "NOT_NOW" });
+const rpc = api.rpc;
 
 const itemRow = z.object({
   item_id: z.number(),
@@ -47,7 +37,7 @@ const exchangeRow = z.object({
   items: z.array(itemRow),
 });
 
-export type ExchangeItem = { itemId: number; mine: boolean; printingId: string; qty: number; isNew: boolean; name: string; image: string | null; set: string; priceEur: number | null; decks: string[] };
+type ExchangeItem = { itemId: number; mine: boolean; printingId: string; qty: number; isNew: boolean; name: string; image: string | null; set: string; priceEur: number | null; decks: string[] };
 export type Exchange = {
   id: number;
   kind: Kind;

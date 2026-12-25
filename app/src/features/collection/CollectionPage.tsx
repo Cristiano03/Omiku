@@ -9,6 +9,7 @@ import { ManaFilters } from "../../components/mana/ManaFilter";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { FilterButton } from "../../components/ui/FilterButton";
 import { IconButton } from "../../components/ui/IconButton";
+import { LongList } from "../../components/ui/LongList";
 import { SearchField } from "../../components/ui/SearchField";
 import { SegmentedControl } from "../../components/ui/SegmentedControl";
 import { Spinner } from "../../components/ui/Spinner";
@@ -169,9 +170,12 @@ function Lists({ scope, filters, setFilters, onFilters, openCard }: { scope: Sco
         {SORT_LABEL[filters.sort]}
       </button>
       <div className={styles.list}>
-        {scope === "cards"
-          ? copies.map((g) => <CollectionRow key={g.id} group={g} onOpen={() => openCard(g.printingId)} onQuantity={(q) => changeQty(g, q)} />)
-          : wishGroups(wishes, decks.data ?? []).map((g) => (
+        {scope === "cards" ? (
+          <LongList key={JSON.stringify(filters)} name="cards" items={copies}>
+            {(g) => <CollectionRow key={g.id} group={g} onOpen={() => openCard(g.printingId)} onQuantity={(q) => changeQty(g, q)} />}
+          </LongList>
+        ) : (
+          wishGroups(wishes, decks.data ?? []).map((g) => (
               <Fragment key={g.key}>
                 {g.title && (
                   <div className={styles.groupHead}>
@@ -179,20 +183,23 @@ function Lists({ scope, filters, setFilters, onFilters, openCard }: { scope: Sco
                     <span className={`${styles.summary} t-body-s`}>{g.items.length}</span>
                   </div>
                 )}
-                {g.items.map((w) => (
-                  <WishRow
-                    key={w.id}
-                    entry={w}
-                    onOpen={() => w.shownPrintingId && openCard(w.shownPrintingId)}
-                    onGotIt={async () => {
-                      if (!w.shownPrintingId) return;
-                      const ok = await save(() => gotWish(w.id, { printingId: w.shownPrintingId!, qty: 1, finish: "nonfoil", condition: "NM" }));
-                      if (ok) toast({ label: "Moved to your collection", icon: "check" });
-                    }}
-                  />
-                ))}
+                <LongList name={g.key} items={g.items}>
+                  {(w) => (
+                    <WishRow
+                      key={w.id}
+                      entry={w}
+                      onOpen={() => w.shownPrintingId && openCard(w.shownPrintingId)}
+                      onGotIt={async () => {
+                        if (!w.shownPrintingId) return;
+                        const ok = await save(() => gotWish(w.id, { printingId: w.shownPrintingId!, qty: 1, finish: "nonfoil", condition: "NM" }));
+                        if (ok) toast({ label: "Moved to your collection", icon: "check" });
+                      }}
+                    />
+                  )}
+                </LongList>
               </Fragment>
-            ))}
+            ))
+        )}
       </div>
       {(scope === "cards" ? copies : wishes).length === 0 && (
         <EmptyState icon="filter" title="No cards match these filters" text="Change or reset the filters to see more." secondary={{ label: "Reset filters", onPress: () => setFilters({ ...filters, text: "", colors: [], rarities: [], status: "all", multiple: false, foilOnly: false }) }} />

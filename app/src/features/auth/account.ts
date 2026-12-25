@@ -3,7 +3,7 @@ import { clearSnapshots } from "../../data/db";
 import { supabase, type Session } from "../../services/omiku/client";
 
 /** "new" = first run (no account, never chose guest) · "loading" = reading the saved session. */
-export type AccountState =
+type AccountState =
   | { status: "loading" }
   | { status: "new" }
   | { status: "guest" }
@@ -26,6 +26,9 @@ export const useAccount = () => useSyncExternalStore(subscribe, () => state);
 export const getAccount = () => state;
 /** Signed-in player id, or null. */
 export const accountId = () => (state.status === "account" ? state.session.user.id : null);
+
+/** The same, for components: follows sign-in and sign-out. */
+export const useAccountId = () => useSyncExternalStore(subscribe, accountId);
 
 /** "Continue without an account": remembered, so the app opens on Home · Guest next time. */
 export function continueAsGuest() {

@@ -1,5 +1,6 @@
 // Scryfall JSON → Omiku domain types. Pure functions, tested with real fixtures (test/fixtures/scryfall).
 import type { ManaColor } from "../../components/mana/ManaSymbol";
+import { sortColors } from "../colors";
 import type { ScryfallCard } from "./schemas";
 
 export type Legality = "legal" | "not_legal" | "banned" | "restricted";
@@ -29,7 +30,6 @@ export type Card = {
   rulingsUri: string;
 };
 
-const ORDER: ManaColor[] = ["W", "U", "B", "R", "G"];
 const price = (v: string | null | undefined) => (v ? Number(v) : null);
 
 export function toCard(c: ScryfallCard): Card {
@@ -48,7 +48,7 @@ export function toCard(c: ScryfallCard): Card {
     oracleText: c.oracle_text ?? faces.map((f) => f.oracle_text ?? "").join("\n\n"),
     power: c.power ?? front?.power,
     toughness: c.toughness ?? front?.toughness,
-    colors: ORDER.filter((x) => c.color_identity.includes(x)),
+    colors: sortColors(c.color_identity),
     set: c.set,
     setName: c.set_name,
     number: c.collector_number,

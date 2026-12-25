@@ -2,8 +2,8 @@
 // (supabase/schema.sql), so both apps see the same cards. Only this file knows their names and shapes.
 import { z } from "zod";
 import type { ManaColor } from "../../components/mana/ManaSymbol";
-import { AppError } from "../errors";
-import { supabase } from "./client";
+import { sortColors } from "../colors";
+import { backend, supabase, type Fail } from "./client";
 
 export type Finish = "nonfoil" | "foil" | "etched";
 export type Condition = "M" | "NM" | "EX" | "GD" | "LP" | "PL" | "PO";
@@ -49,25 +49,9 @@ export type WishEntry = {
   deckId: number | null; // the deck it is for ("For Yuriko Ninja")
 };
 
-const ORDER: ManaColor[] = ["W", "U", "B", "R", "G"];
-const colors = (ci: string[] | null) => ORDER.filter((c) => ci?.includes(c));
-
-/** Supabase/PostgREST error → AppError. The database functions raise PTnnn codes (nnn = HTTP status). */
-function fail(e: { message?: string; code?: string }): never {
-  const code = e.code ?? "";
-  if (/fetch|network|load failed/i.test(e.message ?? "")) throw new AppError("OMIKU", navigator.onLine ? "SERVER" : "OFFLINE", { cause: e });
-  if (code === "PT409") throw new AppError("OMIKU", "IN_DECK", { status: 409, cause: e });
-  if (code === "PT404") throw new AppError("OMIKU", "NOT_FOUND", { status: 404, cause: e });
-  if (code === "PT429") throw new AppError("OMIKU", "RATE_LIMIT", { status: 429, cause: e });
-  if (/JWT|PGRST30/.test(code + (e.message ?? ""))) throw new AppError("OMIKU", "SIGNED_OUT", { status: 401, cause: e });
-  throw new AppError("OMIKU", "SAVE_FAILED", { cause: e });
-}
-
-async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
-  const { data, error } = await supabase.rpc(fn, args);
-  if (error) fail(error);
-  return data as T;
-}
+const api = backend();
+const fail: Fail = api.fail;
+const rpc = api.rpc;
 
 const listRow = z.object({
   id: z.number(),
@@ -110,7 +94,7 @@ export async function listCollection(): Promise<CopyGroup[]> {
     rarity: r.rarity ?? "",
     image: r.image_small,
     typeLine: r.type_line,
-    colors: colors(r.color_identity),
+    colors: sortColors(r.color_identity),
     manaValue: r.cmc ?? 0,
     priceEur: r.price,
     priceAt: r.price_at ?? null,
@@ -189,7 +173,7 @@ export async function listWishlist(): Promise<WishEntry[]> {
       set: p?.set_code ?? null,
       shownPrintingId: p?.id ?? null,
       typeLine: r.cards.type_line,
-      colors: colors(r.cards.color_identity),
+      colors: sortColors(r.cards.color_identity),
       image: p?.image_small ?? null,
       priceEur: p?.price_eur ?? null,
       addedAt: r.created_at,
@@ -235,7 +219,11 @@ export async function importToCollection(rows: ImportRow[]): Promise<number> {
 /** Each card adds its quantity to the wishlist (any printing). */
 export async function importToWishlist(rows: ImportRow[]): Promise<number> {
   await ensureInCatalog(...rows.map((r) => r.printingId));
-  for (const r of rows) await rpc("wishlist_add", { p_oracle: r.oracleId, p_qty: r.qty });
+  // One save per card (the same card can be on several lines), eight at a time.
+  const wanted = new Map<string, number>();
+  for (const r of rows) wanted.set(r.oracleId, (wanted.get(r.oracleId) ?? 0) + r.qty);
+  const list = [...wanted];
+  for (let i = 0; i < list.length; i += 8) await Promise.all(list.slice(i, i + 8).map(([p_oracle, p_qty]) => rpc("wishlist_add", { p_oracle, p_qty })));
   return rows.reduce((n, r) => n + r.qty, 0);
 }
 

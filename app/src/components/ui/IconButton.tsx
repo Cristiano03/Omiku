@@ -3,7 +3,7 @@ import { duration, ease } from "../../design/motion";
 import { Icon, type IconName } from "../icons/Icon";
 import styles from "./IconButton.module.css";
 
-export type IconButtonVariant = "glass" | "solid" | "accent";
+type IconButtonVariant = "glass" | "solid" | "accent";
 
 type IconButtonProps = {
   icon: IconName;

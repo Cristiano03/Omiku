@@ -5,11 +5,10 @@ import { toast } from "../../components/feedback/Toast";
 import { withSnapshot } from "../../data/db";
 import { AppError, userMessage } from "../../services/errors";
 import { listCollection, listWishlist } from "../../services/omiku/collection";
-import { accountId, useAccount } from "../auth/account";
+import { accountId, useAccountId } from "../auth/account";
 
 export function useCollection() {
-  const account = useAccount();
-  const uid = account.status === "account" ? account.session.user.id : null;
+  const uid = useAccountId();
   return useQuery({
     queryKey: ["collection", uid],
     queryFn: () => withSnapshot(`${uid}:collection`, listCollection),
@@ -19,8 +18,7 @@ export function useCollection() {
 }
 
 export function useWishlist() {
-  const account = useAccount();
-  const uid = account.status === "account" ? account.session.user.id : null;
+  const uid = useAccountId();
   return useQuery({
     queryKey: ["wishlist", uid],
     queryFn: () => withSnapshot(`${uid}:wishlist`, listWishlist),

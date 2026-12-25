@@ -1,23 +1,13 @@
 // Feed, likes and comments (step 11b): supabase/aggiorna-omiku-feed.sql. Everything hangs on a deck and follows its visibility.
 import { z } from "zod";
-import type { ManaColor } from "../../components/mana/ManaSymbol";
-import { AppError } from "../errors";
-import { supabase } from "./client";
+import { sortColors } from "../colors";
+import { backend, supabase, type Fail } from "./client";
 import { DECK_COLORS, imageSize, suggestedColor, type DeckSummary } from "./decks";
 import { THEMES } from "./profile";
 
-const ORDER: ManaColor[] = ["W", "U", "B", "R", "G"];
-const colors = (ci: string[] | null | undefined) => ORDER.filter((c) => ci?.includes(c));
-
-function fail(e: { message?: string; code?: string }): never {
-  if (/fetch|network|load failed/i.test(e.message ?? "")) throw new AppError("OMIKU", navigator.onLine ? "SERVER" : "OFFLINE", { cause: e });
-  throw new AppError("OMIKU", "SAVE_FAILED", { cause: e });
-}
-async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
-  const { data, error } = await supabase.rpc(fn, args);
-  if (error) fail(error);
-  return data as T;
-}
+const api = backend();
+const fail: Fail = api.fail;
+const rpc = api.rpc;
 
 export type Social = { likes: number; liked: boolean; comments: number };
 export type FeedItem = Social & {
@@ -54,7 +44,7 @@ export async function feed(before?: string): Promise<FeedItem[]> {
     )
     .parse(await rpc("feed", { p_before: before ?? null }));
   return rows.map((r) => {
-    const ci = colors(r.ci);
+    const ci = sortColors(r.ci);
     return {
       deck: {
         id: r.deck_id,

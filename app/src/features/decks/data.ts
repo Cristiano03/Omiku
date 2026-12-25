@@ -3,25 +3,20 @@ import { queryClient } from "../../app/queryClient";
 import { withSnapshot } from "../../data/db";
 import { decksWithCard, getDeck, listDecks, listOwnedCards } from "../../services/omiku/decks";
 import { searchCards } from "../../services/scryfall";
-import { accountId, useAccount } from "../auth/account";
-
-const useUid = () => {
-  const a = useAccount();
-  return a.status === "account" ? a.session.user.id : null;
-};
+import { accountId, useAccountId } from "../auth/account";
 
 export function useDecks() {
-  const uid = useUid();
+  const uid = useAccountId();
   return useQuery({ queryKey: ["decks", uid], queryFn: () => withSnapshot(`${uid}:decks`, listDecks), enabled: !!uid, staleTime: 60_000 });
 }
 
 export function useDeck(id: number) {
-  const uid = useUid();
+  const uid = useAccountId();
   return useQuery({ queryKey: ["deck", uid, id], queryFn: () => withSnapshot(`${uid}:deck:${id}`, () => getDeck(id)), enabled: !!uid && id > 0, staleTime: 60_000 });
 }
 
 export function useDecksWithCard(oracleId: string | undefined) {
-  const uid = useUid();
+  const uid = useAccountId();
   return useQuery({ queryKey: ["decksWithCard", uid, oracleId], queryFn: () => decksWithCard(oracleId!), enabled: !!uid && !!oracleId, staleTime: 60_000 });
 }
 
@@ -40,6 +35,6 @@ export function useGameChangers() {
 
 /** Owned copies with their card text (Swaps). */
 export function useOwnedCards() {
-  const uid = useUid();
+  const uid = useAccountId();
   return useQuery({ queryKey: ["owned", uid], queryFn: listOwnedCards, enabled: !!uid, staleTime: 60_000 });
 }

@@ -10,6 +10,7 @@ import { Button } from "../../components/ui/Button";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { FieldRow } from "../../components/ui/FieldRow";
 import { PriceSource } from "../../components/ui/PriceSource";
+import { LongList } from "../../components/ui/LongList";
 import { SearchField } from "../../components/ui/SearchField";
 import { SegmentedControl } from "../../components/ui/SegmentedControl";
 import { Spinner } from "../../components/ui/Spinner";
@@ -203,11 +204,13 @@ export function PlayerCollectionPage() {
             <>
               <SearchField value={q} onChange={setQ} placeholder="Filter cards" />
               <div>
-                {list.slice(0, 200).map((c) => (
-                  <Link key={c.printingId} to={`/card/${c.printingId}`} className={styles.cardLink}>
-                    <CardRow image={c.image} name={c.name} manaCost="" typeLine={c.typeLine} detail={`${c.set.toUpperCase()} · #${c.number}${c.qty > 1 ? ` · ×${c.qty}` : ""}`} />
-                  </Link>
-                ))}
+                <LongList key={q} name="cards" items={list}>
+                  {(c) => (
+                    <Link key={c.printingId} to={`/card/${c.printingId}`} className={styles.cardLink}>
+                      <CardRow image={c.image} name={c.name} manaCost="" typeLine={c.typeLine} detail={`${c.set.toUpperCase()} · #${c.number}${c.qty > 1 ? ` · ×${c.qty}` : ""}`} />
+                    </Link>
+                  )}
+                </LongList>
               </div>
             </>
           )

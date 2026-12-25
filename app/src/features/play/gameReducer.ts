@@ -54,7 +54,7 @@ export type Action =
   | { type: "SAVED"; id: string };
 
 export const LETHAL_DAMAGE = 21;
-export const LETHAL_POISON = 10;
+const LETHAL_POISON = 10;
 export const MAX_SPEED = 4;
 
 const player = (s: Seat, life: number): Player => ({

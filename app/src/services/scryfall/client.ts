@@ -2,7 +2,7 @@
 import type { ZodType } from "zod";
 import { fetchJson } from "../http/fetchJson";
 
-export const BASE = "https://api.scryfall.com";
+const BASE = "https://api.scryfall.com";
 const GAP_MS = 100;
 let last = 0;
 

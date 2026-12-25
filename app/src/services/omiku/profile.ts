@@ -1,9 +1,8 @@
 // The player's own profile (table profiles: supabase/aggiorna-omiku-profili.sql). One row per account.
 import { z } from "zod";
 import type { ManaColor } from "../../components/mana/ManaSymbol";
-import { AppError } from "../errors";
 import { ensureInCatalog } from "./collection";
-import { supabase } from "./client";
+import { backend, supabase, type Fail } from "./client";
 
 export const THEMES = ["white", "blue", "black", "red", "green"] as const;
 export type Theme = (typeof THEMES)[number];
@@ -36,10 +35,8 @@ const row = z.object({
   friend_requests: z.enum(["anyone", "friends_of_friends", "nobody"]),
 });
 
-function fail(e: { message?: string; code?: string }): never {
-  if (/fetch|network|load failed/i.test(e.message ?? "")) throw new AppError("OMIKU", navigator.onLine ? "SERVER" : "OFFLINE", { cause: e });
-  throw new AppError("OMIKU", "SAVE_FAILED", { cause: e });
-}
+const api = backend();
+const fail: Fail = api.fail;
 
 /** A first guess for someone without a profile yet: the part of the email before @. */
 const defaults = (email: string): Profile => ({

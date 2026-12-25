@@ -2,7 +2,7 @@
 import type { ManaColor } from "../../components/mana/ManaSymbol";
 import type { CopyGroup } from "../../services/omiku/collection";
 
-export const IDENTITY: ManaColor[] = ["W", "U", "B", "R", "G", "C"];
+const IDENTITY: ManaColor[] = ["W", "U", "B", "R", "G", "C"];
 
 /** Copies per colour of identity (a multicolour card counts in each), with their share of all copies. */
 export function colorIdentity(groups: CopyGroup[]) {

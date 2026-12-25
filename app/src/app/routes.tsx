@@ -1,44 +1,55 @@
 // Every route of the app, matching the screen map in HANDOFF.md › Screen map.
+import type { ComponentType } from "react";
 import { createBrowserRouter, Outlet, type RouteObject } from "react-router";
 import { TabLayout } from "./layouts/TabLayout";
 import { DetailLayout } from "./layouts/DetailLayout";
+import { PageError } from "./PageError";
 import { Placeholder } from "./Placeholder";
 import { AccountNeededSheet } from "../features/auth/AccountNeeded";
 import { Home } from "../features/home/Home";
-import { HowToStart } from "../features/onboarding/HowToStart";
-import { CardPage } from "../features/cards/CardPage";
-import { RulesPage } from "../features/cards/RulesPage";
-import { SearchPage } from "../features/search/SearchPage";
-import { CollectionPage } from "../features/collection/CollectionPage";
 import { CollectionSheets } from "../features/collection";
-import { ImportPage } from "../features/import/ImportPage";
-import { ReviewPage } from "../features/import/ReviewPage";
-import { ScanPage } from "../features/scan/ScanPage";
-import { DecksPage } from "../features/decks/DecksPage";
-import { DeckPage } from "../features/decks/DeckPage";
 import { DeckSheets } from "../features/decks/DeckSheets";
-import { DeckDetailsPage } from "../features/decks/DeckDetailsPage";
-import { EditDeckPage } from "../features/decks/EditDeckPage";
-import { MissingPage, SwapsPage } from "../features/decks/MissingPage";
-import { SortTrayPage } from "../features/decks/SortTrayPage";
-import { GamePage } from "../features/play/GamePage";
-import { JoinPage } from "../features/play/JoinPage";
-import { PlaySetupPage } from "../features/play/PlaySetupPage";
-import { RecapPage } from "../features/play/RecapPage";
-import { TablePage } from "../features/play/TablePage";
-import { FriendsListPage, FriendsPage, FriendsSearchPage, InvitePage } from "../features/friends/FriendsPage";
-import { PlayerCollectionPage, PlayerDeckPage, PlayerPage } from "../features/friends/PlayerPages";
-import { ComposeExchangePage, ExchangePage, ExchangesPage } from "../features/friends/ExchangePages";
-import { AboutPage, TermsPage } from "../features/profile/AboutPages";
 import { CardPreview } from "../components/ui/CardPreview";
 import { AppTheme } from "../features/profile/AppTheme";
-import { EditProfilePage } from "../features/profile/EditProfilePage";
-import { ProfilePage } from "../features/profile/ProfilePage";
-import { SettingsPage } from "../features/profile/SettingsPage";
-import { NewDeckPage } from "../features/decks/NewDeckPage";
-import { Welcome } from "../features/onboarding/Welcome";
 
-// shortcut: every screen is a Placeholder with its title; each one is replaced by its feature page as we build it.
+// Home comes with the app; every other page is its own file, fetched right after start so that opening it is instant.
+const chunks: (() => Promise<unknown>)[] = [];
+function chunk<M>(load: () => Promise<M>) {
+  chunks.push(load);
+  return (pick: (m: M) => ComponentType) => ({ lazy: async () => ({ Component: pick(await load()) }) });
+}
+const FETCH_AFTER_MS = 2000; // the splash and Home go first
+window.addEventListener("load", () => setTimeout(() => chunks.forEach((load) => void load().catch(() => undefined)), FETCH_AFTER_MS));
+
+const howToStart = chunk(() => import("../features/onboarding/HowToStart"));
+const cardPage = chunk(() => import("../features/cards/CardPage"));
+const rulesPage = chunk(() => import("../features/cards/RulesPage"));
+const searchPage = chunk(() => import("../features/search/SearchPage"));
+const collectionPage = chunk(() => import("../features/collection/CollectionPage"));
+const importPage = chunk(() => import("../features/import/ImportPage"));
+const reviewPage = chunk(() => import("../features/import/ReviewPage"));
+const scanPage = chunk(() => import("../features/scan/ScanPage"));
+const decksPage = chunk(() => import("../features/decks/DecksPage"));
+const deckPage = chunk(() => import("../features/decks/DeckPage"));
+const deckDetailsPage = chunk(() => import("../features/decks/DeckDetailsPage"));
+const editDeckPage = chunk(() => import("../features/decks/EditDeckPage"));
+const missingPage = chunk(() => import("../features/decks/MissingPage"));
+const sortTrayPage = chunk(() => import("../features/decks/SortTrayPage"));
+const gamePage = chunk(() => import("../features/play/GamePage"));
+const joinPage = chunk(() => import("../features/play/JoinPage"));
+const playSetupPage = chunk(() => import("../features/play/PlaySetupPage"));
+const recapPage = chunk(() => import("../features/play/RecapPage"));
+const tablePage = chunk(() => import("../features/play/TablePage"));
+const friendsPage = chunk(() => import("../features/friends/FriendsPage"));
+const playerPages = chunk(() => import("../features/friends/PlayerPages"));
+const exchangePages = chunk(() => import("../features/friends/ExchangePages"));
+const aboutPages = chunk(() => import("../features/profile/AboutPages"));
+const editProfilePage = chunk(() => import("../features/profile/EditProfilePage"));
+const profilePage = chunk(() => import("../features/profile/ProfilePage"));
+const settingsPage = chunk(() => import("../features/profile/SettingsPage"));
+const newDeckPage = chunk(() => import("../features/decks/NewDeckPage"));
+const welcome = chunk(() => import("../features/onboarding/Welcome"));
+
 // Component gallery: development and test links only. Vite replaces the flag at build time, so the
 // launch build drops it (and its file) entirely.
 const showcase = import.meta.env.DEV || import.meta.env.VITE_SHOWCASE === "1";
@@ -58,67 +69,69 @@ export const router = createBrowserRouter([
         <CardPreview />
       </>
     ),
+    hydrateFallbackElement: <></>, // the splash covers the first page while its file arrives
+    errorElement: <PageError />,
     children: [
       // First run: Welcome / Sign up / Log in (?mode=), full screen, no nav.
-      { path: "/welcome", element: <Welcome /> },
+      { path: "/welcome", ...welcome((m) => m.Welcome) },
       // Scan: the camera fills the screen, no nav.
-      { path: "/scan", element: <ScanPage /> },
+      { path: "/scan", ...scanPage((m) => m.ScanPage) },
       // Sort tray: the card fills the screen, no nav.
-      { path: "/decks/sort", element: <SortTrayPage /> },
+      { path: "/decks/sort", ...sortTrayPage((m) => m.SortTrayPage) },
       // Game table: the seats fill the screen, no nav.
-      { path: "/play/table", element: <TablePage /> },
-      { path: "/play/game", element: <GamePage /> },
+      { path: "/play/table", ...tablePage((m) => m.TablePage) },
+      { path: "/play/game", ...gamePage((m) => m.GamePage) },
       {
         // Main places: BottomNav on phone.
         element: <TabLayout />,
         children: [
           { path: "/", element: <Home /> },
-          { path: "/collection", element: <CollectionPage /> },
-          { path: "/collection/wishlist", element: <CollectionPage /> },
-          { path: "/decks", element: <DecksPage /> },
-          { path: "/friends", element: <FriendsPage /> },
-          { path: "/friends/list", element: <FriendsListPage /> },
-          { path: "/friends/search", element: <FriendsSearchPage /> },
-          { path: "/friends/exchanges", element: <ExchangesPage /> },
+          { path: "/collection", ...collectionPage((m) => m.CollectionPage) },
+          { path: "/collection/wishlist", ...collectionPage((m) => m.CollectionPage) },
+          { path: "/decks", ...decksPage((m) => m.DecksPage) },
+          { path: "/friends", ...friendsPage((m) => m.FriendsPage) },
+          { path: "/friends/list", ...friendsPage((m) => m.FriendsListPage) },
+          { path: "/friends/search", ...friendsPage((m) => m.FriendsSearchPage) },
+          { path: "/friends/exchanges", ...exchangePages((m) => m.ExchangesPage) },
           // Search has the BottomNav (Figma 04 · Search), with no tab active.
-          { path: "/search", element: <SearchPage /> },
+          { path: "/search", ...searchPage((m) => m.SearchPage) },
           ...(showcase ? [{ path: "/components", lazy: async () => ({ Component: (await import("./showcase/Showcase")).Showcase }) }] : []),
         ],
       },
       {
         element: <DetailLayout />,
         children: [
-          { path: "/start", element: <HowToStart /> },
-          { path: "/card/:id", element: <CardPage /> },
-          { path: "/card/:id/rules", element: <RulesPage /> },
-          { path: "/import", element: <ImportPage /> },
-          { path: "/import/review", element: <ReviewPage /> },
-          { path: "/decks/new", element: <NewDeckPage /> },
-          { path: "/deck/:id", element: <DeckPage /> },
-          { path: "/deck/:id/edit", element: <EditDeckPage /> },
-          { path: "/deck/:id/details", element: <DeckDetailsPage /> },
-          { path: "/deck/:id/missing", element: <MissingPage /> },
-          { path: "/deck/:id/swaps", element: <SwapsPage /> },
-          { path: "/u/:user", element: <PlayerPage /> },
-          { path: "/u/:user/collection", element: <PlayerCollectionPage /> },
-          { path: "/u/:user/deck/:id", element: <PlayerDeckPage /> },
-          { path: "/friends/invite", element: <InvitePage /> },
-          { path: "/give/new", element: <ComposeExchangePage kind="gift" /> },
-          { path: "/lend/new", element: <ComposeExchangePage kind="loan" /> },
-          { path: "/gift/:id", element: <ExchangePage /> },
-          { path: "/loan/:id", element: <ExchangePage /> },
-          { path: "/trade/new", element: <ComposeExchangePage kind="trade" /> },
-          { path: "/trade/:id/edit", element: <ComposeExchangePage kind="trade" /> },
-          { path: "/trade/:id", element: <ExchangePage /> },
-          { path: "/me", element: <ProfilePage /> },
-          { path: "/me/edit", element: <EditProfilePage /> },
-          { path: "/settings", element: <SettingsPage /> },
-          { path: "/settings/about", element: <AboutPage /> },
-          { path: "/settings/terms", element: <TermsPage /> },
+          { path: "/start", ...howToStart((m) => m.HowToStart) },
+          { path: "/card/:id", ...cardPage((m) => m.CardPage) },
+          { path: "/card/:id/rules", ...rulesPage((m) => m.RulesPage) },
+          { path: "/import", ...importPage((m) => m.ImportPage) },
+          { path: "/import/review", ...reviewPage((m) => m.ReviewPage) },
+          { path: "/decks/new", ...newDeckPage((m) => m.NewDeckPage) },
+          { path: "/deck/:id", ...deckPage((m) => m.DeckPage) },
+          { path: "/deck/:id/edit", ...editDeckPage((m) => m.EditDeckPage) },
+          { path: "/deck/:id/details", ...deckDetailsPage((m) => m.DeckDetailsPage) },
+          { path: "/deck/:id/missing", ...missingPage((m) => m.MissingPage) },
+          { path: "/deck/:id/swaps", ...missingPage((m) => m.SwapsPage) },
+          { path: "/u/:user", ...playerPages((m) => m.PlayerPage) },
+          { path: "/u/:user/collection", ...playerPages((m) => m.PlayerCollectionPage) },
+          { path: "/u/:user/deck/:id", ...playerPages((m) => m.PlayerDeckPage) },
+          { path: "/friends/invite", ...friendsPage((m) => m.InvitePage) },
+          { path: "/give/new", ...exchangePages((m) => () => <m.ComposeExchangePage kind="gift" />) },
+          { path: "/lend/new", ...exchangePages((m) => () => <m.ComposeExchangePage kind="loan" />) },
+          { path: "/gift/:id", ...exchangePages((m) => m.ExchangePage) },
+          { path: "/loan/:id", ...exchangePages((m) => m.ExchangePage) },
+          { path: "/trade/new", ...exchangePages((m) => () => <m.ComposeExchangePage kind="trade" />) },
+          { path: "/trade/:id/edit", ...exchangePages((m) => () => <m.ComposeExchangePage kind="trade" />) },
+          { path: "/trade/:id", ...exchangePages((m) => m.ExchangePage) },
+          { path: "/me", ...profilePage((m) => m.ProfilePage) },
+          { path: "/me/edit", ...editProfilePage((m) => m.EditProfilePage) },
+          { path: "/settings", ...settingsPage((m) => m.SettingsPage) },
+          { path: "/settings/about", ...aboutPages((m) => m.AboutPage) },
+          { path: "/settings/terms", ...aboutPages((m) => m.TermsPage) },
           page("/waitlist", "Waitlist"),
-          { path: "/play", element: <PlaySetupPage /> },
-          { path: "/play/recap", element: <RecapPage /> },
-          { path: "/join/:gameId", element: <JoinPage /> },
+          { path: "/play", ...playSetupPage((m) => m.PlaySetupPage) },
+          { path: "/play/recap", ...recapPage((m) => m.RecapPage) },
+          { path: "/join/:gameId", ...joinPage((m) => m.JoinPage) },
           ...(showcase ? [{ path: "/components/detail", lazy: async () => ({ Component: (await import("./showcase/Showcase")).ShowcaseDetail }) }] : []),
           page("*", "Not found"),
         ],
