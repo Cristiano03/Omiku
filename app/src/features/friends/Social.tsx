@@ -58,7 +58,7 @@ export function SocialBar({ deckId, social, onComments, extra }: { deckId: numbe
 export function PostCard({ item, onComments }: { item: FeedItem; onComments: () => void }) {
   const me = accountId() === item.author.id;
   const deckHref = me ? `/deck/${item.deck.id}` : `/u/${item.author.id}/deck/${item.deck.id}`;
-  const meta = [item.deck.bracket && `Bracket ${item.deck.bracket}`, item.deck.playstyle].filter(Boolean).join(" · ");
+  const meta = [`${item.deck.cards}/100 cards`, item.deck.bracket && `Bracket ${item.deck.bracket}`, item.deck.playstyle].filter(Boolean).join(" · ");
   return (
     <article className={styles.post}>
       <Link to={me ? "/me" : `/u/${item.author.id}`} className={styles.author}>
@@ -67,28 +67,30 @@ export function PostCard({ item, onComments }: { item: FeedItem; onComments: () 
         <span className={`${styles.muted} t-caption`}>{ago(item.at)}</span>
       </Link>
       {item.body && <p className="t-body-m">{item.body}</p>}
-      <Link to={deckHref} className={styles.deck}>
-        <span className={styles.box}>
+      <div className={styles.deck}>
+        <Link to={deckHref} className={styles.box} tabIndex={-1} aria-hidden="true">
           <DeckBox deck={item.deck} />
-        </span>
-        <span className={styles.deckText}>
-          <span className="t-title-s">{item.deck.name}</span>
-          {meta && <span className={`${styles.muted} t-body-s`}>{meta}</span>}
-          {item.deck.cards < 100 && <span className={`${styles.toGo} t-caption`}>{100 - item.deck.cards} cards to go</span>}
-        </span>
-      </Link>
-      <SocialBar
-        deckId={item.deck.id}
-        social={item}
-        onComments={onComments}
-        extra={
-          !me && (
-            <Link to={deckHref} className={styles.count} aria-label={`Open ${item.deck.name} to clone it`}>
-              <Icon name="copy" className={styles.icon} />
-            </Link>
-          )
-        }
-      />
+        </Link>
+        <div className={styles.deckText}>
+          <Link to={deckHref} className={styles.deckLink}>
+            <span className={`${styles.line} t-title-s`}>{item.deck.name}</span>
+            {item.deck.commanders && <span className={`${styles.muted} ${styles.line} t-body-s`}>{item.deck.commanders}</span>}
+            <span className={`${styles.muted} ${styles.line} t-caption`}>{meta}</span>
+          </Link>
+          <SocialBar
+            deckId={item.deck.id}
+            social={item}
+            onComments={onComments}
+            extra={
+              !me && (
+                <Link to={deckHref} className={styles.count} aria-label={`Open ${item.deck.name} to clone it`}>
+                  <Icon name="copy" className={styles.icon} />
+                </Link>
+              )
+            }
+          />
+        </div>
+      </div>
     </article>
   );
 }
