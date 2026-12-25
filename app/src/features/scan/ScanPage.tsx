@@ -7,7 +7,7 @@ import { Button } from "../../components/ui/Button";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { FieldRow } from "../../components/ui/FieldRow";
 import { IconButton } from "../../components/ui/IconButton";
-import { Menu, MenuItem } from "../../components/ui/Menu";
+import { MenuItem, PopMenu } from "../../components/ui/Menu";
 import { SegmentedControl } from "../../components/ui/SegmentedControl";
 import { DropdownPill } from "../../components/ui/Small";
 import { Stepper } from "../../components/ui/Stepper";
@@ -304,61 +304,22 @@ export function ScanPage() {
               For {seat.me ? "you" : seat.name} · seat {seatIndex! + 1}
             </span>
           ) : (
-            <div className={styles.dest}>
-              <DropdownPill
-                label={destLabel}
-                expanded={menu}
-                onPress={() => setMenu(true)}
-              />
-              {menu && (
-                <button
-                  type="button"
-                  className={styles.menuBackdrop}
-                  aria-label="Close menu"
-                  onClick={() => setMenu(false)}
-                />
-              )}
-              {menu && (
-                <div className={styles.menu}>
-                  <Menu
-                    label="Add scanned cards to"
-                    onClose={() => setMenu(false)}
-                  >
-                    <MenuItem
-                      icon="collection"
-                      title="Collection"
-                      subtitle="Cards you own"
-                      selected={dest === "collection"}
-                      onSelect={() => (setDest("collection"), setMenu(false))}
-                    />
-                    <MenuItem
-                      icon="star"
-                      title="Wishlist"
-                      subtitle="Cards you want"
-                      selected={dest === "wishlist"}
-                      onSelect={() => (setDest("wishlist"), setMenu(false))}
-                    />
-                    {(decks.data ?? [])
-                      .filter((d) => !d.archived)
-                      .map((d) => (
-                        <MenuItem
-                          key={d.id}
-                          icon="deck-box"
-                          title={d.name}
-                          subtitle={`Deck · ${d.cards} of 100`}
-                          selected={
-                            typeof dest === "object" && dest.id === d.id
-                          }
-                          onSelect={() => (
-                            setDest({ id: d.id, name: d.name }),
-                            setMenu(false)
-                          )}
-                        />
-                      ))}
-                  </Menu>
-                </div>
-              )}
-            </div>
+            <PopMenu label="Add scanned cards to" align="center" onOpenChange={setMenu} trigger={<DropdownPill label={destLabel} expanded={false} />}>
+              <MenuItem icon="collection" title="Collection" subtitle="Cards you own" selected={dest === "collection"} onSelect={() => setDest("collection")} />
+              <MenuItem icon="star" title="Wishlist" subtitle="Cards you want" selected={dest === "wishlist"} onSelect={() => setDest("wishlist")} />
+              {(decks.data ?? [])
+                .filter((d) => !d.archived)
+                .map((d) => (
+                  <MenuItem
+                    key={d.id}
+                    icon="deck-box"
+                    title={d.name}
+                    subtitle={`Deck · ${d.cards} of 100`}
+                    selected={typeof dest === "object" && dest.id === d.id}
+                    onSelect={() => setDest({ id: d.id, name: d.name })}
+                  />
+                ))}
+            </PopMenu>
           )}
           {cam.canTorch ? (
             <IconButton

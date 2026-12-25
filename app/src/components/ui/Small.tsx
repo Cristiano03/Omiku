@@ -5,7 +5,7 @@ import { IconButton } from "./IconButton";
 import s from "./small.module.css";
 
 /** Glass pill that opens a menu (scan destination). */
-export function DropdownPill({ label, onPress, expanded }: { label: string; onPress: () => void; expanded?: boolean }) {
+export function DropdownPill({ label, onPress, expanded }: { label: string; onPress?: () => void; expanded?: boolean }) {
   return (
     <button type="button" className={`${s.pill} t-body-m`} aria-haspopup="menu" aria-expanded={expanded} onClick={onPress}>
       {label}

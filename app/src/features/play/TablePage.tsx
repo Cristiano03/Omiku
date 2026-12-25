@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Navigate, useNavigate } from "react-router";
 import { Icon } from "../../components/icons/Icon";
 import { Sheet } from "../../components/layout/Sheet";
+import { DESKTOP, useWide } from "../../lib/useWide";
 import { useAccount } from "../auth/account";
 import { useDecks } from "../decks/data";
 import { DeckRow } from "../decks/Rows";
@@ -19,6 +20,7 @@ export function TablePage() {
   const navigate = useNavigate();
   const game = useGame();
   const account = useAccount();
+  const desktop = useWide(DESKTOP);
   const decks = useDecks();
   const [picking, setPicking] = useState<number | null>(null);
   const [beforeStart, setBeforeStart] = useState(false);
@@ -50,6 +52,7 @@ export function TablePage() {
         }
         seat={(i) => {
           const p = game.players[i];
+          const hasDecks = (p.me && account.status === "account") || !!p.userId;
           return p.commander ? (
             <PlayerFace player={p} index={i} onPress={() => setPicking(i)}>
               <span className="t-body-m">
@@ -61,13 +64,15 @@ export function TablePage() {
           ) : (
             <div className={styles.empty}>
               <span className="t-body-m">{p.name}</span>
-              <button type="button" className={`${styles.scan} t-body-s`} onClick={() => navigate(`/scan?seat=${i}`)}>
-                <Icon name="scan" className={styles.scanIcon} />
-                Scan commander
+              <button type="button" className={`${styles.scan} t-body-s`} onClick={() => (desktop ? setPicking(i) : navigate(`/scan?seat=${i}`))}>
+                <Icon name={desktop ? "search" : "scan"} className={styles.scanIcon} />
+                {desktop ? (hasDecks ? "Pick a deck" : "Search commander") : "Scan commander"}
               </button>
-              <button type="button" className={`${styles.link} t-body-s`} onClick={() => setPicking(i)}>
-                {(p.me && account.status === "account") || p.userId ? "Or pick a deck" : "Or search it"}
-              </button>
+              {!desktop && (
+                <button type="button" className={`${styles.link} t-body-s`} onClick={() => setPicking(i)}>
+                  {hasDecks ? "Or pick a deck" : "Or search it"}
+                </button>
+              )}
             </div>
           );
         }}

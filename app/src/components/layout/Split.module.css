@@ -1,10 +1,19 @@
 .split { display: grid; grid-template-columns: 5fr 7fr; align-items: start; }
+/* A panel of its own: fixed, so the page scroll never moves it, and detached from the window edges. */
 .pane {
   --rail: 0px;
-  position: sticky;
-  top: 0;
-  height: 100dvh;
-  overflow-y: auto;
-  border-left: 1px solid var(--border-subtle);
+  position: fixed;
+  inset: var(--space-12) var(--space-12) var(--space-12) calc(var(--rail-width) + (100% - var(--rail-width)) * 5 / 12);
+  overflow: hidden;
+  border: 1px solid var(--border-on-surface);
+  border-radius: var(--radius-2xl);
   transform: translateZ(0); /* fixed children (header, action bar) stay inside the pane */
+}
+/* Scrolls inside the pane, not on it: otherwise the fixed children would scroll away too. */
+.scroll {
+  position: relative;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain; /* at its end, the list behind stays still */
+  padding-block: var(--layout-status-bar) var(--layout-bottom-bar);
 }

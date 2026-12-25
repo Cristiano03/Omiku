@@ -8,10 +8,8 @@
 
 .featured { display: flex; flex-direction: column; align-items: center; gap: var(--space-10); text-align: center; }
 .fan { position: relative; display: grid; place-items: center; width: 100%; height: 300px; }
-.back { position: absolute; width: 150px; border-radius: var(--radius-md); opacity: 0.6; }
-.left { transform: translateX(-38%) rotate(-8deg) scale(0.92); }
-.right { transform: translateX(38%) rotate(8deg) scale(0.92); }
-.front { position: relative; z-index: 1; width: 196px; padding: 0; border: 0; border-radius: var(--radius-lg); background: none; cursor: pointer; touch-action: pan-y; }
+.slot { grid-area: 1 / 1; }
+.front { width: 196px; padding: 0; border: 0; border-radius: var(--radius-lg); background: none; cursor: pointer; touch-action: pan-y; }
 .front img { display: block; width: 100%; border-radius: var(--radius-lg); box-shadow: 0 var(--space-12) var(--space-32) var(--shade-35); }
 .front:focus-visible { outline: 2px solid var(--text-primary); outline-offset: var(--space-4); }
 .featuredName { display: flex; flex-direction: column; }
@@ -30,7 +28,8 @@
 .identityHead { display: flex; align-items: baseline; justify-content: space-between; }
 .identityValue { display: flex; align-items: baseline; gap: var(--space-10); }
 .bars { display: flex; gap: var(--space-4); }
-.barButton { display: flex; flex-basis: 0; flex-direction: column; align-items: center; gap: var(--space-6); min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+/* Bars stand on the labels: the picked one grows upwards and nothing else moves. */
+.barButton { display: flex; flex-basis: 0; flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--space-6); min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .bar { width: 100%; height: 8px; border-radius: var(--radius-full); opacity: 0.45; }
 .barButton[aria-checked="true"] .bar { height: 20px; opacity: 1; }
 .barButton:focus-visible { outline: 2px solid var(--text-primary); outline-offset: var(--space-2); border-radius: var(--radius-xs); }

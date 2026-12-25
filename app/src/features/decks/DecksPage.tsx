@@ -1,10 +1,9 @@
-import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { Screen } from "../../app/layouts/Screen";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { IconButton } from "../../components/ui/IconButton";
-import { Menu, MenuItem } from "../../components/ui/Menu";
+import { MenuItem, PopMenu } from "../../components/ui/Menu";
 import { DropdownPill } from "../../components/ui/Small";
 import { Spinner } from "../../components/ui/Spinner";
 import { userMessage } from "../../services/errors";
@@ -44,7 +43,6 @@ export function DecksPage() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const sort: Sort = SORTS.find((x) => x.value === params.get("sort"))?.value ?? "recent";
-  const [menu, setMenu] = useState(false);
   const decks = useDecks();
   const all = [...(decks.data ?? [])].sort(compare[sort]);
   const collection = useCollection();
@@ -102,29 +100,18 @@ export function DecksPage() {
               onOpen={openDeck}
               selected={open}
               action={
-                <span className={styles.sort}>
-                  <DropdownPill label={SORTS.find((x) => x.value === sort)!.title} expanded={menu} onPress={() => setMenu(true)} />
-                  {menu && <button type="button" className={styles.backdrop} aria-label="Close menu" onClick={() => setMenu(false)} />}
-                  {menu && (
-                    <span className={styles.menu}>
-                      <Menu label="Sort decks" onClose={() => setMenu(false)}>
-                        {SORTS.map((x) => (
-                          <MenuItem
-                            key={x.value}
-                            icon={x.icon}
-                            title={x.title}
-                            subtitle={x.subtitle}
-                            selected={sort === x.value}
-                            onSelect={() => {
-                              setParams(x.value === "recent" ? {} : { sort: x.value }, { replace: true });
-                              setMenu(false);
-                            }}
-                          />
-                        ))}
-                      </Menu>
-                    </span>
-                  )}
-                </span>
+                <PopMenu label="Sort decks" trigger={<DropdownPill label={SORTS.find((x) => x.value === sort)!.title} expanded={false} />}>
+                  {SORTS.map((x) => (
+                    <MenuItem
+                      key={x.value}
+                      icon={x.icon}
+                      title={x.title}
+                      subtitle={x.subtitle}
+                      selected={sort === x.value}
+                      onSelect={() => setParams(x.value === "recent" ? {} : { sort: x.value }, { replace: true })}
+                    />
+                  ))}
+                </PopMenu>
               }
             />
             <ArtistCredits printingIds={all.map((d) => d.artPrintingId)} />

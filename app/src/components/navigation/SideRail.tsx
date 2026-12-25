@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router";
 import { useAccount } from "../../features/auth/account";
 import { useProfile } from "../../features/profile/data";
+import { DESKTOP, useWide } from "../../lib/useWide";
 import { Icon, type IconName } from "../icons/Icon";
 import { Avatar } from "../ui/Avatar";
 import { Logo } from "../ui/Logo";
@@ -19,11 +20,12 @@ const TOOLS: Row[] = [
   { to: "/play", label: "Play", icon: "dice", match: (p) => p.startsWith("/play") },
 ];
 
-/** Side Rail (≥ 600 px, HANDOFF › Navigation): logo, the four places, Search · Scan · Play, the profile at the bottom. */
+/** Side Rail (≥ 600 px, HANDOFF › Navigation): logo, the four places, Search · Scan (not on desktop) · Play, the profile at the bottom. */
 export function SideRail() {
   const { pathname } = useLocation();
   const account = useAccount();
   const profile = useProfile();
+  const desktop = useWide(DESKTOP); // no Scan on desktop
   const row = (r: Row) => (
     <Link key={r.to} to={r.to} className={`${styles.row} t-body-m`} aria-current={r.match(pathname) ? "page" : undefined}>
       <Icon name={r.icon} className={styles.icon} />
@@ -38,7 +40,7 @@ export function SideRail() {
       </Link>
       <div className={styles.rows}>{MAIN.map(row)}</div>
       <hr className={styles.divider} />
-      <div className={styles.rows}>{TOOLS.map(row)}</div>
+      <div className={styles.rows}>{TOOLS.filter((r) => !desktop || r.to !== "/scan").map(row)}</div>
       <Link to={account.status === "account" ? "/me" : "/welcome"} className={`${styles.row} ${styles.profile} t-body-m`} aria-current={pathname.startsWith("/me") || pathname.startsWith("/settings") ? "page" : undefined}>
         <Avatar name={name} size={32} />
         {name}

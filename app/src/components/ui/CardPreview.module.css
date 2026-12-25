@@ -1,0 +1,1 @@
+.preview { position: fixed; z-index: 50; width: 250px; height: 349px; border-radius: var(--radius-md); background: var(--bg-chip); box-shadow: 0 var(--space-12) var(--space-32) var(--shade-35); pointer-events: none; }

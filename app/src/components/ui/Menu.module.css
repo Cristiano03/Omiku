@@ -25,3 +25,14 @@
 .icon { flex: none; width: 20px; height: 20px; }
 .info { display: flex; flex: 1; flex-direction: column; gap: var(--space-2); }
 .sub { color: var(--text-secondary); }
+
+.pop { position: relative; display: inline-block; }
+.face { position: relative; z-index: 3; display: block; }
+.face[inert] { pointer-events: none; }
+.backdrop { position: fixed; inset: 0; z-index: 1; border: 0; background: none; }
+.panel { position: absolute; top: 0; z-index: 2; overflow: hidden; border: 1px solid var(--border-glass-strong); border-radius: var(--radius-xl); }
+.right { right: 0; }
+.center { left: 50%; transform: translateX(-50%); }
+/* The panel is the box; the list inside keeps its full width while the box grows. */
+.list { width: max-content; opacity: 0; }
+.panel .menu { width: 280px; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }

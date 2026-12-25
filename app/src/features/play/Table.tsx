@@ -3,7 +3,7 @@ import styles from "./Table.module.css";
 
 /**
  * The table: seats around a centre button. Turn order runs clockwise from bottom-left;
- * the top row faces the other side of the table (rotated 180°).
+ * the top row faces the other side of the table (rotated 180°, except on desktop).
  * 4 = 2 × 2 · 3 = one on top, two below · 2 = one each side.
  */
 export function Table({ count, seat, center }: { count: number; seat: (i: number) => ReactNode; center: ReactNode }) {

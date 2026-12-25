@@ -30,6 +30,7 @@ import { FriendsListPage, FriendsPage, FriendsSearchPage, InvitePage } from "../
 import { PlayerCollectionPage, PlayerDeckPage, PlayerPage } from "../features/friends/PlayerPages";
 import { ComposeExchangePage, ExchangePage, ExchangesPage } from "../features/friends/ExchangePages";
 import { AboutPage, TermsPage } from "../features/profile/AboutPages";
+import { CardPreview } from "../components/ui/CardPreview";
 import { AppTheme } from "../features/profile/AppTheme";
 import { EditProfilePage } from "../features/profile/EditProfilePage";
 import { ProfilePage } from "../features/profile/ProfilePage";
@@ -54,6 +55,7 @@ export const router = createBrowserRouter([
         <CollectionSheets />
         <DeckSheets />
         <AppTheme />
+        <CardPreview />
       </>
     ),
     children: [

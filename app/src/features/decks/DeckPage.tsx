@@ -11,7 +11,7 @@ import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { IconButton } from "../../components/ui/IconButton";
-import { Menu, MenuItem } from "../../components/ui/Menu";
+import { MenuItem, PopMenu } from "../../components/ui/Menu";
 import { PillTabs } from "../../components/ui/PillTabs";
 import { SectionTabs } from "../../components/ui/SectionTabs";
 import { Spinner } from "../../components/ui/Spinner";
@@ -64,7 +64,6 @@ export function DeckView({ deck, owner, onClone, pane }: { deck: Deck; owner?: {
   const [params, setParams] = useSearchParams();
   const tab = params.get("tab") === "insights" ? "insights" : "list";
   const filter = params.get("type") ?? "All";
-  const [menu, setMenu] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [bracketOpen, setBracketOpen] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -142,26 +141,19 @@ export function DeckView({ deck, owner, onClone, pane }: { deck: Deck; owner?: {
           parent={owner ? `/u/${owner.id}` : "/decks"}
           back={!pane}
           action={
-            owner ? undefined : <span className={styles.more}>
-              <IconButton icon="more" label="Deck menu" expanded={menu} onPress={() => setMenu(true)} />
-              {menu && <button type="button" className={styles.backdrop} aria-label="Close menu" onClick={() => setMenu(false)} />}
-              {menu && (
-                <span className={styles.menu}>
-                  <Menu label="Deck menu" onClose={() => setMenu(false)}>
-                    <MenuItem icon="pin" title={deck.pinned ? "Unpin" : "Pin to the top"} subtitle="In your decks" onSelect={() => (setMenu(false), void togglePin())} />
-                    <MenuItem icon="download" title="Export list" subtitle="Text · Moxfield, Arena" onSelect={() => (setMenu(false), void exportList())} />
-                    <MenuItem icon="share" title="Share" subtitle="A message for your friends' feed" onSelect={() => (setMenu(false), setSharing(true))} />
-                    <MenuItem icon="copy" title="Duplicate" subtitle="Same cards and settings" onSelect={() => (setMenu(false), void duplicate())} />
-                    <MenuItem icon="trash" title="Delete deck" subtitle="Cards go back to your collection" destructive onSelect={() => (setMenu(false), setDeleting(true))} />
-                  </Menu>
-                </span>
-              )}
-            </span>
+            owner ? undefined : (
+              <PopMenu label="Deck menu" trigger={<IconButton icon="more" label="Deck menu" expanded={false} />}>
+                <MenuItem icon="pin" title={deck.pinned ? "Unpin" : "Pin to the top"} subtitle="In your decks" onSelect={() => void togglePin()} />
+                <MenuItem icon="download" title="Export list" subtitle="Text · Moxfield, Arena" onSelect={() => void exportList()} />
+                <MenuItem icon="share" title="Share" subtitle="A message for your friends' feed" onSelect={() => setSharing(true)} />
+                <MenuItem icon="copy" title="Duplicate" subtitle="Same cards and settings" onSelect={() => void duplicate()} />
+                <MenuItem icon="trash" title="Delete deck" subtitle="Cards go back to your collection" destructive onSelect={() => setDeleting(true)} />
+              </PopMenu>
+            )
           }
         />
         <div className={styles.content}>
           <div className={styles.hero}>
-            {commander?.image && <img className={styles.peek} src={imageSize(commander.image, "normal") ?? undefined} alt="" />}
             <span className={styles.tilt}>
               <DeckBox deck={deck} size="hero" />
             </span>

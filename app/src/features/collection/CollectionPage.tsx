@@ -17,10 +17,10 @@ import { userMessage } from "../../services/errors";
 import { gotWish, setQuantity, type CopyGroup, type WishEntry } from "../../services/omiku/collection";
 import { useDecks } from "../decks/data";
 import { AddSheet } from "../add/AddSheet";
+import { useFirstCards } from "../add/useFirstCards";
 import { CardPage } from "../cards/CardPage";
 import { Split, SPLIT } from "../../components/layout/Split";
 import { useWide } from "../../lib/useWide";
-import { requireAccount } from "../auth/AccountNeeded";
 import { accountId } from "../auth/account";
 import { save, useCollection, useWishlist } from "./data";
 import { activeFilters, filterCopies, filterWishes, readFilters, totals, writeFilters, type Filters, type SortKey } from "./model";
@@ -51,6 +51,7 @@ export function CollectionPage() {
   const [adding, setAdding] = useState(false);
   const [filtering, setFiltering] = useState(false);
 
+  const firstCards = useFirstCards();
   const collection = useCollection();
   const wishlist = useWishlist();
   const query = scope === "cards" ? collection : wishlist;
@@ -82,11 +83,9 @@ export function CollectionPage() {
         ) : empty || query.isPending ? (
           scope === "cards" ? (
             <EmptyState
-              icon="scan"
+              icon="collection"
               title="Your binder is empty"
-              text="Scan your first card, or import a list from Moxfield or a CSV file."
-              primary={{ label: "Scan a card", icon: "scan", onPress: () => navigate("/scan") }}
-              secondary={{ label: "Import list", icon: "swap", onPress: () => requireAccount(() => navigate("/import")) }}
+              {...firstCards}
             />
           ) : (
             <EmptyState

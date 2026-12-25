@@ -1,5 +1,5 @@
 import { motion, type PanInfo } from "motion/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Screen } from "../../app/layouts/Screen";
 import { toast } from "../../components/feedback/Toast";
@@ -20,7 +20,7 @@ import { userMessage } from "../../services/errors";
 import { refreshPrices, type CopyGroup } from "../../services/omiku/collection";
 import { imageSize } from "../../services/omiku/decks";
 import { splitName } from "../../services/scryfall";
-import { requireAccount } from "../auth/AccountNeeded";
+import { useFirstCards } from "../add/useFirstCards";
 import { useCollection, useWishlist } from "../collection";
 import { save } from "../collection/data";
 import { ArtistCredits } from "../decks/ArtistCredits";
@@ -41,6 +41,7 @@ export function SignedInHome() {
   const wishlist = useWishlist();
   const [refreshing, setRefreshing] = useState(false);
   const game = useGame();
+  const firstCards = useFirstCards();
   const playing = inProgress(game) && !!game?.startedAt;
 
   if (collection.isPending)
@@ -70,9 +71,7 @@ export function SignedInHome() {
           <EmptyState
             icon="collection"
             title="Bring your collection in"
-            text="Scan cards one at a time, or import a list from Moxfield or a CSV file."
-            primary={{ label: "Scan a card", icon: "scan", onPress: () => navigate("/scan") }}
-            secondary={{ label: "Import list", icon: "swap", onPress: () => requireAccount(() => navigate("/import")) }}
+            {...firstCards}
           />
         </div>
       </Screen>
@@ -204,10 +203,18 @@ export function SignedInHome() {
   );
 }
 
-/** Featured Card: a small fan, the front card whole; swipe to browse, tap to open. */
+// The front card and the two that peek out behind it (px from the centre).
+const POSE = {
+  front: { x: 0, rotate: 0, scale: 1, opacity: 1 },
+  left: { x: -57, rotate: -8, scale: 0.7, opacity: 0.6 },
+  right: { x: 57, rotate: 8, scale: 0.7, opacity: 0.6 },
+};
+
+/** Featured Card: a small fan, the front card whole; swipe sends it behind and the next one comes forward, tap to open. */
 function Featured({ cards }: { cards: CopyGroup[] }) {
   const navigate = useNavigate();
   const [i, setI] = useState(0);
+  const dragged = useRef(false);
   if (!cards.length) return null;
   const card = cards[i % cards.length];
   const name = splitName({ name: card.name, setName: "" });
@@ -216,26 +223,39 @@ function Featured({ cards }: { cards: CopyGroup[] }) {
     if (info.offset.x < -SWIPE) next(1);
     else if (info.offset.x > SWIPE) next(-1);
   };
-  const side = (k: number) => cards[(i + k + cards.length) % cards.length];
   return (
     <section className={styles.featured} aria-roledescription="carousel" aria-label="Featured cards">
       <div className={styles.fan}>
-        {cards.length > 1 && <img className={`${styles.back} ${styles.left}`} src={imageSize(side(-1).image, "normal") ?? undefined} alt="" />}
-        {cards.length > 2 && <img className={`${styles.back} ${styles.right}`} src={imageSize(side(1).image, "normal") ?? undefined} alt="" />}
-        <motion.button
-          key={card.id}
-          type="button"
-          className={styles.front}
-          aria-label={`Open ${card.name}`}
-          drag="x"
-          dragSnapToOrigin
-          onDragEnd={onDragEnd}
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1, transition: { duration: duration.swipe, ease: ease.enter } }}
-          onClick={() => navigate(`/card/${card.printingId}`)}
-        >
-          <img src={imageSize(card.image, "normal") ?? undefined} alt="" draggable={false} />
-        </motion.button>
+        {cards.map((c, j) => {
+          const k = (j - (i % cards.length) + cards.length) % cards.length; // 0 front, 1 behind on the right, last behind on the left
+          const front = k === 0;
+          return (
+            <motion.div
+              key={c.id}
+              className={styles.slot}
+              style={{ zIndex: front ? 1 : 0 }}
+              inert={!front}
+              initial={false}
+              animate={front ? POSE.front : k === 1 ? POSE.right : POSE.left}
+              transition={{ duration: duration.swipe, ease: ease.enter }}
+            >
+              <motion.button
+                type="button"
+                className={styles.front}
+                aria-label={`Open ${c.name}`}
+                drag="x"
+                dragSnapToOrigin
+                onPointerDown={() => (dragged.current = false)}
+                onDragStart={() => (dragged.current = true)}
+                onDragEnd={onDragEnd}
+                // Releasing a mouse drag also fires a click: only a real tap (or Enter, detail 0) opens the card.
+                onClick={(e) => (dragged.current && e.detail ? undefined : navigate(`/card/${c.printingId}`))}
+              >
+                <img src={imageSize(c.image, "normal") ?? undefined} alt="" draggable={false} />
+              </motion.button>
+            </motion.div>
+          );
+        })}
       </div>
       <div className={styles.featuredName}>
         <span className="t-title-l">{name.title}</span>

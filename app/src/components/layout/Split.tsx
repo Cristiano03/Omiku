@@ -11,7 +11,9 @@ export function Split({ list, pane }: { list: ReactNode; pane: ReactNode }) {
   return (
     <div className={styles.split}>
       {list}
-      <div className={styles.pane}>{pane}</div>
+      <div className={styles.pane}>
+        <div className={styles.scroll}>{pane}</div>
+      </div>
     </div>
   );
 }
