@@ -1,37 +1,46 @@
-# MTG Commander Archive
+# Omiku (MTG Commander Archive)
 
-Gestione della collezione fisica di Magic e dei mazzi Commander: inventario, copie assegnate ai mazzi, validazione delle regole, import/esportazione. Specifica: `docs/specifica-funzionale-v1.txt`.
+App per giocatori di Commander: collezione, mazzi, scansione delle carte, amici, scambi e tavolo di gioco. L'app si chiama **Omiku**; repository e indirizzo del sito usano ancora il nome precedente.
 
-Nessun server: il sito sta su **Firebase Hosting** (piano gratuito) e parla direttamente con **Supabase** (database e account, piano gratuito). Come pubblicarlo: `docs/firebase-supabase.md`. Sicurezza del sito pubblico: `docs/sicurezza.md`.
+Nessun server: l'app sta su **Firebase Hosting** e parla direttamente con **Supabase** (database e account) e con **Scryfall** (carte e prezzi).
 
 ## Struttura
 ```
-frontend/   React + TypeScript + Vite (il sito)
-  components/  parti riusabili (ricerca carte, menu…)
-  pages/       schermate (Home, Collezione, Mazzi, Altro, Scansiona, Accesso)
-  features/    collection/ decks/ import/ scanner/ wishlist/ account/
-  services/    api.ts + routes.ts (operazioni su Supabase), scryfall.ts, validate.ts, supabase.ts
-supabase/   schema.sql: tabelle, regole di sicurezza (RLS) e funzioni, da eseguire una volta nel SQL Editor
-tests/      prove dello schema e delle operazioni su un PostgreSQL temporaneo
-docs/       specifica, architettura, operazioni, pubblicazione, telefono, scanner
-app/        Omiku: la nuova app (React 19 + Motion) dal pacchetto di consegna e da Figma. In costruzione:
-            npm install --prefix app · npm run dev --prefix app (http://127.0.0.1:5175) · npm run check --prefix app
-backend/    vecchio server per il Mac (non più usato dal sito): contiene il database locale
+app/        Omiku: React + TypeScript + Vite. È l'app su cui si lavora
+  src/app/         rotte e impaginazione
+  src/features/    una cartella per funzione (collection, decks, friends, play, scan, import…)
+  src/services/    omiku/ (Supabase), scryfall/, errori
+  src/data/        copie per la lettura offline
+  src/components/  parti riusabili
+  src/design/      colori, misure e animazioni
+supabase/   schema.sql più gli script aggiorna-*.sql, da eseguire a mano nel SQL Editor
+map/        mappa del codice: che cosa sono le cose e che cosa si muove se ne cambi una
+docs/       architettura, pubblicazione, sicurezza; alcuni documenti parlano ancora del vecchio sito
+tests/      prove dello schema e del vecchio sito su un PostgreSQL temporaneo
+frontend/   vecchio sito: superato, ma le prove in tests/ lo usano ancora
+backend/    vecchio server per il Mac: contiene il database locale
+firebase/   rinvio dal vecchio indirizzo
 ```
 
-## Comandi
+## Comandi di Omiku
 ```
-npm install
-npm run dev            # il sito in locale: http://127.0.0.1:5173 (serve frontend/.env con i dati di Supabase)
-npm run deploy         # compila e pubblica su Firebase Hosting
-npm test               # prove dello schema (sicurezza tra utenti, mazzi, importazioni, desideri, richieste simultanee)
-npm run test:web       # prove di tutte le operazioni del sito (serve la rete per Scryfall)
-npm run test:scanner   # logica di riconoscimento dello scanner
-npm run typecheck
-npm run anteprima      # il sito sul Mac con dati di esempio, senza Supabase: http://127.0.0.1:5174
+npm install --prefix app
+npm run dev --prefix app      # http://127.0.0.1:5175 (serve app/.env, vedi docs/firebase-supabase.md)
+npm run check --prefix app    # tipi, stile e prove
 ```
 
-Per installarla come app (PWA): in Chrome/Edge usa il pulsante "Installa app" nella Home; per il telefono vedi `docs/telefono.md`.
+## Comandi della cartella principale
+Riguardano il database e il vecchio sito. Prima serve `npm install`.
+```
+npm test               # prove di supabase/schema.sql (non comprende gli script aggiorna-omiku-*)
+npm run test:web       # operazioni del vecchio sito (serve la rete)
+npm run test:scanner   # scanner del vecchio sito
+npm run dev            # il vecchio sito, non Omiku
+npm run anteprima      # il vecchio sito con dati di esempio: http://127.0.0.1:5174
+```
 
-## Stato
-Fatto: collezione (filtri, modifica, cambio stampa), mazzi fisici/virtuali, assegnazioni atomiche, validazione Commander, import di testo, Home con statistiche, esportazioni, account (Supabase Auth, dati separati per utente con RLS), PWA, scanner con fotocamera (vedi `docs/scanner.md`), lista dei desideri con acquisto guidato e prezzi di riferimento.
+## Dove continuare
+- Cambiare qualcosa: `map/impatti/CONTEXT.md`
+- Come è fatta: `docs/architettura.md`
+- Pubblicare e canale di prova: `map/processi/pubblicare.md`
+- Database: `map/processi/cambiare-il-database.md`

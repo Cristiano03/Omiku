@@ -1,0 +1,58 @@
+---
+type: object
+description: schema, regole di sicurezza e script di aggiornamento
+cluster: app
+universe: live
+status: verified
+verified: 2026-12-29, 91dd867 più modifiche locali
+entity: supabase/schema.sql
+---
+
+# Database
+
+`supabase/schema.sql` è la base; gli script `aggiorna-omiku-*.sql` aggiungono ciò che serve a Omiku.
+
+## Perché è fatto così
+
+Non c'è un server: le regole stanno nel database. Ogni operazione su più tabelle è una sola funzione, quindi va tutta a buon fine o non cambia nulla. Le regole RLS decidono chi vede cosa.
+
+## Forma
+
+- Regole "solo le proprie righe": `supabase/schema.sql:109` `policy own`
+- Funzioni interne, non chiamabili dall'app: `supabase/schema.sql:68` `create schema app`
+- Codici di errore: `supabase/schema.sql:140` `app.fail`, tradotti in `app/src/services/omiku/client.ts:22` `backend`
+- Permessi: `supabase/schema.sql:870` `revoke execute`
+
+Gli script di Omiku **non sono dentro `schema.sql`**: un progetto nuovo ha bisogno di entrambi. L'ordine ricavato dalle dipendenze è:
+
+1. `schema.sql`
+2. `aggiorna-omiku-mazzi.sql`, una volta sola: i suoi vincoli danno errore se si ripete
+3. `aggiorna-omiku-desideri.sql`
+4. `aggiorna-omiku-profili.sql`
+5. `aggiorna-omiku-amici.sql`
+6. `aggiorna-omiku-feed.sql`, `aggiorna-omiku-scambi.sql`, `aggiorna-omiku-partite.sql`
+7. `aggiorna-omiku-indici.sql`
+
+Gli altri `aggiorna-*.sql` sono precedenti e servono solo a database più vecchi: `schema.sql` ne contiene già il risultato. Rieseguirli può riportare indietro una funzione, per esempio `deck_get`.
+
+Gli appunti del progetto dicono che profili, amici, feed, scambi e partite sono già applicati al progetto Supabase vero. La mappa non lo ha verificato, e per gli altri script non risulta scritto.
+
+## Collegato a
+
+- **contiene:** tutte le tabelle delle altre schede
+- **provato da:** `tests/supabase-schema.ts`, che carica **solo** `schema.sql` (`tests/pg-supabase.ts:27` `schema.sql`): amici, feed, scambi e partite non hanno prove
+
+## Se lo cambi
+
+- **Colpisce:** il servizio dell'app che legge quella funzione, perché controlla la forma dei dati con zod; il vecchio sito, che usa le stesse tabelle; `npm test`.
+- **Non colpisce:** il progetto Supabase, finché qualcuno non esegue lo script a mano.
+
+## Dove si vede
+
+| Dove | Che cosa fa |
+|---|---|
+| `app/src/services/omiku/` | unico punto dell'app che conosce tabelle e funzioni, salvo `account_delete` in Settings |
+
+## Fonte
+
+- [schema.sql](../../../supabase/schema.sql), [cambiare il database](../../processi/cambiare-il-database.md)

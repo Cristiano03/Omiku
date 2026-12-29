@@ -3,6 +3,12 @@
 ## Lingua
 Rispondi sempre in italiano.
 
+## Dove andare
+- L'app è **Omiku**, in `app/`; il database è in `supabase/`. `frontend/` e `backend/` sono il vecchio sito: non modificarli se non è richiesto.
+- Prima di cambiare dati, regole o funzioni del database: `map/impatti/CONTEXT.md` dice quali schede aprire. Per tutto il resto della mappa: `map/AGENTS.md`.
+- Se una modifica rende falsa una scheda, correggi la scheda nello stesso lavoro.
+- Avvio: `npm run dev --prefix app` (porta 5175). Controllo: `npm run check --prefix app`.
+
 ## Rami e pubblicazione
 - Si lavora sul ramo `beta` (versione da far provare prima del lancio) e sul canale di anteprima `beta` di Firebase (`npm run firebase -- hosting:channel:deploy beta --only archive --expires 30d`).
 - Fino al lancio il sito pubblico è spento (`hosting:disable`): si prova solo con il link del canale `beta`.
