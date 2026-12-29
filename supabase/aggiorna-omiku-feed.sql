@@ -1,12 +1,13 @@
 -- Omiku · Feed, likes and comments (step 11b). Run it once in Supabase › SQL Editor, after aggiorna-omiku-amici.sql. Safe to run again.
 -- Everything hangs on a deck, and follows the deck's visibility: whoever may see the deck may see, like and comment it.
 
--- 1. Who may see a deck: its owner; everyone if published; friends if "friends". Never hidden or archived decks.
+-- 1. Who may see a deck: its owner; everyone if published; friends if "friends". Never hidden or archived decks, nor those of a player with "Only me" privacy.
 create or replace function app.can_see_deck(viewer uuid, deck bigint) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (
     select 1 from public.decks d where d.id = deck and not d.archived
-      and (d.user_id = viewer or d.visibility = 'published' or (d.visibility = 'friends' and app.is_friend(viewer, d.user_id)))
+      and (d.user_id = viewer or (not app.is_private(d.user_id)
+        and (d.visibility = 'published' or (d.visibility = 'friends' and app.is_friend(viewer, d.user_id)))))
   );
 $$;
 revoke execute on function app.can_see_deck(uuid, bigint) from public, anon;
@@ -94,7 +95,7 @@ language sql stable security definer set search_path = '' as $$
   left join lateral (select pp.id, pp.image_small from public.deck_cards dc join public.printings pp on pp.oracle_id = dc.oracle_id
     where dc.deck_id = d.id and dc.is_commander order by (pp.id = dc.printing_id) desc nulls last limit 1) pr on true
   where auth.uid() is not null and not d.archived
-    and (d.user_id = auth.uid() or (d.visibility in ('friends', 'published') and app.is_friend(auth.uid(), d.user_id)))
+    and (d.user_id = auth.uid() or (d.visibility in ('friends', 'published') and app.is_friend(auth.uid(), d.user_id) and not app.is_private(d.user_id)))
     and (p_before is null or greatest(d.updated_at, post.created_at) < p_before)
   order by greatest(d.updated_at, post.created_at) desc
   limit 30;

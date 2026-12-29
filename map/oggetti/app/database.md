@@ -35,12 +35,12 @@ Gli script di Omiku **non sono dentro `schema.sql`**: un progetto nuovo ha bisog
 
 Gli altri `aggiorna-*.sql` sono precedenti e servono solo a database più vecchi: `schema.sql` ne contiene già il risultato. Rieseguirli può riportare indietro una funzione, per esempio `deck_get`.
 
-Gli appunti del progetto dicono che profili, amici, feed, scambi e partite sono già applicati al progetto Supabase vero. La mappa non lo ha verificato, e per gli altri script non risulta scritto.
+Sul progetto Supabase vero, amici, feed e partite coincidono con gli script (controllato il 2026-12-29). Gli appunti del progetto dicono che sono applicati anche profili e scambi: non ricontrollato.
 
 ## Collegato a
 
 - **contiene:** tutte le tabelle delle altre schede
-- **provato da:** `tests/supabase-schema.ts`, che carica **solo** `schema.sql` (`tests/pg-supabase.ts:27` `schema.sql`): amici, feed, scambi e partite non hanno prove
+- **provato da:** `tests/supabase-schema.ts`, che carica tutti gli script nell'ordine qui sopra (`tests/pg-supabase.ts:12` `SCRIPTS`). Uno script nuovo va aggiunto a quell'elenco e a `docs/firebase-supabase.md`
 
 ## Se lo cambi
 

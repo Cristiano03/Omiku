@@ -1,4 +1,4 @@
-// Prova supabase/schema.sql su un PostgreSQL temporaneo che imita Supabase (ruoli anon/authenticated, auth.users, auth.uid()).
+// Prova supabase/schema.sql e gli script aggiorna-omiku-*.sql su un PostgreSQL temporaneo che imita Supabase (ruoli anon/authenticated, auth.users, auth.uid()).
 // Non tocca Supabase né i dati veri: il database viene creato in una cartella temporanea e cancellato alla fine.
 // Uso: npm test
 import { randomUUID } from 'node:crypto';
@@ -202,6 +202,75 @@ try {
   ok(Object.values(left).every(v => Number(v) === 0), 'account_delete: account e tutti i suoi dati cancellati');
   ok((await rpc(A, 'collection_list')).length === nA, 'gli altri account non cambiano');
   ok((await code(rpc(null, 'account_delete'))).startsWith('42501'), 'senza accesso non si elimina niente');
+
+  // --- Omiku: F e G sono amici, H è un estraneo
+  console.log('Omiku: amici e privacy');
+  const F = randomUUID(), G = randomUUID(), H = randomUUID();
+  await pool.query(`insert into auth.users values($1,'f@test'),($2,'g@test'),($3,'h@test')`, [F, G, H]);
+  for (const [u, n] of [[F, 'effe'], [G, 'gigi'], [H, 'acca']]) await as(u, q => q('insert into profiles(id,username,display_name) values($1,$2,$2)', [u, n]));
+  const rows = (u: string | null, fn: string, ...p: any[]) => as(u, q => q(`select * from ${fn}(${p.map((_, i) => `$${i + 1}`).join(',')})`, p));
+  const mk = async (name: string, vis: string) => (await as(F, q => q(`insert into decks(name,mode,visibility) values($1,'physical',$2) returning id`, [name, vis])))[0].id;
+  const dPub = await mk('Pubblicato', 'published'), dFr = await mk('Per amici', 'friends'), dHid = await mk('Nascosto', 'hidden');
+  const fSol = await rpc(F, 'collection_add', { p_printing: sol1.id, p_qty: 2 }), gBolt = await rpc(G, 'collection_add', { p_printing: blt.id, p_qty: 1 });
+  await rpc(F, 'deck_change_card', { p_id: dFr, p_oracle: sol.oracle_id, p_delta: 2 });
+  const sees = async (u: string) => (await rows(u, 'player_decks', F)).map(d => d.name).sort().join();
+  ok(await sees(G) === 'Pubblicato' && (await rows(G, 'friend_collection', F)).length === 0, 'prima di essere amici: solo i mazzi pubblicati');
+  await rpc(G, 'friend_request', { p_user: F });
+  ok(await sees(G) === 'Pubblicato', 'una richiesta in attesa non apre niente');
+  await rpc(F, 'friend_respond', { p_user: G, p_accept: true });
+  ok(await sees(G) === 'Per amici,Pubblicato' && await sees(H) === 'Pubblicato', "l'amico vede i mazzi per amici, l'estraneo no, nessuno i nascosti");
+  ok((await rows(G, 'friend_collection', F))[0]?.qty === 2 && (await rows(H, 'friend_collection', F)).length === 0, "la collezione la vede solo l'amico");
+  ok(await rpc(G, 'player_deck', { p_id: dHid }) === null, 'un mazzo nascosto non si apre neanche con il suo numero');
+
+  console.log('Omiku: feed');
+  const like = (u: string, d: number) => code(as(u, q => q('insert into deck_likes(deck_id) values($1)', [d])));
+  const comment = (u: string, d: number) => code(as(u, q => q(`insert into deck_comments(deck_id,body) values($1,'bello')`, [d])));
+  ok((await rows(G, 'feed')).length === 2 && (await rows(H, 'feed')).length === 0, "il feed mostra i mazzi visibili degli amici");
+  ok(await like(G, dFr) === 'ok' && await comment(G, dFr) === 'ok', 'chi vede il mazzo mette mi piace e commenta');
+  ok((await like(H, dFr)).startsWith('42501') && (await comment(H, dFr)).startsWith('42501'), 'chi non lo vede no');
+
+  console.log('Omiku: "Solo io"');
+  await as(F, q => q(`update profiles set privacy='only_me' where id=$1`, [F]));
+  for (const [u, who] of [[G, "l'amico"], [H, "l'estraneo"]]) {
+    ok(await sees(u) === '' && await rpc(u, 'player_deck', { p_id: dPub }) === null && await rpc(u, 'player_deck', { p_id: dFr }) === null, `${who} non vede più nessun mazzo`);
+    ok((await rows(u, 'feed')).length === 0 && (await rows(u, 'player_profile', F)).length === 0 && (await rows(u, 'friend_collection', F)).length === 0, `${who} non vede feed, profilo e collezione`);
+    ok((await rows(u, 'deck_social', dPub)).length === 0 && (await as(u, q => q('select * from deck_comments'))).length === 0 && (await like(u, dPub)).startsWith('42501'), `${who} non vede né aggiunge mi piace e commenti`);
+  }
+  ok((await rows(F, 'player_decks', F)).length === 3 && (await rows(F, 'feed')).length === 3, 'F continua a vedere i propri mazzi');
+  await as(F, q => q(`update profiles set privacy='friends' where id=$1`, [F]));
+  ok(await sees(G) === 'Per amici,Pubblicato', 'togliendo "Solo io" i mazzi tornano visibili');
+
+  console.log('Omiku: scambi, regali, prestiti');
+  const cards = (...x: [number, number][]) => x.map(([item_id, qty]) => ({ item_id, qty }));
+  const qtyOf = async (u: string, name: string) => (await rpc(u, 'collection_list')).filter((r: any) => r.name === name).reduce((n: number, r: any) => n + r.qty, 0);
+  const act = (u: string, id: number, a: string) => rpc(u, 'exchange_act', { p_id: id, p_action: a });
+  ok((await code(rpc(H, 'exchange_create', { p_kind: 'gift', p_to: F, p_items: cards([fSol.id, 1]) }))).startsWith('42501'), 'scambi solo tra amici');
+  ok((await code(rpc(G, 'exchange_create', { p_kind: 'gift', p_to: F, p_items: cards([fSol.id, 1]) }))).startsWith('42501'), "non si regalano le carte dell'altro");
+  await rpc(G, 'wishlist_add', { p_oracle: sol.oracle_id, p_qty: 1 });
+  const tr = await rpc(F, 'exchange_create', { p_kind: 'trade', p_to: G, p_items: cards([fSol.id, 1], [gBolt.id, 1]) });
+  ok((await code(act(F, tr, 'accept'))).startsWith('42501') && (await code(act(H, tr, 'accept'))).startsWith('P0002'), 'accetta solo chi deve rispondere');
+  ok(await act(G, tr, 'accept') === 'agreed' && await act(F, tr, 'swapped') === 'agreed' && await qtyOf(F, 'Sol Ring') === 2, 'finché conferma uno solo le carte non si muovono');
+  ok(await act(G, tr, 'swapped') === 'done' && await qtyOf(F, 'Sol Ring') === 1 && await qtyOf(G, 'Sol Ring') === 1 && await qtyOf(F, 'Lightning Bolt') === 1 && await qtyOf(G, 'Lightning Bolt') === 0, 'con la seconda conferma cambiano collezione');
+  ok((await pool.query('select coalesce(sum(qty),0)::int n from deck_assignments where deck_id=$1', [dFr])).rows[0].n === 1, 'la copia data via esce dal mazzo');
+  ok((await as(G, q => q('select * from wishlist'))).length === 0, 'chi riceve la carta la vede uscire dai desideri');
+  const loan = await rpc(F, 'exchange_create', { p_kind: 'loan', p_to: G, p_items: cards([fSol.id, 1]) });
+  ok(await act(G, loan, 'accept') === 'agreed' && await qtyOf(F, 'Sol Ring') === 1 && await act(F, loan, 'returned') === 'returned', 'il prestito non sposta le carte');
+  const gift = await rpc(F, 'exchange_create', { p_kind: 'gift', p_to: G, p_items: cards([fSol.id, 1]) });
+  ok(await act(G, gift, 'accept') === 'done' && await qtyOf(F, 'Sol Ring') === 0 && await qtyOf(G, 'Sol Ring') === 2, 'il regalo passa quando viene accettato');
+
+  console.log('Omiku: partite');
+  const game = (await as(F, q => q('insert into games(played_at,minutes,players,winner_seat) values(now(),60,3,0) returning id')))[0].id;
+  const seat = (n: number, u: string | null) => as(F, q => q('insert into game_seats(game_id,seat,name,user_id,life) values($1,$2,$3,$4,10)', [game, n, 'P' + n, u]));
+  await seat(0, F); await seat(1, null);
+  ok((await code(seat(2, H))).startsWith('42501'), 'al tavolo si collegano solo amici'); await seat(2, G);
+  ok((await rpc(null, 'game_preview', { p_id: game })).seats.length === 3, "l'anteprima dal QR si apre senza account");
+  ok((await as(H, q => q('select * from games'))).length === 0, 'chi non era al tavolo non legge la partita');
+  ok((await code(rows(null, 'game_claim', game, 1))).startsWith('42501') && (await code(rows(H, 'game_claim', game, 0))).startsWith('42501'), 'serve un account e un posto libero');
+  ok((await rows(H, 'game_claim', game, 1)).length === 2 && (await as(H, q => q('select * from games'))).length === 1, 'preso il posto, la partita è anche sua');
+  await pool.query(`update games set played_at=now()-interval '8 days' where id=$1`, [game]);
+  ok(await rpc(null, 'game_preview', { p_id: game }) === null && (await rpc(G, 'game_preview', { p_id: game })) !== null, 'dopo 7 giorni il link vale solo per chi era al tavolo');
+  await rpc(F, 'account_delete');
+  ok((await pool.query('select (select count(*) from profiles where id=$1)+(select count(*) from friendships where $1 in (requester,addressee))+(select count(*) from exchanges where $1 in (from_user,to_user))+(select count(*) from games where host=$1) n', [F])).rows[0].n === '0', 'account_delete cancella anche profilo, amicizie, scambi e partite');
 
   console.log('Riepilogo');
   const st = await rpc(A, 'stats');

@@ -3,7 +3,7 @@ import { toast } from "../../components/feedback/Toast";
 import { Button } from "../../components/ui/Button";
 import { userMessage } from "../../services/errors";
 import { actOnExchange, type Exchange } from "../../services/omiku/exchanges";
-import { useExchanges } from "../friends/ExchangePages";
+import { refreshExchanges, useExchanges } from "../friends/ExchangePages";
 import type { Seat } from "./gameReducer";
 import styles from "./PlayerCard.module.css";
 
@@ -25,6 +25,7 @@ export function TableSwaps({ swaps }: { swaps: Exchange[] }) {
     } catch (err) {
       toast({ label: userMessage(err), icon: "alert" });
     } finally {
+      await refreshExchanges();
       setBusy(null);
     }
   };

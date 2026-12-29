@@ -26,7 +26,7 @@ Fino al lancio si prova solo dal canale. Le regole su rami, canale e sito pubbli
 2. Eventuali script del [database](cambiare-il-database.md)
 3. Il comando del canale `beta` scritto in [CLAUDE.md](../../CLAUDE.md); Firebase compila `app/` da solo, grazie a `firebase.json:10` `predeploy`
 
-Firebase pubblica i file che ci sono nella cartella, non l'ultimo commit. Il passaggio da `frontend/dist` ad `app/dist` (`firebase.json:4` `public`) è ancora una modifica locale: da una copia pulita del ramo si pubblicherebbe il vecchio sito.
+Firebase pubblica i file che ci sono nella cartella, non l'ultimo commit. Pubblica `app/dist` (`firebase.json:4` `public`) dal commit `8e38f78` di `beta`: da un ramo più vecchio si pubblicherebbe il vecchio sito.
 
 ## Se lo cambi
 

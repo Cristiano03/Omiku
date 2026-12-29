@@ -23,10 +23,10 @@ Non c'è un sistema che tiene il conto degli script applicati. L'ordine è scrit
 ## Passi
 
 1. Uno script nuovo `supabase/aggiorna-omiku-<tema>.sql`, scritto per poter essere ripetuto
-2. Tabella nuova: attivare RLS, dare i permessi, collegare l'utente con `on delete cascade`. Esempio: `supabase/aggiorna-omiku-feed.sql:18` `deck_posts`
-3. Funzione `security definer`: `search_path` fissato e `revoke execute` da `public` e `anon`. Esempio: `supabase/aggiorna-omiku-partite.sql:77` `game_claim`
+2. Tabella nuova: attivare RLS, dare i permessi, collegare l'utente con `on delete cascade`. Esempio: `supabase/aggiorna-omiku-feed.sql:19` `deck_posts`
+3. Funzione `security definer`: `search_path` fissato e `revoke execute` da `public` e `anon`. Esempio: `supabase/aggiorna-omiku-partite.sql:78` `game_claim`
 4. Servizio e schema zod in `app/src/services/omiku/`
-5. `npm test`, che però carica solo `schema.sql`
+5. Il nome dello script in `tests/pg-supabase.ts:12` `SCRIPTS` e nella guida, poi `npm test`
 6. Esecuzione nel SQL Editor da parte di chi gestisce il progetto
 
 ## Se lo cambi

@@ -14,6 +14,17 @@ Su https://supabase.com/dashboard crea un **nuovo progetto** (regione **Central 
 1. Nel progetto apri **SQL Editor** → **New query**.
 2. Apri il file `supabase/schema.sql` di questo progetto, copia **tutto** il contenuto, incollalo e premi **Run**.
 3. Deve comparire *Success. No rows returned*. Va fatto **una volta sola**: una seconda esecuzione dà errore perché le tabelle esistono già.
+4. Fai lo stesso con gli script di Omiku, uno alla volta e **in quest'ordine**:
+   1. `supabase/aggiorna-omiku-mazzi.sql` (una volta sola)
+   2. `supabase/aggiorna-omiku-desideri.sql`
+   3. `supabase/aggiorna-omiku-profili.sql`
+   4. `supabase/aggiorna-omiku-amici.sql`
+   5. `supabase/aggiorna-omiku-feed.sql`
+   6. `supabase/aggiorna-omiku-scambi.sql`
+   7. `supabase/aggiorna-omiku-partite.sql`
+   8. `supabase/aggiorna-omiku-indici.sql`
+
+Gli altri `aggiorna-*.sql` servono solo a database più vecchi: su un progetto nuovo **non** vanno eseguiti.
 
 ## 3. Supabase: indirizzo e chiave pubblica
 1. **Project Settings** → **API Keys** (oppure il pulsante **Connect** in alto): copia la **Publishable key** (`sb_publishable_…`). Va bene anche la vecchia chiave **anon** (`eyJ…`).
@@ -62,11 +73,11 @@ Se cambia `supabase/schema.sql`, insieme ai file arriva anche lo script SQL da e
 `npm run dev --prefix app` e apri http://127.0.0.1:5175: è lo stesso sito, collegato allo stesso database Supabase.
 
 ## Prove
-- `npm test`: prova lo schema su un PostgreSQL temporaneo che imita Supabase (sicurezza tra utenti, mazzi, importazioni, desideri, richieste simultanee). Non tocca Supabase.
+- `npm test`: prova lo schema su un PostgreSQL temporaneo che imita Supabase (sicurezza tra utenti, mazzi, importazioni, desideri, amici, feed, scambi, partite, richieste simultanee). Non tocca Supabase.
 - `npm run test:web`: prova tutte le operazioni del sito contro lo stesso database temporaneo, con Scryfall vero (serve la rete).
 
 ## Se qualcosa non va
 - **"Configurazione mancante"**: `app/.env` è vuoto o incompleto (passo 3). Correggilo e pubblica di nuovo.
 - **"Supabase non raggiungibile"**: il progetto è in pausa (riattivalo dal pannello) oppure manca la connessione.
 - **"Devi prima confermare l'email"**: apri il link nell'email di Supabase, oppure disattiva *Confirm email* (passo 4) e registrati di nuovo.
-- **Errori tipo "function … does not exist"**: lo script `supabase/schema.sql` non è stato eseguito (passo 2).
+- **Errori tipo "function … does not exist"**: uno degli script del passo 2 non è stato eseguito.

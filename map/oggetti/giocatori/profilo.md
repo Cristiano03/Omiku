@@ -22,6 +22,7 @@ La riga nasce al primo salvataggio, non alla registrazione: finché non c'è, l'
 - Lettura con valori predefiniti: `app/src/services/omiku/profile.ts:55` `getProfile`
 - Salvataggio, username già preso: `app/src/services/omiku/profile.ts:79` `saveProfile`
 - Chi può vederlo: `supabase/aggiorna-omiku-amici.sql:44` `app.can_see_profile`
+- Con "Solo io" chiude anche i mazzi: `supabase/aggiorna-omiku-amici.sql:53` `app.is_private`
 - Colore dell'app: `app/src/features/profile/data.ts:45` `useAppTheme`
 
 ## Collegato a
@@ -30,14 +31,10 @@ La riga nasce al primo salvataggio, non alla registrazione: finché non c'è, l'
 - **usa:** [catalogo](../carte/catalogo.md) per la carta del cuore
 - **somiglia a, ma non è:** le preferenze del dispositivo (suoni, vibrazione), che stanno nei [dati sul dispositivo](../app/dati-sul-dispositivo.md)
 
-## Problema noto (letto nel codice, non provato)
-
-La decisione presa è che con "Solo io" nessuno veda niente. Ma `app.can_see_deck`, `player_decks`, `player_deck` e `feed` guardano solo la `visibility` del mazzo: gli amici continuano a vedere i mazzi, e quelli pubblicati li vede chiunque abbia un account.
-
 ## Se lo cambi
 
 - **Colpisce:** `row` in `profile.ts` e `saveProfile`, che riscrive tutti i campi; `player_profile`; nome e colore in amici, scambi, feed e partite. `THEMES` è usato da quattro servizi.
-- **Colpisce anche** `privacy`: con `only_me` spariscono ricerca, profilo e collezione, ma **non** i mazzi, che seguono la propria `visibility`.
+- **Colpisce anche** `privacy`: con `only_me` spariscono ricerca, profilo, collezione, mazzi e feed, anche se un mazzo è pubblicato. Per i mazzi la regola è `app.is_private`: ogni funzione nuova che mostra mazzi altrui deve usarla.
 - **Non colpisce:** ciò che vedi tu del tuo account.
 
 ## Dove si vede

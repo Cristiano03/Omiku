@@ -34,7 +34,7 @@ Nello scambio l'accordo e il passaggio delle carte sono due momenti: ci si accor
 4. Spostamento: `supabase/aggiorna-omiku-scambi.sql:49` `app.move_copies`: se quelle libere non bastano le toglie dai mazzi di chi le dà, poi le aggiunge a chi le riceve, riallinea i mazzi e abbassa i desideri
 5. Rilettura nell'app: `app/src/features/friends/ExchangePages.tsx:35` `refreshExchanges`
 
-Al tavolo "Swap now" (`app/src/features/play/TableSwaps.tsx:18` `TableSwaps`) chiama la stessa funzione ma non rilegge i dati: la riga e la collezione restano vecchie finché la cache non scade. Letto nel codice, non provato.
+Al tavolo "Swap now" (`app/src/features/play/TableSwaps.tsx:18` `TableSwaps`) chiama la stessa funzione e poi la stessa rilettura.
 
 ## Se lo cambi
 

@@ -39,7 +39,6 @@ Funzioni del database usate solo qui: `collection_bulk_delete`, `collection_set_
 | Dove | Che cosa fa |
 |---|---|
 | `npm run dev` dalla cartella principale | avvia questo sito, non Omiku |
-| `firebase.json` nell'ultimo commit | pubblica ancora `frontend/dist`; il passaggio ad `app/dist` è una modifica locale: vedi [pubblicare](../../processi/pubblicare.md) |
 
 ## Fonte
 

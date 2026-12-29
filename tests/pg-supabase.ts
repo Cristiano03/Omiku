@@ -1,5 +1,5 @@
 // PostgreSQL temporaneo che imita un progetto Supabase nuovo (ruoli anon/authenticated, auth.users, auth.uid()),
-// con supabase/schema.sql già caricato. Usato dalle prove: non tocca Supabase né i dati veri.
+// con supabase/schema.sql e gli script di Omiku già caricati. Usato dalle prove: non tocca Supabase né i dati veri.
 import EmbeddedPostgres from 'embedded-postgres';
 import pg from 'pg';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -8,6 +8,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+/** Tutto lo schema, nell'ordine in cui va eseguito su un progetto nuovo (lo stesso di docs/firebase-supabase.md). */
+export const SCRIPTS = ['schema', ...['mazzi', 'desideri', 'profili', 'amici', 'feed', 'scambi', 'partite', 'indici'].map(x => `aggiorna-omiku-${x}`)];
 export type Q = (sql: string, p?: any[]) => Promise<any[]>;
 
 export async function start() {
@@ -24,7 +26,7 @@ export async function start() {
     alter default privileges in schema public grant all on tables to anon, authenticated;
     alter default privileges in schema public grant all on sequences to anon, authenticated;
     alter default privileges in schema public grant all on functions to anon, authenticated;`);
-  await pool.query(readFileSync(join(root, 'supabase', 'schema.sql'), 'utf8'));
+  for (const s of SCRIPTS) await pool.query(readFileSync(join(root, 'supabase', `${s}.sql`), 'utf8'));
   // al posto dell'estensione http di Supabase: le risposte di Scryfall stanno in app.test_sf (le mette sfPut, dalle prove)
   await pool.query(`create table app.test_sf(id text primary key, oracle_id text, js jsonb not null);
     create or replace function app.sf_collection(p_ids jsonb) returns jsonb language sql security definer set search_path = public as $$

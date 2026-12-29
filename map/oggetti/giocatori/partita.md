@@ -29,10 +29,10 @@ Il tavolo deve funzionare senza rete e senza account, quindi vive nel dispositiv
 - **usa:** [mazzo](../mazzi/mazzo.md) e [catalogo](../carte/catalogo.md) per il comandante, [amicizia](amicizia.md) per i posti
 - **mostra:** gli [scambi](scambio.md) concordati con chi è al tavolo
 
-## Problemi noti (letti nel codice, non provati)
+## Problemi noti
 
-- Un comandante scelto con la ricerca o la scansione può non essere in catalogo. `commander_printing` lo richiede (`supabase/aggiorna-omiku-partite.sql:22` `commander_printing`) e `saveGame` non chiama `ensureInCatalog`: il salvataggio fallisce e lascia una partita senza posti.
-- `minutes` accetta al massimo 1440 (`supabase/aggiorna-omiku-partite.sql:9` `minutes`): una partita ripresa dopo più di un giorno non si salva.
+- Un comandante scelto con la ricerca o la scansione può non essere in catalogo. `commander_printing` lo richiede (`supabase/aggiorna-omiku-partite.sql:22` `commander_printing`) e `saveGame` non chiama `ensureInCatalog`: il salvataggio fallisce e lascia una partita senza posti. Letto nel codice, non provato.
+- `minutes` accetta al massimo 1440 (`supabase/aggiorna-omiku-partite.sql:9` `minutes`): voluto, una partita non dura più di un giorno.
 
 ## Se lo cambi
 

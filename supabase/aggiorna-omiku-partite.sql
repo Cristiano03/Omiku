@@ -42,7 +42,8 @@ grant execute on function app.is_friend(uuid, uuid) to authenticated;
 alter table public.games enable row level security;
 alter table public.game_seats enable row level security;
 drop policy if exists at_table on public.games;
-create policy at_table on public.games for select to authenticated using (app.in_game((select auth.uid()), id));
+-- The host is checked on the row itself: in_game can't see a row that is still being inserted, so saving a game (insert … returning) was refused.
+create policy at_table on public.games for select to authenticated using (host = (select auth.uid()) or app.in_game((select auth.uid()), id));
 drop policy if exists host_saves on public.games;
 create policy host_saves on public.games for insert to authenticated with check (host = (select auth.uid()));
 drop policy if exists at_table on public.game_seats;

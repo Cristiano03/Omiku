@@ -49,6 +49,12 @@ language sql stable security definer set search_path = '' as $$
   );
 $$;
 
+-- "Only me" also closes the decks, whatever their own visibility says. Used by every function that shows someone else's deck.
+create or replace function app.is_private(owner uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.profiles p where p.id = owner and p.privacy = 'only_me');
+$$;
+
 -- 3. Find players by username (3+ characters). Players with "Only me" privacy don't show up.
 create or replace function public.search_players(p_q text)
 returns table (id uuid, username text, display_name text, card_color text, relation text, mutual int)
@@ -146,7 +152,8 @@ language sql stable security definer set search_path = '' as $$
     where dc.deck_id = d.id and dc.is_commander order by (p.id = dc.printing_id) desc nulls last limit 1
   ) pr on true
   where d.user_id = p_user and not d.archived
-    and (d.user_id = auth.uid() or d.visibility = 'published' or (d.visibility = 'friends' and app.is_friend(auth.uid(), d.user_id)))
+    and (d.user_id = auth.uid() or (not app.is_private(d.user_id)
+      and (d.visibility = 'published' or (d.visibility = 'friends' and app.is_friend(auth.uid(), d.user_id)))))
   order by d.updated_at desc;
 $$;
 
@@ -169,7 +176,8 @@ language sql stable security definer set search_path = '' as $$
       where dc.deck_id = d.id) r), '[]'::json))
   from public.decks d
   where d.id = p_id and not d.archived
-    and (d.user_id = auth.uid() or d.visibility = 'published' or (d.visibility = 'friends' and app.is_friend(auth.uid(), d.user_id)));
+    and (d.user_id = auth.uid() or (not app.is_private(d.user_id)
+      and (d.visibility = 'published' or (d.visibility = 'friends' and app.is_friend(auth.uid(), d.user_id)))));
 $$;
 
 -- 10. A friend's collection (friends only, not with "Only me"), with the copies free from their decks.
@@ -220,4 +228,4 @@ revoke execute on function public.search_players(text), public.friend_request(uu
 grant execute on function public.search_players(text), public.friend_request(uuid), public.friend_respond(uuid, boolean),
   public.friends_list(), public.player_profile(uuid), public.player_decks(uuid), public.player_deck(bigint),
   public.friend_collection(uuid), public.cards_for_my_decks(uuid) to authenticated;
-revoke execute on function app.is_friend(uuid, uuid), app.friends_of(uuid), app.can_see_profile(uuid, uuid) from public, anon;
+revoke execute on function app.is_friend(uuid, uuid), app.friends_of(uuid), app.can_see_profile(uuid, uuid), app.is_private(uuid) from public, anon;

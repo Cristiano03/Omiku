@@ -35,7 +35,7 @@ Il mazzo dice che cosa vuoi giocare, anche se è incompleto. Curva, ruoli, brack
 ## Se lo cambi
 
 - **Colpisce:** `deck_get` con `deckRow` e `cardRow`; le quattro altre letture che descrivono un mazzo (`decks_list`, `player_decks`, `player_deck`, `feed`); duplica e clona, che copiano i campi uno a uno; `refreshDecks`.
-- **Colpisce anche** `visibility`: la regola è riscritta in `app.can_see_deck`, `player_profile`, `player_decks`, `player_deck` e `feed`. Vanno cambiate insieme.
+- **Colpisce anche** `visibility`: la regola è riscritta in `app.can_see_deck`, `player_profile`, `player_decks`, `player_deck` e `feed`. Vanno cambiate insieme. Con il profilo su "Solo io" nessuna mostra i mazzi, qualunque sia la `visibility`.
 - **Non colpisce:** le copie della collezione: eliminare un mazzo le libera, non le cancella.
 
 ## Dove si vede

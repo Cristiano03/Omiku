@@ -32,7 +32,7 @@ npm run check --prefix app    # tipi, stile e prove
 ## Comandi della cartella principale
 Riguardano il database e il vecchio sito. Prima serve `npm install`.
 ```
-npm test               # prove di supabase/schema.sql (non comprende gli script aggiorna-omiku-*)
+npm test               # prove di tutto il database, comprese le parti di Omiku
 npm run test:web       # operazioni del vecchio sito (serve la rete)
 npm run test:scanner   # scanner del vecchio sito
 npm run dev            # il vecchio sito, non Omiku

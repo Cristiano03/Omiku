@@ -20,8 +20,8 @@ Una riga di `friendships` per coppia, `pending` finché l'altro non accetta. Nel
 
 - Tabella e coppia unica: `supabase/aggiorna-omiku-amici.sql:6` `friendships`, `supabase/aggiorna-omiku-amici.sql:16` `friendships_pair_key`
 - Il controllo: `supabase/aggiorna-omiku-amici.sql:29` `app.is_friend`
-- Richiesta, che accetta se l'altro l'aveva già mandata: `supabase/aggiorna-omiku-amici.sql:71` `friend_request`
-- Collezione di un amico: `supabase/aggiorna-omiku-amici.sql:176` `friend_collection`
+- Richiesta, che accetta se l'altro l'aveva già mandata: `supabase/aggiorna-omiku-amici.sql:77` `friend_request`
+- Collezione di un amico: `supabase/aggiorna-omiku-amici.sql:184` `friend_collection`
 - Forma nell'app: `app/src/services/omiku/friends.ts:10` `Person`
 
 ## Collegato a

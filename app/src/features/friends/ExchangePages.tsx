@@ -32,7 +32,7 @@ export function useExchanges() {
   const uid = useAccountId();
   return useQuery({ queryKey: ["exchanges", uid], queryFn: () => exchangesList(uid!), enabled: !!uid, staleTime: 15_000 });
 }
-const refreshExchanges = () => Promise.all([queryClient.invalidateQueries({ queryKey: ["exchanges", accountId()] }), refreshDecks()]);
+export const refreshExchanges = () => Promise.all([queryClient.invalidateQueries({ queryKey: ["exchanges", accountId()] }), refreshDecks()]);
 
 const KIND_PATH: Record<Kind, string> = { trade: "trade", gift: "gift", loan: "loan" };
 const NEW_PATH: Record<Kind, string> = { trade: "/trade/new", gift: "/give/new", loan: "/lend/new" };

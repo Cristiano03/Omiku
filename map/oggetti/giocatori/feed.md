@@ -19,8 +19,8 @@ Non esistono post liberi: il feed è l'elenco dei mazzi visibili, ordinato per u
 ## Forma
 
 - La regola: `supabase/aggiorna-omiku-feed.sql:5` `app.can_see_deck`
-- Tabelle: `supabase/aggiorna-omiku-feed.sql:18` `deck_posts`, `supabase/aggiorna-omiku-feed.sql:37` `deck_likes`, `supabase/aggiorna-omiku-feed.sql:54` `deck_comments`
-- Elenco, 30 per volta: `supabase/aggiorna-omiku-feed.sql:74` `feed`
+- Tabelle: `supabase/aggiorna-omiku-feed.sql:19` `deck_posts`, `supabase/aggiorna-omiku-feed.sql:38` `deck_likes`, `supabase/aggiorna-omiku-feed.sql:55` `deck_comments`
+- Elenco, 30 per volta: `supabase/aggiorna-omiku-feed.sql:75` `feed`
 - Forma nell'app: `app/src/services/omiku/social.ts:13` `FeedItem`
 
 ## Collegato a
