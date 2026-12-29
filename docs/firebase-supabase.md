@@ -19,7 +19,7 @@ Su https://supabase.com/dashboard crea un **nuovo progetto** (regione **Central 
 1. **Project Settings** → **API Keys** (oppure il pulsante **Connect** in alto): copia la **Publishable key** (`sb_publishable_…`). Va bene anche la vecchia chiave **anon** (`eyJ…`).
    Questa chiave è fatta per stare nel sito: la protezione dei dati la fanno le regole RLS. **Non usare mai** la chiave *secret* / *service_role*.
 2. **Project Settings** → **Data API**: copia il **Project URL** (`https://xxxx.supabase.co`).
-3. Nel file `frontend/.env` di questo progetto scrivi:
+3. Nel file `app/.env` di questo progetto scrivi:
    ```
    VITE_SUPABASE_URL=https://xxxx.supabase.co
    VITE_SUPABASE_ANON_KEY=sb_publishable_...
@@ -36,7 +36,7 @@ In **Authentication** → **URL Configuration**, dopo il passo 6, metti come **S
 2. Nel Terminale, nella cartella del progetto:
    ```
    cd ~/Desktop/mtg-commander-manager
-   npm install
+   npm install --prefix app
    npm run firebase -- login
    npm run firebase -- use --add
    ```
@@ -46,7 +46,7 @@ In **Authentication** → **URL Configuration**, dopo il passo 6, metti come **S
 ```
 npm run deploy
 ```
-Compila il sito (con l'indirizzo e la chiave di `frontend/.env`) e lo carica su Firebase Hosting. Alla fine stampa l'indirizzo, tipo `https://nome-progetto.web.app`.
+Compila il sito (con l'indirizzo e la chiave di `app/.env`) e lo carica su Firebase Hosting. Alla fine stampa l'indirizzo, tipo `https://nome-progetto.web.app`.
 
 ## 7. Primo accesso
 Apri l'indirizzo del sito e **registrati**. I dati stanno su Supabase: non c'è una sezione di backup nel sito.
@@ -55,18 +55,18 @@ Apri l'indirizzo del sito e **registrati**. I dati stanno su Supabase: non c'è 
 Dopo aver creato il tuo account: Supabase → **Authentication** → **Sign In / Providers** → disattiva **Allow new users to sign up**. Chi prova a registrarsi vedrà "Le registrazioni sono chiuse".
 
 ## Aggiornamenti
-Quando ricevi file nuovi: `npm install` (se è cambiato `package.json`) e `npm run deploy`.
+Quando ricevi file nuovi: `npm install --prefix app` (se è cambiato `app/package.json`) e `npm run deploy`.
 Se cambia `supabase/schema.sql`, insieme ai file arriva anche lo script SQL da eseguire nel SQL Editor (lo schema completo va eseguito solo su un progetto nuovo).
 
 ## In locale
-`npm run dev` e apri http://127.0.0.1:5173: è lo stesso sito, collegato allo stesso database Supabase.
+`npm run dev --prefix app` e apri http://127.0.0.1:5175: è lo stesso sito, collegato allo stesso database Supabase.
 
 ## Prove
 - `npm test`: prova lo schema su un PostgreSQL temporaneo che imita Supabase (sicurezza tra utenti, mazzi, importazioni, desideri, richieste simultanee). Non tocca Supabase.
 - `npm run test:web`: prova tutte le operazioni del sito contro lo stesso database temporaneo, con Scryfall vero (serve la rete).
 
 ## Se qualcosa non va
-- **"Configurazione mancante"**: `frontend/.env` è vuoto o incompleto (passo 3). Correggilo e pubblica di nuovo.
+- **"Configurazione mancante"**: `app/.env` è vuoto o incompleto (passo 3). Correggilo e pubblica di nuovo.
 - **"Supabase non raggiungibile"**: il progetto è in pausa (riattivalo dal pannello) oppure manca la connessione.
 - **"Devi prima confermare l'email"**: apri il link nell'email di Supabase, oppure disattiva *Confirm email* (passo 4) e registrati di nuovo.
 - **Errori tipo "function … does not exist"**: lo script `supabase/schema.sql` non è stato eseguito (passo 2).
