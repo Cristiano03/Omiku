@@ -48,10 +48,14 @@ export async function logIn(email: string, password: string) {
   if (error) throw error;
 }
 
-// shortcut: the reset link signs the user in with a recovery session; there is no "new password" screen
-// yet (not in Figma). Add it with Settings › Account.
+/** The link in the email signs the player in and opens the "new password" screen. */
 export async function sendPasswordReset(email: string) {
-  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/new-password` });
+  if (error) throw error;
+}
+
+export async function setNewPassword(password: string) {
+  const { error } = await supabase.auth.updateUser({ password });
   if (error) throw error;
 }
 

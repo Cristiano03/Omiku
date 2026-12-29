@@ -20,7 +20,7 @@ Si può guardare l'app senza account. Ogni salvataggio passa da `requireAccount`
 
 - Stati e ascolto della sessione: `app/src/features/auth/account.ts:22` `onAuthStateChange`
 - Porta per i salvataggi: `app/src/features/auth/AccountNeeded.tsx:18` `requireAccount`
-- Uscita, che cancella le copie locali: `app/src/features/auth/account.ts:58` `logOut`
+- Uscita, che cancella le copie locali: `app/src/features/auth/account.ts:62` `logOut`
 - Eliminazione totale: `supabase/schema.sql:861` `account_delete`
 - Identità nelle funzioni del database: `supabase/schema.sql:134` `app.uid`
 
@@ -32,7 +32,7 @@ Si può guardare l'app senza account. Ogni salvataggio passa da `requireAccount`
 ## Se lo cambi
 
 - **Colpisce:** `account_delete`: cancella le copie riservate, poi l'utente, e conta su `on delete cascade` per tutto il resto. Una tabella nuova con dati personali deve averlo.
-- **Colpisce anche** la password minima: l'app chiede 8 caratteri (`app/src/features/onboarding/Welcome.tsx:86` `password.length`), `docs/sicurezza.md` ne consiglia 10 nel pannello di Supabase. Se il pannello è a 10, il messaggio dell'app è sbagliato.
+- **Colpisce anche** la password minima: l'app chiede 8 caratteri (`app/src/features/onboarding/Welcome.tsx:86` `password.length`, `app/src/features/onboarding/NewPassword.tsx:26` `password.length`), `docs/sicurezza.md` ne consiglia 10 nel pannello di Supabase. Se il pannello è a 10, il messaggio dell'app è sbagliato.
 - **Non colpisce:** ricerca, pagina della carta e tavolo di gioco, che funzionano senza accesso.
 
 ## Dove si vede
@@ -40,9 +40,10 @@ Si può guardare l'app senza account. Ogni salvataggio passa da `requireAccount`
 | Dove | Che cosa fa |
 |---|---|
 | Welcome | registra, accede, invia il link per la password |
+| New password (`/new-password`) | si apre dal link nell'email e salva la nuova password; se il link è scaduto rimanda all'accesso |
 | Settings | cambia email e password, esce, elimina |
 
-Manca una schermata per scegliere la nuova password dopo il link: è annotato in `app/src/features/auth/account.ts:51` `shortcut`.
+Il link dell'email porta a `/new-password` solo se l'indirizzo del sito è tra i *Redirect URLs* di Supabase; altrimenti apre il *Site URL*. La schermata non è nel disegno Figma.
 
 ## Fonte
 

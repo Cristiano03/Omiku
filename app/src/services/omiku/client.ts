@@ -44,6 +44,7 @@ export function authMessage(e: { message?: string; code?: string } | null | unde
   if (/invalid login credentials/i.test(msg)) return "Wrong email or password.";
   if (/already registered|already exists/i.test(msg)) return "This email already has an account. Log in instead.";
   if (/email not confirmed/i.test(msg)) return "Confirm your email first: check your inbox.";
+  if (/different from the old/i.test(msg)) return "Choose a password different from the old one.";
   if (/password/i.test(msg)) return "Use at least 8 characters.";
   if (/rate limit|too many/i.test(msg)) return "Too many tries. Wait a minute and try again.";
   if (/fetch|network|load failed/i.test(msg))

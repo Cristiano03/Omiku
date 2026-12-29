@@ -48,6 +48,7 @@ const editProfilePage = chunk(() => import("../features/profile/EditProfilePage"
 const profilePage = chunk(() => import("../features/profile/ProfilePage"));
 const settingsPage = chunk(() => import("../features/profile/SettingsPage"));
 const newDeckPage = chunk(() => import("../features/decks/NewDeckPage"));
+const newPassword = chunk(() => import("../features/onboarding/NewPassword"));
 const welcome = chunk(() => import("../features/onboarding/Welcome"));
 
 // Component gallery: development and test links only. Vite replaces the flag at build time, so the
@@ -74,6 +75,7 @@ export const router = createBrowserRouter([
     children: [
       // First run: Welcome / Sign up / Log in (?mode=), full screen, no nav.
       { path: "/welcome", ...welcome((m) => m.Welcome) },
+      { path: "/new-password", ...newPassword((m) => m.NewPassword) },
       // Scan: the camera fills the screen, no nav.
       { path: "/scan", ...scanPage((m) => m.ScanPage) },
       // Sort tray: the card fills the screen, no nav.
