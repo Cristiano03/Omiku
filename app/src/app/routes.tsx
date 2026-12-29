@@ -130,6 +130,7 @@ export const router = createBrowserRouter([
           { path: "/settings", ...settingsPage((m) => m.SettingsPage) },
           { path: "/settings/about", ...aboutPages((m) => m.AboutPage) },
           { path: "/settings/terms", ...aboutPages((m) => m.TermsPage) },
+          { path: "/settings/privacy", ...aboutPages((m) => m.PrivacyPage) },
           page("/waitlist", "Waitlist"),
           { path: "/play", ...playSetupPage((m) => m.PlaySetupPage) },
           { path: "/play/recap", ...recapPage((m) => m.RecapPage) },

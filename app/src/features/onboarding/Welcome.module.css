@@ -33,4 +33,4 @@
 .center { display: flex; justify-content: center; }
 .error { color: var(--status-danger); }
 .footnote { color: var(--text-tertiary); text-align: center; }
-.footnote a, .underline { color: inherit; text-decoration: underline; }
+.footnote a { color: inherit; text-decoration: underline; }

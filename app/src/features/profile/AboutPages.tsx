@@ -27,8 +27,8 @@ export function AboutPage() {
         <section className={styles.section}>
           <h2 className={`${styles.muted} t-body-s`}>Legal</h2>
           <div className={styles.group}>
-            {/* shortcut: the Privacy policy page isn't designed or written yet (Notion › problems). */}
             <FieldRow label="Terms of use" onPress={() => navigate("/settings/terms")} />
+            <FieldRow label="Privacy policy" onPress={() => navigate("/settings/privacy")} />
           </div>
         </section>
         <p className={`${styles.muted} t-caption`}>
@@ -52,15 +52,37 @@ const TERMS: [string, string][] = [
 ];
 
 /** Settings · Terms (/settings/terms). */
-export function TermsPage() {
+export const TermsPage = () => <LegalPage title="Terms of use" updated="19 Nov 2026" sections={TERMS} />;
+
+// TODO before publishing: who runs Omiku and the email to write to (the law asks for both). Keep this page off `main` until then.
+const CONTROLLER = "[name and email to be added]";
+
+// Describes what the app really does: when it stores something new or uses a new service, update it here.
+const PRIVACY: [string, string][] = [
+  ["Who is responsible", `Omiku is run by ${CONTROLLER}. Write there for anything about your data.`],
+  ["What we store", "Your email and password (the password is stored scrambled: nobody can read it). What you add: profile, collection, wishlist, decks, notes, friends, posts, likes, comments, trades, gifts, loans and saved games, plus a history of your recent changes. Without an account, none of this reaches our database, unless someone types your name in a game they save."],
+  ["Why we use it", "To run the service you ask for when you sign up, and to keep it safe from abuse, which is our legitimate interest. No ads, no profiling, and we never sell your data."],
+  ["Who can see it", "You choose in Settings: Public, Friends or Only me. Unless you change it, your friends see your profile, your collection and the decks you don’t hide, and players can find you by username. Decks you publish can be seen by anyone with an account. With Only me, nobody sees them. People you trade or play with see those trades and games. Anyone with the link or QR code of a saved game can see its players and results for 7 days."],
+  ["Services we rely on", "Supabase keeps accounts and data, on servers in Germany. Google Firebase delivers the app and Google Fonts its lettering. Scryfall gives card data and images: your card searches go straight to it. jsDelivr delivers the card reader when you open Scan. Like any website, they receive your IP address and browser details. Some may process data outside the EU, under the safeguards the law requires."],
+  ["Camera", "Scan reads cards on your device. Camera images are never sent or saved."],
+  ["On your device", "No advertising or tracking cookies. We save only what the app needs: your login, preferences, recent searches, the game in progress and a copy of your lists to use offline."],
+  ["How long we keep it", "As long as you have an account. Settings › Delete profile removes your account and its data from our database right away. In games saved by other players, the name written at your seat stays, no longer linked to you."],
+  ["Your rights", "You can ask to see, correct, export, limit or delete your data, or object to its use: write to the contact above. You can also complain to your data protection authority; in Italy it’s the Garante (garanteprivacy.it)."],
+  ["Age and changes", "You must be 14 or older. If this policy changes, we update this page and tell you in the app when the change is important."],
+];
+
+/** Settings · Privacy policy (/settings/privacy). Not in Figma: same layout as Terms. */
+export const PrivacyPage = () => <LegalPage title="Privacy policy" updated="29 Dec 2026" sections={PRIVACY} />;
+
+function LegalPage({ title, updated, sections }: { title: string; updated: string; sections: [string, string][] }) {
   return (
     <Screen>
       <DetailHeader parent="/settings/about" />
       <div className={styles.page}>
-        <PageHeader title="Terms of use" subtitle="Updated 19 Nov 2026" />
-        {TERMS.map(([title, text]) => (
-          <section key={title} className={styles.terms}>
-            <h2 className="t-subtitle-m">{title}</h2>
+        <PageHeader title={title} subtitle={`Updated ${updated}`} />
+        {sections.map(([heading, text]) => (
+          <section key={heading} className={styles.terms}>
+            <h2 className="t-subtitle-m">{heading}</h2>
             <p className={`${styles.muted} t-body-m`}>{text}</p>
           </section>
         ))}

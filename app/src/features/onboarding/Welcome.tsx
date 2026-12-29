@@ -139,8 +139,7 @@ function AuthForm({ mode }: { mode: Mode }) {
       </Button>
       <p className={`${styles.footnote} t-body-xs`}>
         By continuing you agree to the <Link to="/settings/terms">Terms of use</Link> and the{" "}
-        {/* shortcut: no Privacy policy page in the screen map yet; link it when it exists. */}
-        <span className={styles.underline}>Privacy policy</span>. You must be 14 or older.
+        <Link to="/settings/privacy">Privacy policy</Link>. You must be 14 or older.
       </p>
     </form>
   );

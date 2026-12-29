@@ -28,7 +28,7 @@ Il sito è aperto a tutti: chiunque può registrarsi. Ecco cosa protegge i dati 
 7. **Project Settings → API Keys**: nel sito c'è solo la chiave *publishable/anon*. La chiave *secret/service_role* non va mai messa nel sito né condivisa.
 
 ## Privacy
-La pagina Privacy (`frontend/pages/PrivacyPage.tsx`) è una bozza: completa titolare e contatto (`OWNER`, `CONTACT`) e fai verificare il testo se il sito ha molti utenti. Non servono banner dei cookie: il sito salva nel browser solo sessione e preferenze tecniche.
+La pagina Privacy di Omiku (`PRIVACY` in `app/src/features/profile/AboutPages.tsx`) è una bozza: completa titolare e contatto (`CONTROLLER`) prima di pubblicarla e fai verificare il testo se il sito ha molti utenti. Non servono banner dei cookie: il sito salva nel browser solo sessione e preferenze tecniche.
 
 ## Costi
 Supabase e Firebase restano sui piani gratuiti, che non addebitano nulla: al limite dei piani il servizio rallenta o si ferma, non arrivano fatture. Supabase gratuito mette in pausa il progetto dopo una settimana senza visite (si riattiva dal pannello).
