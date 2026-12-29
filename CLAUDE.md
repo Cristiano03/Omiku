@@ -10,8 +10,8 @@ Rispondi sempre in italiano.
 - Avvio: `npm run dev --prefix app` (porta 5175). Controllo: `npm run check --prefix app`.
 
 ## Rami e pubblicazione
-- Si lavora sul ramo `beta` (versione da far provare prima del lancio) e sul canale di anteprima `beta` di Firebase (`npm run firebase -- hosting:channel:deploy beta --only archive --expires 30d`).
-- Il sito principale (https://mtg-commander-archive.web.app) è acceso ma non elencato: chi ha il link entra, i motori di ricerca no (`X-Robots-Tag: noindex` in `firebase.json`, da togliere al lancio). Si pubblica con `npm run firebase -- deploy --only hosting:archive`; il vecchio indirizzo `vecchio` resta spento.
+- Si lavora sul ramo `beta` (versione da far provare prima del lancio) e sul canale di anteprima `beta` di Firebase (`npm run firebase -- hosting:channel:deploy beta --only omiku --expires 30d`).
+- Il sito principale (https://omiku.web.app) è acceso ma non elencato: chi ha il link entra, i motori di ricerca no (`X-Robots-Tag: noindex` in `firebase.json`, da togliere al lancio). Si pubblica con `npm run firebase -- deploy --only hosting:omiku`. Il vecchio indirizzo (`mtg-commander-archive.web.app`, destinazione `vecchio`) rimanda a quello nuovo.
 - `main` è la versione di lancio: lui e il sito pubblico si aggiornano solo quando l'utente dice di pubblicare.
 
 ## Roadmap su Notion (da tenere aggiornata da solo)

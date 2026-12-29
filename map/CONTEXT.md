@@ -16,7 +16,7 @@ I commenti del codice citano `HANDOFF`, `ARCHITECTURE`, `DATA-SOURCES` e `TONE-O
 
 | Nome | Vuol dire |
 |---|---|
-| Omiku | l'app in `app/`; il repository e il sito si chiamano ancora `mtg-commander-manager` e `mtg-commander-archive` |
+| Omiku | l'app in `app/`; il sito è `omiku.web.app`; la cartella del progetto si chiama ancora `mtg-commander-manager` |
 | copia | `CopyGroup` nell'app, una riga di `collection_items` nel database: un gruppo di copie identiche, non una sola |
 | carta / stampa | `oracle_id` (tabella `cards`) / `printing_id` (tabella `printings`) |
 | `id` di una `Card` di Scryfall | è la stampa, non la carta; la carta è `oracleId` |

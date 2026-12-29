@@ -20,11 +20,11 @@ Il sito è aperto a tutti: chiunque può registrarsi. Ecco cosa protegge i dati 
    - *Confirm email*: **attivo**, così nessuno registra account con email altrui. Il servizio email incluso in Supabase ne manda pochissime all'ora: per un sito pubblico configura un **SMTP tuo** (passo 4).
    - *Minimum password length*: **10**. *Password requirements*: lettere e numeri. *Secure password change*: attivo.
 3. **Authentication → URL Configuration**
-   - *Site URL*: `https://mtg-commander-archive.web.app`
-   - *Redirect URLs*: solo `https://mtg-commander-archive.web.app/**` (togli `localhost` se c'è).
+   - *Site URL*: `https://omiku.web.app`
+   - *Redirect URLs*: solo `https://omiku.web.app/**` (togli `localhost` se c'è).
 4. **Authentication → Emails → SMTP Settings** (consigliato): un servizio come Resend o Brevo (hanno piani gratuiti). Senza, le email di conferma e di recupero password arrivano solo a poche persone all'ora.
 5. **Authentication → Rate Limits**: i valori predefiniti vanno bene; se vedi registrazioni sospette abbassa *sign-ups and sign-ins*.
-6. **Anti-bot (facoltativo, consigliato)**: crea un widget gratuito su Cloudflare **Turnstile** per il dominio `mtg-commander-archive.web.app`. Metti la *Secret key* in Supabase → **Authentication → Attack Protection → Enable Captcha protection** (provider Turnstile), e la *Site key* in `frontend/.env` come `VITE_TURNSTILE_SITE_KEY=...`, poi `npm run deploy`.
+6. **Anti-bot (facoltativo, consigliato)**: crea un widget gratuito su Cloudflare **Turnstile** per il dominio `omiku.web.app`. Metti la *Secret key* in Supabase → **Authentication → Attack Protection → Enable Captcha protection** (provider Turnstile), e la *Site key* in `frontend/.env` come `VITE_TURNSTILE_SITE_KEY=...`, poi `npm run deploy`.
 7. **Project Settings → API Keys**: nel sito c'è solo la chiave *publishable/anon*. La chiave *secret/service_role* non va mai messa nel sito né condivisa.
 
 ## Privacy

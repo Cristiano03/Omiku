@@ -67,7 +67,7 @@
           ]
         }
       ],
-      "target": "archive",
+      "target": "omiku",
       "rewrites": [
         {
           "source": "!/assets/**",
@@ -81,7 +81,7 @@
       "redirects": [
         {
           "regex": "^/(.{0,4}|[^s].*|s[^w].*|sw[^.].*|sw\\.[^j].*|sw\\.j[^s].*|sw\\.js.+)$",
-          "destination": "https://mtg-commander-archive.web.app",
+          "destination": "https://omiku.web.app/:1",
           "type": 301
         }
       ],

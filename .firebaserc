@@ -5,11 +5,11 @@
   "targets": {
     "mtg-commander-f1eb3": {
       "hosting": {
-        "archive": [
-          "mtg-commander-archive"
+        "omiku": [
+          "omiku"
         ],
         "vecchio": [
-          "mtg-commander-f1eb3"
+          "mtg-commander-archive"
         ]
       }
     }
