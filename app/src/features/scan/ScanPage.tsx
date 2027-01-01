@@ -128,6 +128,7 @@ export function ScanPage() {
         await new Promise((r) => setTimeout(r, PAUSE_MS));
         const video = cam.video.current,
           box = frame.current;
+        if (live.current.paused) live.current.lastAt = Date.now(); // the card may still be there when the sheet closes
         if (stop || live.current.paused || !video?.videoWidth || !box) continue;
         try {
           const found = await matchScan(
@@ -149,13 +150,13 @@ export function ScanPage() {
             if (live.current.mode === "single") {
               setQty(1);
               setResult(found.card);
-            } else if (
-              found.card.id !== live.current.lastKey ||
-              Date.now() - live.current.lastAt > SAME_CARD_MS
-            ) {
+            } else {
+              const sameCard =
+                found.card.id === live.current.lastKey &&
+                Date.now() - live.current.lastAt <= SAME_CARD_MS;
               live.current.lastKey = found.card.id;
-              live.current.lastAt = Date.now();
-              void add(found.card, 1);
+              live.current.lastAt = Date.now(); // counted from the last time it was seen
+              if (!sameCard) void add(found.card, 1);
             }
           }
         } catch {

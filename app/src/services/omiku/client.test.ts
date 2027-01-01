@@ -18,3 +18,9 @@ test("database errors get a name the player can understand", () => {
   expect(codeOf(plain, { code: "P0002" })).toBe("OMIKU_SAVE_FAILED");
   expect(codeOf(exchanges, { code: "P0002" })).toBe("OMIKU_CARDS_GONE");
 });
+
+test("lists longer than one page are read to the end", async () => {
+  const rows = Array.from({ length: 2300 }, (_, i) => i);
+  const read = await backend().all(async (a, b) => ({ data: rows.slice(a, b + 1), error: null }));
+  expect(read).toEqual(rows);
+});

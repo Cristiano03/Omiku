@@ -38,7 +38,8 @@ try {
     ok((await code(rpc(A, fn))).startsWith('42883'), `${fn} non esiste più (scriveva il catalogo con dati del sito)`);
   ok((await code(as(A, q => q(`update printings set price_eur=999 where id=$1`, [sol1.id])))).startsWith('42501'), 'i prezzi condivisi non si modificano direttamente');
   ok((await code(as(A, q => q(`delete from cards`)))).startsWith('42501') && (await code(as(A, q => q(`update transactions set op='x'`)))).startsWith('42501'), 'catalogo e cronologia in sola lettura');
-  ok((await code(as(A, q => q(`select app.catalog_save('[]'::jsonb)`)))).startsWith('42501') || true, 'funzioni interne non esposte');
+  ok((await code(as(A, q => q(`insert into transactions(op) values('x')`)))).startsWith('42501'), 'la cronologia la scrive solo il database');
+  ok((await code(as(null, q => q(`select app.catalog_save('[]'::jsonb)`)))).startsWith('42501'), 'senza accesso le funzioni interne sono chiuse');
   ok((await code(rpc(A, 'catalog_fetch', { p_ids: Array.from({ length: 76 }, () => randomUUID()) }))).startsWith('PT400'), 'al massimo 75 stampe per richiesta');
   ok((await code(as(A, q => q('select * from app.rate')))).startsWith('42501'), 'il contatore delle richieste non è leggibile');
 
@@ -151,6 +152,21 @@ try {
   ok(res.filter(r => r.status === 'fulfilled').length === 1, 'una sola copia non finisce in due mazzi');
   ok((await code(as(B, q => q('insert into deck_assignments values($1,$2,1)', [two[0], one.id])))).startsWith('42501'), 'B non assegna copie ai mazzi di A');
   for (const id of two) await rpc(A, 'deck_delete', { p_id: id });
+  const bDeck = (await as(B, q => q(`insert into decks(name,mode) values('B','physical') returning id`)))[0].id, bBolt = await rpc(B, 'collection_add', { p_printing: blt.id, p_qty: 1 });
+  await rpc(B, 'deck_change_card', { p_id: bDeck, p_oracle: bolt.oracle_id, p_delta: 1 });
+  ok((await code(as(B, q => q('update deck_assignments set item_id=$1 where item_id=$2', [it1.id, bBolt.id])))).startsWith('23514'), 'B non lega al suo mazzo una copia di A, neanche modificando una riga');
+  await rpc(B, 'deck_delete', { p_id: bDeck }); await rpc(B, 'collection_set_qty', { p_id: bBolt.id, p_qty: 0 });
+
+  console.log('Spostare una carta tra mazzi');
+  const M = randomUUID(); await pool.query(`insert into auth.users values($1,'m@test')`, [M]);
+  await rpc(M, 'collection_add', { p_printing: sol1.id, p_qty: 1 });
+  const [m1, m2] = (await as(M, q => q(`insert into decks(name,mode) values('Uno','physical'),('Due','physical') returning id`))).map(d => d.id);
+  await rpc(M, 'deck_change_card', { p_id: m1, p_oracle: sol.oracle_id, p_delta: 1, p_printing: sol1.id });
+  const move = (to: number) => rpc(M, 'deck_move_card', { p_from: m1, p_to: to, p_oracle: sol.oracle_id });
+  const reserved = async () => (await as(M, q => q('select deck_id,qty from deck_assignments'))).map(r => `${r.deck_id}x${r.qty}`).join();
+  ok((await code(move(deck.id))).startsWith('PT404') && await reserved() === `${m1}x1`, 'verso il mazzo di un altro: rifiutato, la carta resta dov’era');
+  await move(m2);
+  ok(await reserved() === `${m2}x1` && (await rpc(M, 'deck_get', { p_id: m1 })).rows.length === 0, 'la copia posseduta segue la carta');
 
   console.log('Importazione');
   const imp = await rpc(A, 'import_commit', { p_target: 'collection', p_rows: [{ printing_id: blt.id, qty: 3 }, { printing_id: sol1.id, qty: 1, finish: 'foil' }] });
@@ -180,6 +196,9 @@ try {
   ok((await code(rpc(A, 'wishlist_purchase', { p_id: wl[0].id, p: { printing_id: sol1.id, qty: 1 } }))).startsWith('PT400'), 'acquisto di una stampa di un’altra carta: rifiutato');
   await rpc(A, 'wishlist_add', { p_oracle: sol.oracle_id, p_qty: 1 });
   ok((await rpc(B, 'wishlist_list')).length === 0, 'B non vede i desideri di A');
+  ok((await code(rpc(B, 'wishlist_add_many', { p: [{ oracle_id: sol.oracle_id, qty: 2 }, { oracle_id: randomUUID(), qty: 1 }] }))).startsWith('PT404') && (await rpc(B, 'wishlist_list')).length === 0, 'lista con una carta sconosciuta: niente salvato');
+  await rpc(B, 'wishlist_add_many', { p: [{ oracle_id: sol.oracle_id, qty: 2 }, { oracle_id: bolt.oracle_id, qty: 1 }] });
+  ok((await as(B, q => q('select sum(qty_wanted)::int n from wishlist')))[0].n === 3, 'lista intera nei desideri');
 
   console.log('Sito pubblico: limiti e account');
   ok((await code(as(A, q => q(`insert into wishlist(oracle_id,qty_wanted,note) values($1,1,$2)`, [cmd.oracle_id, 'x'.repeat(501)])))).startsWith('23514'), 'note troppo lunghe rifiutate');
@@ -253,12 +272,29 @@ try {
   ok(await act(G, tr, 'swapped') === 'done' && await qtyOf(F, 'Sol Ring') === 1 && await qtyOf(G, 'Sol Ring') === 1 && await qtyOf(F, 'Lightning Bolt') === 1 && await qtyOf(G, 'Lightning Bolt') === 0, 'con la seconda conferma cambiano collezione');
   ok((await pool.query('select coalesce(sum(qty),0)::int n from deck_assignments where deck_id=$1', [dFr])).rows[0].n === 1, 'la copia data via esce dal mazzo');
   ok((await as(G, q => q('select * from wishlist'))).length === 0, 'chi riceve la carta la vede uscire dai desideri');
+  const gSol = (await rpc(G, 'collection_list')).find((r: any) => r.name === 'Sol Ring').id, fBolt = (await rpc(F, 'collection_list')).find((r: any) => r.name === 'Lightning Bolt').id;
+  for (const [what, edit] of [['stampa', { printing_id: sol2.id }], ['finitura', { finish: 'foil' }]] as const) {
+    const t = await rpc(F, 'exchange_create', { p_kind: 'trade', p_to: G, p_items: cards([fBolt, 1], [gSol, 1]) });
+    await act(G, t, 'accept'); await act(F, t, 'swapped');
+    await as(G, q => q(`update collection_items set ${Object.keys(edit)[0]}=$1 where id=$2`, [Object.values(edit)[0], gSol]));
+    ok((await code(act(G, t, 'swapped'))).startsWith('P0002') && await qtyOf(G, 'Sol Ring') === 1 && await qtyOf(F, 'Lightning Bolt') === 1, `${what} cambiata dopo l'accordo: le carte non si muovono`);
+    ok(await act(G, t, 'cancel') === 'canceled', "anche chi non l'ha proposto può annullare");
+    await as(G, q => q(`update collection_items set printing_id=$1,finish='nonfoil' where id=$2`, [sol1.id, gSol]));
+  }
   const loan = await rpc(F, 'exchange_create', { p_kind: 'loan', p_to: G, p_items: cards([fSol.id, 1]) });
   ok(await act(G, loan, 'accept') === 'agreed' && await qtyOf(F, 'Sol Ring') === 1 && await act(F, loan, 'returned') === 'returned', 'il prestito non sposta le carte');
   const gift = await rpc(F, 'exchange_create', { p_kind: 'gift', p_to: G, p_items: cards([fSol.id, 1]) });
   ok(await act(G, gift, 'accept') === 'done' && await qtyOf(F, 'Sol Ring') === 0 && await qtyOf(G, 'Sol Ring') === 2, 'il regalo passa quando viene accettato');
 
   console.log('Omiku: partite');
+  const save = (u: string, minutes: number, commander: string) => rpc(u, 'game_save', { p: { played_at: new Date().toISOString(), minutes, winner_seat: 1,
+    seats: [{ name: 'Io', user_id: u, life: 3, commander_printing: commander }, { name: 'Ospite', life: 40 }] } });
+  ok((await code(save(F, 60, randomUUID()))).startsWith('23503') && (await as(F, q => q('select * from games'))).length === 0, 'posto non valido: non resta una partita vuota');
+  const long = await save(F, 5000, sol1.id);
+  ok((await as(F, q => q('select minutes, (select count(*)::int from game_seats where game_id=g.id) seats from games g where id=$1', [long]))).every(r => r.minutes === 1440 && r.seats === 2), 'partita salvata con i posti, al massimo 24 ore');
+  await as(H, q => q('insert into games(players) select 2 from generate_series(1,3000)'));
+  ok((await code(as(H, q => q('insert into games(players) values(2)')))).startsWith('PT400'), 'al massimo 3000 partite per account');
+  await pool.query('delete from games where host=$1', [H]);
   const game = (await as(F, q => q('insert into games(played_at,minutes,players,winner_seat) values(now(),60,3,0) returning id')))[0].id;
   const seat = (n: number, u: string | null) => as(F, q => q('insert into game_seats(game_id,seat,name,user_id,life) values($1,$2,$3,$4,10)', [game, n, 'P' + n, u]));
   await seat(0, F); await seat(1, null);

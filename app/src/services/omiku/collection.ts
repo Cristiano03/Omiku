@@ -144,19 +144,23 @@ const wishRow = z.object({
 const printRow = z.object({ id: z.string(), oracle_id: z.string(), set_code: z.string(), price_eur: z.number().nullable(), image_small: z.string().nullable() });
 
 export async function listWishlist(): Promise<WishEntry[]> {
-  const res = await supabase
-    .from("wishlist")
-    .select("id,oracle_id,printing_id,qty_wanted,note,created_at,deck_id,cards(name,type_line,color_identity),printings(id,set_code,price_eur,price_eur_foil,image_small)")
-    .order("created_at", { ascending: false });
-  if (res.error) fail(res.error);
-  const rows = z.array(wishRow).parse(res.data);
+  const wishes = await api.all((a, b) =>
+    supabase
+      .from("wishlist")
+      .select("id,oracle_id,printing_id,qty_wanted,note,created_at,deck_id,cards(name,type_line,color_identity),printings(id,set_code,price_eur,price_eur_foil,image_small)")
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(a, b),
+  );
+  const rows = z.array(wishRow).parse(wishes);
   // "Any printing" wishes: show the cheapest printing we already have in the catalogue.
   const open = rows.filter((r) => !r.printings).map((r) => r.oracle_id);
   const cheapest = new Map<string, z.infer<typeof printRow>>();
-  if (open.length) {
-    const p = await supabase.from("printings").select("id,oracle_id,set_code,price_eur,image_small").in("oracle_id", open);
-    if (p.error) fail(p.error);
-    for (const x of z.array(printRow).parse(p.data)) {
+  // The ids travel in the address of the request: 100 at a time keep it short.
+  for (let i = 0; i < open.length; i += 100) {
+    const ids = open.slice(i, i + 100);
+    const prints = await api.all((a, b) => supabase.from("printings").select("id,oracle_id,set_code,price_eur,image_small").in("oracle_id", ids).order("id").range(a, b));
+    for (const x of z.array(printRow).parse(prints)) {
       const best = cheapest.get(x.oracle_id);
       if (!best || (x.price_eur ?? Infinity) < (best.price_eur ?? Infinity)) cheapest.set(x.oracle_id, x);
     }
@@ -216,14 +220,13 @@ export async function importToCollection(rows: ImportRow[]): Promise<number> {
   return res.imported;
 }
 
-/** Each card adds its quantity to the wishlist (any printing). */
+/** Each card adds its quantity to the wishlist (any printing), in one server step (all or nothing). */
 export async function importToWishlist(rows: ImportRow[]): Promise<number> {
   await ensureInCatalog(...rows.map((r) => r.printingId));
-  // One save per card (the same card can be on several lines), eight at a time.
+  // The same card can be on several lines.
   const wanted = new Map<string, number>();
   for (const r of rows) wanted.set(r.oracleId, (wanted.get(r.oracleId) ?? 0) + r.qty);
-  const list = [...wanted];
-  for (let i = 0; i < list.length; i += 8) await Promise.all(list.slice(i, i + 8).map(([p_oracle, p_qty]) => rpc("wishlist_add", { p_oracle, p_qty })));
+  await rpc("wishlist_add_many", { p: [...wanted].map(([oracle_id, qty]) => ({ oracle_id, qty })) });
   return rows.reduce((n, r) => n + r.qty, 0);
 }
 

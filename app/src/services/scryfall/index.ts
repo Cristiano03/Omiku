@@ -26,8 +26,14 @@ export const getCard = async (id: string, signal?: AbortSignal) => toCard(await 
 /** Every paper printing of a card, newest first (online-only printings can't be in a collection). */
 export async function getPrints(card: Card, signal?: AbortSignal): Promise<Card[]> {
   const q = new URLSearchParams({ q: `oracleid:${card.oracleId} game:paper`, unique: "prints", order: "released" });
-  const page = await searchCards("", { page: `/cards/search?${q}`, signal });
-  return page.cards; // shortcut: first page only (175 printings); no card has more today.
+  const cards: Card[] = [];
+  // 175 printings a page: one is enough for most cards, basic lands have five.
+  for (let page: string | undefined = `/cards/search?${q}`; page; ) {
+    const res: SearchPage = await searchCards("", { page, signal });
+    cards.push(...res.cards);
+    page = res.next;
+  }
+  return cards;
 }
 
 export async function getRulings(card: Card, signal?: AbortSignal): Promise<Ruling[]> {

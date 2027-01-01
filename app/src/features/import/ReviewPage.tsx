@@ -38,7 +38,7 @@ export function ReviewPage() {
   const lines = draftLines(draft);
   const [progress, setProgress] = useState(0);
   const result = useQuery({
-    queryKey: ["import-review", draft.source, draft.text, draft.file?.name, lines.length],
+    queryKey: ["import-review", lines],
     queryFn: () => resolveLines(lines, setProgress),
     enabled: lines.length > 0,
     staleTime: Infinity,

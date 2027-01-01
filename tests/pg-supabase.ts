@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 export const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 /** Tutto lo schema, nell'ordine in cui va eseguito su un progetto nuovo (lo stesso di docs/firebase-supabase.md). */
-export const SCRIPTS = ['schema', ...['mazzi', 'desideri', 'profili', 'amici', 'feed', 'scambi', 'partite', 'indici'].map(x => `aggiorna-omiku-${x}`)];
+export const SCRIPTS = ['schema', ...['mazzi', 'desideri', 'profili', 'amici', 'feed', 'scambi', 'partite', 'indici', 'revisione'].map(x => `aggiorna-omiku-${x}`)];
 export type Q = (sql: string, p?: any[]) => Promise<any[]>;
 
 export async function start() {

@@ -273,19 +273,27 @@ export function deckToText(deck: Deck): string {
   return [...(cmd.length ? ["Commander", ...cmd.map(line), "", "Deck"] : []), ...main.map(line)].join("\n");
 }
 
-/** New deck led by its commander. Decks are "physical": they reserve your free copies, the rest counts as missing. */
-export async function createDeck(p: { name: string; color: DeckColor; commander: { printingId: string; oracleId: string } }): Promise<number> {
-  await ensureInCatalog(p.commander.printingId);
-  const res = await supabase.from("decks").insert({ name: p.name.slice(0, 120), mode: "physical", box_color: p.color }).select("id").single();
+/** Inserts a deck, then fills it. Decks are "physical": they reserve your free copies, the rest counts as missing. */
+async function newDeck(fields: { name: string } & Record<string, unknown>, fill: (id: number) => Promise<unknown>): Promise<number> {
+  const res = await supabase.from("decks").insert({ ...fields, name: fields.name.slice(0, 120), mode: "physical" }).select("id").single();
   if (res.error) fail(res.error);
   const id = z.object({ id: z.number() }).parse(res.data).id;
   try {
-    await changeCard(id, p.commander, 1, true);
+    await fill(id);
   } catch (e) {
-    await supabase.rpc("deck_delete", { p_id: id }); // no half-made deck without its commander
+    await supabase.rpc("deck_delete", { p_id: id }); // no half-made deck
     throw e;
   }
   return id;
+}
+
+/** New deck led by its commander, with the cards picked for it (if any). */
+export async function createDeck(p: { name: string; color: DeckColor; commander: { printingId: string; oracleId: string }; cards?: DeckImportRow[] }): Promise<number> {
+  await ensureInCatalog(p.commander.printingId);
+  return newDeck({ name: p.name, box_color: p.color }, async (id) => {
+    await changeCard(id, p.commander, 1, true);
+    if (p.cards?.length) await importToDeck(id, p.cards);
+  });
 }
 
 /** Adds (delta > 0) or removes copies of a card. The server reserves free copies you own. */
@@ -297,11 +305,9 @@ export async function changeCard(deckId: number, card: { oracleId: string; print
 /** Copies from your collection (collection row ids) into the deck. */
 export const addFromCollection = (deckId: number, itemIds: number[]) => rpc<{ added: number }>("deck_add_items", { p_id: deckId, p_items: itemIds });
 
-/** Moves every copy of a card to another deck (as a normal card there). */
-export async function moveCard(from: number, to: number, card: DeckCard) {
-  await changeCard(to, card, card.qty);
-  await changeCard(from, card, -card.qty, card.commander);
-}
+/** Moves every copy of a card to another deck (as a normal card there), in one server step: your copy follows it. */
+export const moveCard = (from: number, to: number, card: DeckCard) =>
+  rpc("deck_move_card", { p_from: from, p_to: to, p_oracle: card.oracleId, p_commander: card.commander });
 
 export type DeckImportRow = { printingId: string; qty: number; commander: boolean; exact: boolean };
 
@@ -315,28 +321,16 @@ export async function importToDeck(deckId: number, rows: DeckImportRow[]): Promi
   return res.imported;
 }
 
+const copyRows = (deck: Deck): DeckImportRow[] =>
+  deck.rows.filter((r) => r.printingId).map((r) => ({ printingId: r.printingId!, qty: r.qty, commander: r.commander, exact: true }));
+const copyFields = (deck: Deck) => ({ description: deck.description, box_color: deck.color, playstyle: deck.playstyle, game_plan: deck.gamePlan, bracket: deck.bracket });
+
 /** Same cards and settings, named "… (copy)". Returns the new deck id. */
-export async function duplicateDeck(deck: Deck): Promise<number> {
-  const res = await supabase
-    .from("decks")
-    .insert({
-      name: `${deck.name} (copy)`.slice(0, 120),
-      mode: "physical",
-      description: deck.description,
-      box_color: deck.color,
-      visibility: deck.visibility,
-      playstyle: deck.playstyle,
-      game_plan: deck.gamePlan,
-      bracket: deck.bracket,
-    })
-    .select("id")
-    .single();
-  if (res.error) fail(res.error);
-  const id = z.object({ id: z.number() }).parse(res.data).id;
-  const rows = deck.rows.filter((r) => r.printingId).map((r) => ({ printingId: r.printingId!, qty: r.qty, commander: r.commander, exact: true }));
-  if (rows.length) await importToDeck(id, rows);
-  return id;
-}
+export const duplicateDeck = (deck: Deck): Promise<number> =>
+  newDeck({ ...copyFields(deck), name: `${deck.name} (copy)`, visibility: deck.visibility }, async (id) => {
+    const rows = copyRows(deck);
+    if (rows.length) await importToDeck(id, rows);
+  });
 
 /** Missing cards → wishlist (one row per card, at least the missing copies), marked as "for" this deck. */
 export async function missingToWishlist(deckId: number, oracleIds: string[]) {
@@ -358,12 +352,13 @@ export async function swapCard(deckId: number, missing: DeckCard, owned: { itemI
 export type OwnedCard = { itemId: number; printingId: string; qty: number; legal: boolean; oracleId: string; name: string; typeLine: string; oracleText: string; manaValue: number; colors: ManaColor[]; free: number; priceEur: number | null; image: string | null };
 
 export async function listOwnedCards(): Promise<OwnedCard[]> {
-  const res = await supabase
-    .from("collection_items")
-    .select("id,qty,printing_id,printings(oracle_id,image_small,price_eur,cards(name,type_line,oracle_text,cmc,color_identity,commander_legality))")
-    .order("id")
-    .range(0, 4999); // shortcut: one request, up to the server's row limit; page it when collections grow past that.
-  if (res.error) fail(res.error);
+  const items = await api.all((a, b) =>
+    supabase
+      .from("collection_items")
+      .select("id,qty,printing_id,printings(oracle_id,image_small,price_eur,cards(name,type_line,oracle_text,cmc,color_identity,commander_legality))")
+      .order("id")
+      .range(a, b),
+  );
   const rows = z
     .array(
       z.object({
@@ -378,11 +373,10 @@ export async function listOwnedCards(): Promise<OwnedCard[]> {
         }),
       }),
     )
-    .parse(res.data);
-  const reserved = await supabase.from("deck_assignments").select("item_id,qty");
-  if (reserved.error) fail(reserved.error);
+    .parse(items);
+  const reserved = await api.all((a, b) => supabase.from("deck_assignments").select("item_id,qty").order("deck_id").order("item_id").range(a, b));
   const used = new Map<number, number>();
-  for (const a of z.array(z.object({ item_id: z.number(), qty: z.number() })).parse(reserved.data)) used.set(a.item_id, (used.get(a.item_id) ?? 0) + a.qty);
+  for (const a of z.array(z.object({ item_id: z.number(), qty: z.number() })).parse(reserved)) used.set(a.item_id, (used.get(a.item_id) ?? 0) + a.qty);
   return rows.map((r) => ({
     itemId: r.id,
     printingId: r.printing_id,
@@ -401,16 +395,9 @@ export async function listOwnedCards(): Promise<OwnedCard[]> {
 }
 
 /** Clone someone else's deck into yours (Clone deck). Missing cards can go straight to your wishlist. */
-export async function cloneDeck(deck: Deck, addMissingToWishlist: boolean): Promise<number> {
-  const res = await supabase
-    .from("decks")
-    .insert({ name: deck.name.slice(0, 120), mode: "physical", description: deck.description, box_color: deck.color, playstyle: deck.playstyle, game_plan: deck.gamePlan, bracket: deck.bracket })
-    .select("id")
-    .single();
-  if (res.error) fail(res.error);
-  const id = z.object({ id: z.number() }).parse(res.data).id;
-  const rows = deck.rows.filter((r) => r.printingId).map((r) => ({ printingId: r.printingId!, qty: r.qty, commander: r.commander, exact: true }));
-  if (rows.length) await importToDeck(id, rows);
-  if (addMissingToWishlist) await missingToWishlist(id, deck.rows.filter((r) => r.owned < r.qty).map((r) => r.oracleId));
-  return id;
-}
+export const cloneDeck = (deck: Deck, addMissingToWishlist: boolean): Promise<number> =>
+  newDeck({ ...copyFields(deck), name: deck.name }, async (id) => {
+    const rows = copyRows(deck);
+    if (rows.length) await importToDeck(id, rows);
+    if (addMissingToWishlist) await missingToWishlist(id, deck.rows.filter((r) => r.owned < r.qty).map((r) => r.oracleId));
+  });

@@ -38,9 +38,9 @@ const row = z.object({
 const api = backend();
 const fail: Fail = api.fail;
 
-/** A first guess for someone without a profile yet: the part of the email before @. */
-const defaults = (email: string): Profile => ({
-  displayName: email.split("@")[0].slice(0, 40),
+/** For someone without a profile yet. A neutral name: saving any setting makes it visible to others. */
+const DEFAULTS: Profile = {
+  displayName: "Player",
   username: null,
   bio: null,
   colors: [],
@@ -50,14 +50,14 @@ const defaults = (email: string): Profile => ({
   spotlight: [],
   privacy: "friends",
   friendRequests: "anyone",
-});
+};
 
-export async function getProfile(uid: string, email: string): Promise<Profile> {
+export async function getProfile(uid: string): Promise<Profile> {
   const res = await supabase.from("profiles").select("*").eq("id", uid).maybeSingle();
   // 42P01 / PGRST205: the table isn't there yet (migration not applied): show the defaults.
-  if (res.error && /42P01|PGRST205/.test(res.error.code ?? "")) return defaults(email);
+  if (res.error && /42P01|PGRST205/.test(res.error.code ?? "")) return DEFAULTS;
   if (res.error) fail(res.error);
-  if (!res.data) return defaults(email);
+  if (!res.data) return DEFAULTS;
   const r = row.parse(res.data);
   return {
     displayName: r.display_name,

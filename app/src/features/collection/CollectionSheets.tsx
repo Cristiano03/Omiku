@@ -6,6 +6,7 @@ import { Chip } from "../../components/ui/Chip";
 import { FieldRow } from "../../components/ui/FieldRow";
 import { PriceSource } from "../../components/ui/PriceSource";
 import { SegmentedControl } from "../../components/ui/SegmentedControl";
+import { LongList } from "../../components/ui/LongList";
 import { Spinner } from "../../components/ui/Spinner";
 import { Stepper } from "../../components/ui/Stepper";
 import { TextField } from "../../components/ui/TextField";
@@ -197,9 +198,9 @@ function PrintPicker({ card, onPick }: { card: Card; onPick: (c: Card) => void }
   if (prints.isError) return <p className={`${styles.muted} t-body-s`}>Couldn't load the printings. Try again.</p>;
   return (
     <div className={styles.picker}>
-      {prints.data.map((p) => (
-        <PrintRow key={p.id} print={p} current={p.id === card.id} onPress={() => onPick(p)} />
-      ))}
+      <LongList name="print-picker" items={prints.data}>
+        {(p) => <PrintRow key={p.id} print={p} current={p.id === card.id} onPress={() => onPick(p)} />}
+      </LongList>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 // Trades, gifts and loans between friends (step 11c): supabase/aggiorna-omiku-scambi.sql.
 import { z } from "zod";
-import { backend } from "./client";
+import { backend, supabase } from "./client";
 import { THEMES } from "./profile";
 
 export type Kind = "trade" | "gift" | "loan";
@@ -113,7 +113,7 @@ export async function friendItems(user: string): Promise<FriendItem[]> {
         in_trade: z.boolean(),
       }),
     )
-    .parse(await rpc("friend_items", { p_user: user }))
+    .parse(await api.all((a, b) => supabase.rpc("friend_items", { p_user: user }).order("name").order("item_id").range(a, b)))
     .map((r) => ({
       itemId: r.item_id,
       printingId: r.printing_id,

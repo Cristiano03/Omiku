@@ -415,7 +415,7 @@ export function ExchangePage() {
   } else if (e.status === "agreed" && e.kind === "trade") {
     subtitle = e.iSwapped ? `You tapped We swapped · waiting for ${who}` : "Swap the cards next time you play together";
     primary = e.iSwapped ? { label: `Waiting for ${who}…`, state: "disabled", onPress: () => undefined } : { label: "We swapped", onPress: () => void act("swapped") };
-    if (e.started && !e.iSwapped) secondary.push({ label: "Cancel trade", danger: true, onPress: () => void act("cancel") });
+    if (!e.iSwapped) secondary.push({ label: "Cancel trade", danger: true, onPress: () => void act("cancel") });
   } else if (e.status === "agreed" && e.kind === "loan") {
     subtitle = `Give it back by ${dueText(e.dueDate) || "when you agree"}`;
     primary = { label: "Mark as given back", onPress: () => void act("returned") };

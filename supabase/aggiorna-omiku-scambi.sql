@@ -32,6 +32,8 @@ create table if not exists public.exchange_items (
   added_by uuid not null,                      -- who put it in ("New" after a change)
   primary key (exchange_id, item_id)
 );
+-- What was promised, as it was when it was picked (null in exchanges made before these columns existed).
+alter table public.exchange_items add column if not exists lang text, add column if not exists finish text, add column if not exists condition text;
 create index if not exists exchange_items_printing_idx on public.exchange_items (printing_id);
 create index if not exists exchange_items_giver_idx on public.exchange_items (giver);
 
@@ -46,12 +48,15 @@ create policy mine_read on public.exchange_items for select to authenticated
 
 -- Moves copies of one collection row from a player to another. Reserved copies leave their decks (the deck shows them
 -- missing); both players' decks for that card are re-synced; the receiver's wishlist drops what they got.
-create or replace function app.move_copies(p_item bigint, p_qty int, p_from uuid, p_to uuid) returns void
+-- Refused if the row is gone or is no longer the copy that was promised (its owner can edit it after agreeing).
+drop function if exists app.move_copies(bigint, int, uuid, uuid);
+create or replace function app.move_copies(p public.exchange_items, p_to uuid) returns void
 language plpgsql security definer set search_path = '' as $$
-declare it public.collection_items; oracle uuid; assigned int; over int; r record; t int;
+declare p_item bigint := p.item_id; p_qty int := p.qty; p_from uuid := p.giver; it public.collection_items; oracle uuid; assigned int; over int; r record; t int;
 begin
   select * into it from public.collection_items where id = p_item and user_id = p_from for update;
-  if not found or it.qty < p_qty then raise exception 'Some cards are no longer in the collection' using errcode = 'P0002'; end if;
+  if not found or it.qty < p_qty or it.printing_id <> p.printing_id
+    or it.lang <> coalesce(p.lang, it.lang) or it.finish <> coalesce(p.finish, it.finish) or it.condition <> coalesce(p.condition, it.condition) then raise exception 'Some cards are no longer in the collection' using errcode = 'P0002'; end if;
   select oracle_id into oracle from public.printings where id = it.printing_id;
   select coalesce(sum(qty), 0) into assigned from public.deck_assignments where item_id = p_item;
   over := assigned - (it.qty - p_qty);
@@ -74,7 +79,7 @@ begin
   delete from public.wishlist where user_id = p_to and oracle_id = oracle and qty_wanted <= p_qty;
   update public.wishlist set qty_wanted = qty_wanted - p_qty where user_id = p_to and oracle_id = oracle and qty_wanted > p_qty;
 end $$;
-revoke execute on function app.move_copies(bigint, int, uuid, uuid) from public, anon, authenticated;
+revoke execute on function app.move_copies(public.exchange_items, uuid) from public, anon, authenticated;
 
 -- Checks the cards of an exchange and stores them. p_items = [{"item_id": 12, "qty": 1}, …]
 -- Gifts and loans: only your own cards. Trades: yours and the friend's.
@@ -83,6 +88,7 @@ language plpgsql security definer set search_path = '' as $$
 declare x jsonb; it public.collection_items; n int;
 begin
   if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0 then raise exception 'Pick at least one card' using errcode = '22023'; end if;
+  if jsonb_array_length(p_items) > 100 then raise exception 'At most 100 cards' using errcode = '22023'; end if;
   delete from public.exchange_items where exchange_id = p_ex.id;
   for x in select * from jsonb_array_elements(p_items) loop
     n := (x->>'qty')::int;
@@ -91,8 +97,8 @@ begin
     if it.user_id not in (p_ex.from_user, p_ex.to_user) or (p_ex.kind <> 'trade' and it.user_id <> p_ex.from_user) then
       raise exception 'These cards are not part of this exchange' using errcode = '42501';
     end if;
-    insert into public.exchange_items (exchange_id, item_id, giver, printing_id, qty, added_by)
-      values (p_ex.id, it.id, it.user_id, it.printing_id, n, p_by);
+    insert into public.exchange_items (exchange_id, item_id, giver, printing_id, lang, finish, condition, qty, added_by)
+      values (p_ex.id, it.id, it.user_id, it.printing_id, it.lang, it.finish, it.condition, n, p_by);
   end loop;
 end $$;
 revoke execute on function app.put_items(public.exchanges, jsonb, uuid) from public, anon, authenticated;
@@ -130,14 +136,13 @@ end $$;
 -- accept · decline · cancel · swapped · returned (who may do what is checked here).
 create or replace function public.exchange_act(p_id bigint, p_action text) returns text
 language plpgsql security definer set search_path = '' as $$
-declare me uuid := auth.uid(); ex public.exchanges; r record; other uuid;
+declare me uuid := auth.uid(); ex public.exchanges; r public.exchange_items;
 begin
   select * into ex from public.exchanges where id = p_id for update;
   if not found or me not in (ex.from_user, ex.to_user) then raise exception 'Exchange not found' using errcode = 'P0002'; end if;
-  other := case when ex.from_user = me then ex.to_user else ex.from_user end;
 
-  -- Whoever started it may cancel while it's open, and a trade also once agreed (before the swap). A lent card comes back with "returned".
-  if p_action = 'cancel' and ex.from_user = me and (ex.status = 'open' or (ex.status = 'agreed' and ex.kind = 'trade')) then
+  -- Whoever started it may cancel while it's open. An agreed trade can be canceled by both (before the swap). A lent card comes back with "returned".
+  if p_action = 'cancel' and ((ex.status = 'open' and ex.from_user = me) or (ex.status = 'agreed' and ex.kind = 'trade')) then
     update public.exchanges set status = 'canceled', updated_at = now() where id = p_id;
   elsif p_action = 'decline' and ex.status = 'open' and ((ex.kind = 'trade' and ex.turn = me) or (ex.kind <> 'trade' and ex.to_user = me)) then
     update public.exchanges set status = 'declined', updated_at = now() where id = p_id;
@@ -145,7 +150,7 @@ begin
     update public.exchanges set status = 'agreed', turn = null, updated_at = now() where id = p_id;
   elsif p_action = 'accept' and ex.status = 'open' and ex.kind = 'gift' and ex.to_user = me then
     for r in select * from public.exchange_items where exchange_id = p_id loop
-      perform app.move_copies(r.item_id, r.qty, r.giver, me);
+      perform app.move_copies(r, me);
     end loop;
     update public.exchanges set status = 'done', updated_at = now() where id = p_id;
   elsif p_action = 'accept' and ex.status = 'open' and ex.kind = 'loan' and ex.to_user = me then
@@ -156,7 +161,7 @@ begin
     select * into ex from public.exchanges where id = p_id;
     if ex.from_swapped and ex.to_swapped then
       for r in select * from public.exchange_items where exchange_id = p_id loop
-        perform app.move_copies(r.item_id, r.qty, r.giver, case when r.giver = ex.from_user then ex.to_user else ex.from_user end);
+        perform app.move_copies(r, case when r.giver = ex.from_user then ex.to_user else ex.from_user end);
       end loop;
       update public.exchanges set status = 'done', updated_at = now() where id = p_id;
     end if;

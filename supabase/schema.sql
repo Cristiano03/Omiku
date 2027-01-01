@@ -55,7 +55,7 @@ begin
   if a+new.qty>q then raise exception 'Sovrassegnazione: possedute %, richieste %',q,a+new.qty using errcode='23514'; end if;
   return new;
 end $$;
-create trigger t_assign before insert or update of qty on deck_assignments for each row execute function chk_assign();
+create trigger t_assign before insert or update on deck_assignments for each row execute function chk_assign();
 create function chk_item_qty() returns trigger language plpgsql set search_path = public as $$
 begin
   if (select coalesce(sum(qty),0) from deck_assignments where item_id=new.id)>new.qty then
@@ -110,7 +110,6 @@ create policy own on collection_items for all to authenticated using (user_id = 
 create policy own on decks for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 create policy own on wishlist for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 create policy own_read on transactions for select to authenticated using (user_id = (select auth.uid()));
-create policy own_insert on transactions for insert to authenticated with check (user_id = (select auth.uid()));
 create policy own on deck_cards for all to authenticated
   using (exists(select 1 from decks d where d.id=deck_id and d.user_id=(select auth.uid())))
   with check (exists(select 1 from decks d where d.id=deck_id and d.user_id=(select auth.uid())));
@@ -122,11 +121,11 @@ revoke all on all tables in schema public from anon;
 revoke all on all sequences in schema public from anon;
 -- tabelle condivise e cronologia: in sola lettura per gli utenti (Supabase dà tutti i permessi di default; RLS li bloccherebbe comunque)
 revoke insert, update, delete, truncate, references, trigger on cards, printings, catalog_sync from authenticated;
-revoke update, delete, truncate, references, trigger on transactions from authenticated;
+revoke insert, update, delete, truncate, references, trigger on transactions from authenticated;
 revoke truncate, references, trigger on collection_items, decks, deck_cards, deck_assignments, wishlist from authenticated;
 grant select on cards, printings, catalog_sync to authenticated;
 grant select, insert, update, delete on collection_items, decks, deck_cards, deck_assignments, wishlist to authenticated;
-grant select, insert on transactions to authenticated;
+grant select on transactions to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
 
 -- ============================================================ FUNZIONI INTERNE (schema app: non chiamabili dal sito)

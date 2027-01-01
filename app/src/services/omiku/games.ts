@@ -1,31 +1,33 @@
 // Saved games and Join (step 11d): supabase/aggiorna-omiku-partite.sql.
 import { z } from "zod";
 import { backend, supabase, type Fail } from "./client";
+import { ensureInCatalog } from "./collection";
 
 const api = backend({ P0002: "GAME_CLOSED", "42501": "SEAT_TAKEN" });
 const fail: Fail = api.fail;
 
 export type SavedSeat = { name: string; userId?: string; commanderName?: string; commanderPrinting?: string; commanderArt?: string | null; life: number };
 
-/** Saves the finished game with its seats. Returns the id for the QR (/join/<id>). */
+/** Saves the finished game with its seats, all or nothing. Returns the id for the QR (/join/<id>). */
 export async function saveGame(g: { playedAt: string; minutes: number; winnerSeat: number | null; seats: SavedSeat[] }): Promise<string> {
-  const res = await supabase.from("games").insert({ played_at: g.playedAt, minutes: g.minutes, players: g.seats.length, winner_seat: g.winnerSeat }).select("id").single();
-  if (res.error) fail(res.error);
-  const id = z.object({ id: z.string() }).parse(res.data).id;
-  const seats = await supabase.from("game_seats").insert(
-    g.seats.map((s, i) => ({
-      game_id: id,
-      seat: i,
-      name: s.name.slice(0, 24),
-      user_id: s.userId ?? null,
-      commander_name: s.commanderName ?? null,
-      commander_printing: s.commanderPrinting || null,
-      commander_art: s.commanderArt ?? null,
-      life: s.life,
-    })),
-  );
-  if (seats.error) fail(seats.error);
-  return id;
+  // A commander picked by search or camera may not be in our catalogue yet.
+  await ensureInCatalog(...g.seats.flatMap((s) => s.commanderPrinting || []));
+  const saved = await backend().rpc("game_save", {
+    p: {
+      played_at: g.playedAt,
+      minutes: g.minutes,
+      winner_seat: g.winnerSeat,
+      seats: g.seats.map((s) => ({
+        name: s.name,
+        user_id: s.userId ?? null,
+        commander_name: s.commanderName ?? null,
+        commander_printing: s.commanderPrinting || null,
+        commander_art: s.commanderArt ?? null,
+        life: s.life,
+      })),
+    },
+  });
+  return z.string().parse(saved);
 }
 
 export type GamePreview = {

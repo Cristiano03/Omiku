@@ -15,6 +15,8 @@ export type { Session };
 type DbError = { message?: string; code?: string };
 export type Fail = (e: DbError) => never;
 
+const PAGE = 1000; // Supabase returns at most this many rows per request, without saying it cut the rest
+
 /**
  * Database calls with named errors. The functions raise PTnnn codes (nnn = HTTP status); `codes` adds what
  * a code means for one service ({ "42501": "NOT_ACCEPTING" }).
@@ -35,7 +37,17 @@ export function backend(codes: Record<string, string> = {}) {
     if (error) fail(error);
     return data as T;
   }
-  return { fail, rpc };
+  /** Every row of a query that can have more than one page. The query needs a fixed order. */
+  async function all(page: (from: number, to: number) => PromiseLike<{ data: unknown[] | null; error: DbError | null }>): Promise<unknown[]> {
+    const rows: unknown[] = [];
+    for (;;) {
+      const { data, error } = await page(rows.length, rows.length + PAGE - 1);
+      if (error) fail(error);
+      rows.push(...(data ?? []));
+      if ((data?.length ?? 0) < PAGE) return rows;
+    }
+  }
+  return { fail, rpc, all };
 }
 
 /** Supabase auth error → one short sentence for the user (TONE-OF-VOICE: plain, no blame). */

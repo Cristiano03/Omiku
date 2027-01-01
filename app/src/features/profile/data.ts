@@ -7,8 +7,7 @@ import { accountId, useAccount } from "../auth/account";
 export function useProfile() {
   const a = useAccount();
   const uid = a.status === "account" ? a.session.user.id : null;
-  const email = a.status === "account" ? (a.session.user.email ?? "") : "";
-  return useQuery({ queryKey: ["profile", uid], queryFn: () => getProfile(uid!, email), enabled: !!uid, staleTime: 5 * 60_000 });
+  return useQuery({ queryKey: ["profile", uid], queryFn: () => getProfile(uid!), enabled: !!uid, staleTime: 5 * 60_000 });
 }
 
 export async function updateProfile(p: Profile) {

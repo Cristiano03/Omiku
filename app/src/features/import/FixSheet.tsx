@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Sheet } from "../../components/layout/Sheet";
 import { Button } from "../../components/ui/Button";
+import { LongList } from "../../components/ui/LongList";
 import { Spinner } from "../../components/ui/Spinner";
 import type { Card } from "../../services/scryfall";
 import { usePrints } from "../cards/useCard";
@@ -52,9 +53,9 @@ function Printings({ card, onPick }: { card: Card; onPick: (c: Card) => void }) 
   if (prints.isError) return <p className={`${styles.muted} t-body-s`}>Couldn't load the printings. Try again.</p>;
   return (
     <div className={styles.options}>
-      {prints.data.map((p) => (
-        <CardOption key={p.id} card={p} selected={p.id === card.id} onPick={() => onPick(p)} />
-      ))}
+      <LongList name="fix-printing" items={prints.data}>
+        {(p) => <CardOption key={p.id} card={p} selected={p.id === card.id} onPick={() => onPick(p)} />}
+      </LongList>
     </div>
   );
 }

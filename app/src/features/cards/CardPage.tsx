@@ -7,6 +7,7 @@ import { Badge } from "../../components/ui/Badge";
 import { DetailRow } from "../../components/ui/DetailRow";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { SectionTabs } from "../../components/ui/SectionTabs";
+import { LongList } from "../../components/ui/LongList";
 import { Spinner } from "../../components/ui/Spinner";
 import { StatTile } from "../../components/ui/StatTile";
 import { userMessage } from "../../services/errors";
@@ -172,9 +173,9 @@ function PrintingsTab({ card }: { card: Card }) {
         </p>
       </div>
       <div className={styles.list}>
-        {list.map((p) => (
-          <PrintRow key={p.id} print={p} current={p.id === card.id} onPress={() => navigate(`/card/${p.id}?tab=printings`, { replace: true })} />
-        ))}
+        <LongList name="printings" items={list}>
+          {(p) => <PrintRow key={p.id} print={p} current={p.id === card.id} onPress={() => navigate(`/card/${p.id}?tab=printings`, { replace: true })} />}
+        </LongList>
       </div>
       <p className={`${styles.muted} t-caption`}>Tap a printing to preview it and update the price.</p>
     </section>

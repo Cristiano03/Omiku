@@ -12,7 +12,7 @@ const messages: Record<string, string> = {
   IN_DECK: "Some of these copies are in a deck. Take them out of the deck first.",
   SAVE_FAILED: "Couldn't save. Try again.",
   NOT_ACCEPTING: "This player isn't accepting friend requests.",
-  CARDS_GONE: "Some cards are no longer in the collection. Change the exchange and try again.",
+  CARDS_GONE: "Some cards have changed or left the collection. Cancel this exchange and make a new one.",
   NOT_NOW: "This exchange has changed. Go back and open it again.",
   GAME_CLOSED: "This game can no longer be joined. Games stay open for 7 days.",
   SEAT_TAKEN: "Someone already took that seat.",

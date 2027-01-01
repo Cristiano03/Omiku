@@ -245,7 +245,7 @@ export async function friendCollection(id: string): Promise<FriendCard[]> {
         price: z.number().nullable(),
       }),
     )
-    .parse(await rpc("friend_collection", { p_user: id }))
+    .parse(await api.all((a, b) => supabase.rpc("friend_collection", { p_user: id }).order("name").order("printing_id").range(a, b)))
     .map((r) => ({
       printingId: r.printing_id,
       oracleId: r.oracle_id,
@@ -278,6 +278,6 @@ export async function cardsForMyDecks(id: string): Promise<CardForYou[]> {
         wished: z.boolean(),
       }),
     )
-    .parse(await rpc("cards_for_my_decks", { p_user: id }))
+    .parse(await api.all((a, b) => supabase.rpc("cards_for_my_decks", { p_user: id }).order("oracle_id").range(a, b)))
     .map((r) => ({ printingId: r.printing_id, oracleId: r.oracle_id, name: r.name, image: r.image, free: r.free, priceEur: r.price, deckId: r.deck_id, deckName: r.deck_name, wished: r.wished }));
 }

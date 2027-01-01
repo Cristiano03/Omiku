@@ -16,7 +16,7 @@ import { SearchField } from "../../components/ui/SearchField";
 import { Spinner } from "../../components/ui/Spinner";
 import { formatPrice, formatPriceWhole } from "../../lib/formatPrice";
 import { userMessage } from "../../services/errors";
-import { createDeck, importToDeck, suggestedColor, type DeckColor } from "../../services/omiku/decks";
+import { createDeck, suggestedColor, type DeckColor } from "../../services/omiku/decks";
 import { splitName, type Card } from "../../services/scryfall";
 import { useCard } from "../cards/useCard";
 import { useCollection } from "../collection";
@@ -250,9 +250,8 @@ function Build({ printingId }: { printingId: string }) {
     setBusy(true);
     let id = 0;
     const ok = await save(async () => {
-      id = await createDeck({ name: short, color, commander: { printingId: c.id, oracleId: c.oracleId } });
-      const rows = Object.values(final).flat().map((p) => ({ printingId: p.printingId, qty: p.qty, commander: false, exact: true }));
-      if (rows.length) await importToDeck(id, rows);
+      const cards = Object.values(final).flat().map((p) => ({ printingId: p.printingId, qty: p.qty, commander: false, exact: true }));
+      id = await createDeck({ name: short, color, commander: { printingId: c.id, oracleId: c.oracleId }, cards });
     });
     setBusy(false);
     if (!ok) return;
