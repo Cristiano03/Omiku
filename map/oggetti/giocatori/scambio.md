@@ -4,7 +4,7 @@ description: scambi, regali e prestiti tra amici
 cluster: giocatori
 universe: live
 status: verified
-verified: 2026-12-29, 91dd867 più modifiche locali
+verified: 2027-01-01, 8c0c9cf
 entity: app/src/services/omiku/exchanges.ts
 ---
 
@@ -20,7 +20,7 @@ Le carte cambiano proprietario solo quando entrambi sono d'accordo. L'app può l
 
 - Stati possibili: `supabase/aggiorna-omiku-scambi.sql:14` `status`
 - Carte, con `item_id` senza vincolo verso la collezione: `supabase/aggiorna-omiku-scambi.sql:28` `item_id`
-- Spostamento delle copie: `supabase/aggiorna-omiku-scambi.sql:49` `app.move_copies`
+- Spostamento delle copie: `supabase/aggiorna-omiku-scambi.sql:53` `app.move_copies`
 - Forma nell'app: `app/src/services/omiku/exchanges.ts:41` `Exchange`
 - Che cosa aspetta te: `app/src/services/omiku/exchanges.ts:134` `needsMe`
 

@@ -23,8 +23,7 @@ Su https://supabase.com/dashboard crea un **nuovo progetto** (regione **Central 
    6. `supabase/aggiorna-omiku-scambi.sql`
    7. `supabase/aggiorna-omiku-partite.sql`
    8. `supabase/aggiorna-omiku-indici.sql`
-
-Gli altri `aggiorna-*.sql` servono solo a database più vecchi: su un progetto nuovo **non** vanno eseguiti.
+   9. `supabase/aggiorna-omiku-revisione.sql`
 
 ## 3. Supabase: indirizzo e chiave pubblica
 1. **Project Settings** → **API Keys** (oppure il pulsante **Connect** in alto): copia la **Publishable key** (`sb_publishable_…`). Va bene anche la vecchia chiave **anon** (`eyJ…`).
@@ -67,14 +66,14 @@ Dopo aver creato il tuo account: Supabase → **Authentication** → **Sign In /
 
 ## Aggiornamenti
 Quando ricevi file nuovi: `npm install --prefix app` (se è cambiato `app/package.json`) e `npm run deploy`.
-Se cambia `supabase/schema.sql`, insieme ai file arriva anche lo script SQL da eseguire nel SQL Editor (lo schema completo va eseguito solo su un progetto nuovo).
+Se cambia il database, **prima** di pubblicare esegui nel SQL Editor lo script `aggiorna-omiku-*.sql` indicato (lo schema completo va eseguito solo su un progetto nuovo).
 
 ## In locale
 `npm run dev --prefix app` e apri http://127.0.0.1:5175: è lo stesso sito, collegato allo stesso database Supabase.
 
 ## Prove
 - `npm test`: prova lo schema su un PostgreSQL temporaneo che imita Supabase (sicurezza tra utenti, mazzi, importazioni, desideri, amici, feed, scambi, partite, richieste simultanee). Non tocca Supabase.
-- `npm run test:web`: prova tutte le operazioni del sito contro lo stesso database temporaneo, con Scryfall vero (serve la rete).
+- `npm run check --prefix app`: tipi, stile e prove dell'app.
 
 ## Se qualcosa non va
 - **"Configurazione mancante"**: `app/.env` è vuoto o incompleto (passo 3). Correggilo e pubblica di nuovo.

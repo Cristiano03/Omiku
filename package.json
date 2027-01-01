@@ -2,19 +2,15 @@
   "name": "mtg-commander-manager",
   "private": true,
   "type": "module",
-  "workspaces": [
-    "backend",
-    "frontend"
-  ],
   "scripts": {
-    "dev": "npm run dev -w frontend",
-    "build": "npm run build -w frontend",
-    "typecheck": "npm run build -w frontend",
+    "dev": "npm run dev --prefix app",
     "test": "tsx tests/supabase-schema.ts",
-    "test:web": "tsx tests/routes.ts",
-    "test:scanner": "tsx tests/scanner-recognize.ts",
     "firebase": "npx -y firebase-tools@15.34.1",
-    "deploy": "npx -y firebase-tools@15.34.1 deploy --only hosting",
-    "anteprima": "tsx tests/anteprima.ts"
+    "deploy": "npx -y firebase-tools@15.34.1 deploy --only hosting"
+  },
+  "devDependencies": {
+    "embedded-postgres": "18.4.0-beta.17",
+    "pg": "^8.12.0",
+    "tsx": "^4.16.0"
   }
 }

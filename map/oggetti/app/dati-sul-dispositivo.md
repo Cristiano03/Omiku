@@ -4,7 +4,7 @@ description: cache, copia offline e preferenze salvate nel browser
 cluster: app
 universe: live
 status: verified
-verified: 2026-12-29, 91dd867 più modifiche locali
+verified: 2027-01-01, 8c0c9cf
 entity: app/src/data/db.ts
 ---
 
@@ -18,7 +18,7 @@ Il database è la verità. Offline si leggono le ultime copie, ma non si salva n
 
 ## Forma
 
-- Copia offline di collezione, desideri e mazzi: `app/src/data/db.ts:22` `withSnapshot`
+- Copia offline di collezione, desideri e mazzi: `app/src/data/db.ts:23` `withSnapshot`, usata solo se manca la rete o il server non risponde: gli altri errori si vedono
 - Rilettura dopo un cambio ai mazzi: `app/src/features/decks/data.ts:24` `refreshDecks`
 - Rilettura dopo un cambio alla collezione: `app/src/features/collection/data.ts:34` `save`
 

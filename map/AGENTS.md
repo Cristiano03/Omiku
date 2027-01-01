@@ -19,7 +19,7 @@ Mappa del codice di Omiku: che cosa sono le cose, come si muovono, che cosa si r
 | [carte](oggetti/carte/_index.md) | catalogo, copie della collezione, desideri |
 | [mazzi](oggetti/mazzi/_index.md) | mazzo, copie riservate |
 | [giocatori](oggetti/giocatori/_index.md) | account, profilo, amicizia, scambio, feed, partita |
-| [app](oggetti/app/_index.md) | database, dati sul dispositivo, vecchio sito |
+| [app](oggetti/app/_index.md) | database, dati sul dispositivo |
 
 ## La regola
 

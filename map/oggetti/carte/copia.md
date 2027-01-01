@@ -4,7 +4,7 @@ description: una riga della collezione, cioè un gruppo di copie identiche
 cluster: carte
 universe: live
 status: verified
-verified: 2026-12-29, 91dd867 più modifiche locali
+verified: 2027-01-01, 8c0c9cf
 entity: app/src/services/omiku/collection.ts
 ---
 
@@ -20,8 +20,8 @@ Copie uguali stanno in una riga sola, così aggiungere somma e cambiare stampa p
 
 - Tabella e chiave di unicità: `supabase/schema.sql:20` `collection_items`
 - La quantità non scende sotto le copie riservate: `supabase/schema.sql:59` `chk_item_qty`
-- Aggiunta che somma: `supabase/schema.sql:341` `collection_add`
-- Modifica che può unire le righe: `supabase/schema.sql:405` `collection_edit`
+- Aggiunta che somma: `supabase/schema.sql:340` `collection_add`
+- Modifica che può unire le righe: `supabase/schema.sql:404` `collection_edit`
 - Forma nell'app: `app/src/services/omiku/collection.ts:12` `CopyGroup`
 - Salvataggio con avviso e rilettura: `app/src/features/collection/data.ts:34` `save`
 
@@ -34,7 +34,7 @@ Copie uguali stanno in una riga sola, così aggiungere somma e cambiare stampa p
 ## Se lo cambi
 
 - **Colpisce:** `collection_list` e lo schema `listRow` dell'app, che devono restare uguali; filtri e totali della collezione; Home; il vassoio da smistare; gli [scambi](../giocatori/scambio.md), che ricordano `item_id` senza vincolo verso la riga.
-- **Non colpisce:** la composizione dei mazzi: togliere una copia lascia la carta nel mazzo, che la mostra come mancante. Fa eccezione la stampa scelta, che segue la copia (`supabase/schema.sql:398` `app.follow_print`).
+- **Non colpisce:** la composizione dei mazzi: togliere una copia lascia la carta nel mazzo, che la mostra come mancante. Fa eccezione la stampa scelta, che segue la copia (`supabase/schema.sql:397` `app.follow_print`).
 
 ## Dove si vede
 

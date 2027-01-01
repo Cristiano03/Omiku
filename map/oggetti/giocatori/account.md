@@ -4,7 +4,7 @@ description: accesso, ospite e chi può salvare
 cluster: giocatori
 universe: live
 status: verified
-verified: 2026-12-29, 91dd867 più modifiche locali
+verified: 2027-01-01, 8c0c9cf
 entity: app/src/features/auth/account.ts
 ---
 
@@ -21,8 +21,8 @@ Si può guardare l'app senza account. Ogni salvataggio passa da `requireAccount`
 - Stati e ascolto della sessione: `app/src/features/auth/account.ts:22` `onAuthStateChange`
 - Porta per i salvataggi: `app/src/features/auth/AccountNeeded.tsx:18` `requireAccount`
 - Uscita, che cancella le copie locali: `app/src/features/auth/account.ts:62` `logOut`
-- Eliminazione totale: `supabase/schema.sql:861` `account_delete`
-- Identità nelle funzioni del database: `supabase/schema.sql:134` `app.uid`
+- Eliminazione totale: `supabase/schema.sql:860` `account_delete`
+- Identità nelle funzioni del database: `supabase/schema.sql:133` `app.uid`
 
 ## Collegato a
 

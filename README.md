@@ -13,12 +13,10 @@ app/        Omiku: React + TypeScript + Vite. È l'app su cui si lavora
   src/data/        copie per la lettura offline
   src/components/  parti riusabili
   src/design/      colori, misure e animazioni
-supabase/   schema.sql più gli script aggiorna-*.sql, da eseguire a mano nel SQL Editor
+supabase/   schema.sql più gli script aggiorna-omiku-*.sql, da eseguire a mano nel SQL Editor
 map/        mappa del codice: che cosa sono le cose e che cosa si muove se ne cambi una
-docs/       architettura, pubblicazione, sicurezza; alcuni documenti parlano ancora del vecchio sito
-tests/      prove dello schema e del vecchio sito su un PostgreSQL temporaneo
-frontend/   vecchio sito: superato, ma le prove in tests/ lo usano ancora
-backend/    vecchio server per il Mac: contiene il database locale
+docs/       architettura, pubblicazione, sicurezza
+tests/      prove dello schema su un PostgreSQL temporaneo
 firebase/   rinvio dal vecchio indirizzo
 ```
 
@@ -30,13 +28,10 @@ npm run check --prefix app    # tipi, stile e prove
 ```
 
 ## Comandi della cartella principale
-Riguardano il database e il vecchio sito. Prima serve `npm install`.
+Prima serve `npm install`.
 ```
-npm test               # prove di tutto il database, comprese le parti di Omiku
-npm run test:web       # operazioni del vecchio sito (serve la rete)
-npm run test:scanner   # scanner del vecchio sito
-npm run dev            # il vecchio sito, non Omiku
-npm run anteprima      # il vecchio sito con dati di esempio: http://127.0.0.1:5174
+npm test               # prove di tutto il database
+npm run dev            # come npm run dev --prefix app
 ```
 
 ## Dove continuare

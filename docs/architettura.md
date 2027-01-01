@@ -13,11 +13,10 @@ Nessun server: l'app Omiku (React, su Firebase Hosting) parla direttamente con *
 ## Regole che non vanno rotte
 1. **Copie reali** (`collection_items`), **composizione desiderata** (`deck_cards`) e **copie riservate** (`deck_assignments`) sono tre cose distinte.
 2. L'impossibilità di assegnare più copie di quelle possedute è garantita dai trigger di `schema.sql`, non solo dal codice.
-3. Un'operazione che tocca più tabelle dovrebbe essere **una** funzione del database: una chiamata = una transazione, tutto o niente. Oggi fanno eccezione, con più chiamate: spostare o sostituire una carta tra mazzi, aggiungere a un mazzo dalla scansione, importare desideri, salvare una partita.
+3. Un'operazione che tocca più tabelle dovrebbe essere **una** funzione del database: una chiamata = una transazione, tutto o niente. Oggi fanno eccezione, con più chiamate: sostituire una carta in un mazzo, aggiungere a un mazzo dalla scansione, creare, duplicare o clonare un mazzo (se un passo fallisce, il mazzo nuovo viene eliminato).
 4. Nell'app c'è solo la chiave pubblica di Supabase. La sicurezza vera sono le regole RLS: ogni riga di collezione, mazzi e desideri ha un `user_id` e ognuno vede e modifica solo le proprie. Ciò che vedono amici e altri giocatori passa solo da funzioni che controllano amicizia, privacy e visibilità.
 5. Il catalogo (`cards`, `printings`) è condiviso: tutti lo leggono, ma lo scrive solo il database scaricando i dati da Scryfall (`catalog_fetch`, `catalog_refresh`, estensione `http`): l'app passa solo identificativi. Limiti per account e freno alle richieste: vedi `docs/sicurezza.md`.
 6. Errori delle funzioni: i codici `PTnnn` di `schema.sql` diventano lo stato HTTP `nnn`; gli script di Omiku usano codici Postgres (`42501`, `P0002`). `client.ts` li traduce in messaggi.
 
-## Cartelle storiche
-- `frontend/` è il sito precedente. Omiku non lo usa; restano legate a lui le prove in `tests/`. Lo descrivono ancora `docs/api.md` e `docs/scanner.md`.
-- `backend/` è il vecchio server per il Mac (Express + PostgreSQL incorporato). Resta perché contiene il database locale (`backend/.data`) e perché le prove usano il suo PostgreSQL incorporato.
+## Il vecchio sito
+Il sito e il server precedenti sono stati tolti dal repository: restano nella cronologia di Git (cartelle `frontend/` e `backend/`). Sul Mac, fuori da Git, resta `backend/` con il vecchio database locale (`.data/postgres`), i suoi backup (`.data/backups`) e il file `.env` che serve ad aprirlo.

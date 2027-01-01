@@ -3,7 +3,7 @@ type: process
 description: la partita finita viene salvata e gli altri prendono il posto dal QR
 universe: live
 status: verified
-verified: 2026-12-29, 91dd867 più modifiche locali
+verified: 2027-01-01, 8c0c9cf
 consumes: [../oggetti/giocatori/partita.md, ../oggetti/giocatori/account.md, ../oggetti/carte/catalogo.md]
 produces: [../oggetti/giocatori/partita.md, ../oggetti/giocatori/amicizia.md]
 ---
@@ -23,13 +23,13 @@ Il QR si apre anche senza account, così chi non ha Omiku vede subito la sua par
 ## Passi
 
 1. Salvataggio dal riepilogo: `app/src/features/play/RecapPage.tsx:31` `save`
-2. Due scritture separate, partita e poi posti: `app/src/services/omiku/games.ts:11` `saveGame`
+2. Comandanti in catalogo, poi partita e posti in un solo passo: `app/src/services/omiku/games.ts:12` `saveGame`, `supabase/aggiorna-omiku-revisione.sql:25` `game_save`
 3. Anteprima pubblica: `supabase/aggiorna-omiku-partite.sql:61` `game_preview`
 4. Scelta del posto, ricordata se prima serve accedere: `app/src/features/play/JoinPage.tsx:59` `pick`
 5. Assegnazione: `supabase/aggiorna-omiku-partite.sql:78` `game_claim`
 6. Richieste di amicizia a chi era al tavolo: `app/src/features/play/JoinPage.tsx:122` `sendFriendRequest`
 
-I due casi in cui il salvataggio può fallire sono nella scheda [partita](../oggetti/giocatori/partita.md).
+I limiti del salvataggio sono nella scheda [partita](../oggetti/giocatori/partita.md).
 
 ## Se lo cambi
 

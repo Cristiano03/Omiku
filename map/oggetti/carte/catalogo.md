@@ -4,7 +4,7 @@ description: carte e stampe condivise, scritte solo dal database
 cluster: carte
 universe: live
 status: verified
-verified: 2026-12-29, 91dd867 più modifiche locali
+verified: 2027-01-01, 8c0c9cf
 entity: supabase/schema.sql
 ---
 
@@ -20,9 +20,9 @@ Tutti vedono lo stesso catalogo, quindi nessun utente deve poterlo falsare. L'ap
 
 - Carta, chiave `oracle_id`: `supabase/schema.sql:11` `cards`
 - Stampa, chiave `id`, con prezzi in euro: `supabase/schema.sql:14` `printings`
-- Scrittura da Scryfall: `supabase/schema.sql:255` `app.catalog_save`
-- Aggiunta, massimo 75 per volta e 120 richieste al minuto: `supabase/schema.sql:287` `catalog_fetch`
-- Aggiornamento dei prezzi: `supabase/schema.sql:302` `catalog_refresh`
+- Scrittura da Scryfall: `supabase/schema.sql:254` `app.catalog_save`
+- Aggiunta, massimo 75 per volta e 120 richieste al minuto: `supabase/schema.sql:286` `catalog_fetch`
+- Aggiornamento dei prezzi: `supabase/schema.sql:301` `catalog_refresh`
 - Lato app: `app/src/services/omiku/collection.ts:106` `ensureInCatalog`
 
 ## Collegato a

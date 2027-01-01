@@ -37,4 +37,4 @@ Trova la riga, apri solo le schede indicate, leggi "Se lo cambi". Qui non ci son
 |---|---|
 | uno script in `supabase/` | [database](../oggetti/app/database.md), [cambiare il database](../processi/cambiare-il-database.md) |
 | `firebase.json`, un servizio esterno | [pubblicare](../processi/pubblicare.md) |
-| `frontend/`, `backend/`, `tests/` | [vecchio sito](../oggetti/app/vecchio-sito.md) |
+| `tests/` | [database](../oggetti/app/database.md) |

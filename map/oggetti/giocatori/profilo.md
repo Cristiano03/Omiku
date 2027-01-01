@@ -4,7 +4,7 @@ description: come ti vedono gli altri, privacy e colore dell'app
 cluster: giocatori
 universe: live
 status: verified
-verified: 2026-12-29, 91dd867 più modifiche locali
+verified: 2027-01-01, 8c0c9cf
 entity: app/src/services/omiku/profile.ts
 ---
 
@@ -14,7 +14,7 @@ Una riga di `profiles` per account: nome, username, biografia, colore, carta del
 
 ## Perché è fatto così
 
-La riga nasce al primo salvataggio, non alla registrazione: finché non c'è, l'app mostra valori predefiniti presi dall'email. Gli altri non leggono mai la tabella: passano da funzioni che controllano la privacy.
+La riga nasce al primo salvataggio, non alla registrazione: finché non c'è, l'app mostra valori predefiniti, con il nome neutro "Player". Gli altri non leggono mai la tabella: passano da funzioni che controllano la privacy.
 
 ## Forma
 
@@ -23,7 +23,7 @@ La riga nasce al primo salvataggio, non alla registrazione: finché non c'è, l'
 - Salvataggio, username già preso: `app/src/services/omiku/profile.ts:79` `saveProfile`
 - Chi può vederlo: `supabase/aggiorna-omiku-amici.sql:44` `app.can_see_profile`
 - Con "Solo io" chiude anche i mazzi: `supabase/aggiorna-omiku-amici.sql:53` `app.is_private`
-- Colore dell'app: `app/src/features/profile/data.ts:45` `useAppTheme`
+- Colore dell'app: `app/src/features/profile/data.ts:44` `useAppTheme`
 
 ## Collegato a
 

@@ -4,7 +4,7 @@ description: una carta che vuoi, con quantità e stampa facoltativa
 cluster: carte
 universe: live
 status: verified
-verified: 2026-12-29, 91dd867 più modifiche locali
+verified: 2027-01-01, 8c0c9cf
 entity: app/src/services/omiku/collection.ts
 ---
 
@@ -21,8 +21,8 @@ Ragiona per carta, non per stampa: `printing_id` vuoto vuol dire "qualsiasi", e 
 - Tabella, unica per utente e carta: `supabase/schema.sql:37` `wishlist`
 - Mazzo di destinazione: `supabase/aggiorna-omiku-desideri.sql:3` `deck_id`
 - Lettura con la stampa più economica: `app/src/services/omiku/collection.ts:146` `listWishlist`
-- "Got it", copia in collezione e desiderio che scende insieme: `supabase/schema.sql:789` `wishlist_purchase`
-- Mancanti di un mazzo: `app/src/services/omiku/decks.ts:342` `missingToWishlist`
+- "Got it", copia in collezione e desiderio che scende insieme: `supabase/schema.sql:788` `wishlist_purchase`
+- Mancanti di un mazzo: `app/src/services/omiku/decks.ts:336` `missingToWishlist`
 
 ## Collegato a
 
@@ -33,7 +33,7 @@ Ragiona per carta, non per stampa: `printing_id` vuoto vuol dire "qualsiasi", e 
 ## Se lo cambi
 
 - **Colpisce:** pagina Wishlist, "Got it", scambi completati (tolgono ciò che hai ricevuto), suggerimenti dalle carte degli amici.
-- **Non colpisce:** `wishlist_list`, `wishlist_set_printing` e `wishlist_set_prices`: le usa solo il [vecchio sito](../app/vecchio-sito.md).
+- **Non colpisce:** `wishlist_list`, `wishlist_set_printing` e `wishlist_set_prices`: Omiku non le usa (vedi [database](../app/database.md)).
 
 ## Dove si vede
 

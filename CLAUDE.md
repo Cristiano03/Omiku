@@ -4,7 +4,7 @@
 Rispondi sempre in italiano.
 
 ## Dove andare
-- L'app è **Omiku**, in `app/`; il database è in `supabase/`. `frontend/` e `backend/` sono il vecchio sito: non modificarli se non è richiesto.
+- L'app è **Omiku**, in `app/`; il database è in `supabase/`. `backend/`, solo sul Mac e fuori da Git, contiene il vecchio database locale con i suoi backup: non cancellarlo.
 - Prima di cambiare dati, regole o funzioni del database: `map/impatti/CONTEXT.md` dice quali schede aprire. Per tutto il resto della mappa: `map/AGENTS.md`.
 - Se una modifica rende falsa una scheda, correggi la scheda nello stesso lavoro.
 - Avvio: `npm run dev --prefix app` (porta 5175). Controllo: `npm run check --prefix app`.

@@ -4,7 +4,7 @@ description: un mazzo Commander, la sua lista e le sue impostazioni
 cluster: mazzi
 universe: live
 status: verified
-verified: 2026-12-29, 91dd867 più modifiche locali
+verified: 2027-01-01, 8c0c9cf
 entity: app/src/services/omiku/decks.ts
 ---
 
@@ -20,11 +20,11 @@ Il mazzo dice che cosa vuoi giocare, anche se è incompleto. Curva, ruoli, brack
 
 - Mazzo e carte: `supabase/schema.sql:23` `decks`, `supabase/schema.sql:29` `deck_cards`
 - Colonne di Omiku, tra cui `visibility`, che parte da `friends`: `supabase/aggiorna-omiku-mazzi.sql:6` `visibility`
-- Massimo due comandanti, una copia ciascuno: `supabase/schema.sql:503` `deck_change_card`
+- Massimo due comandanti, una copia ciascuno: `supabase/schema.sql:502` `deck_change_card`
 - Lettura completa: `app/src/services/omiku/decks.ts:160` `getDeck`
 - Piano di gioco, JSON dentro un testo: `app/src/services/omiku/decks.ts:232` `readPlan`
 - Calcoli puri: `app/src/features/decks/deckStats.ts:77` `estimateBracket`, `app/src/features/decks/deckStats.ts:88` `missingCards`
-- L'app crea solo mazzi fisici: `app/src/services/omiku/decks.ts:277` `createDeck`
+- L'app crea solo mazzi fisici: `app/src/services/omiku/decks.ts:291` `createDeck`
 
 ## Collegato a
 

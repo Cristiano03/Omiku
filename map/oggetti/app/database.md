@@ -4,7 +4,7 @@ description: schema, regole di sicurezza e script di aggiornamento
 cluster: app
 universe: live
 status: verified
-verified: 2026-12-29, 91dd867 più modifiche locali
+verified: 2027-01-01, 8c0c9cf
 entity: supabase/schema.sql
 ---
 
@@ -20,7 +20,7 @@ Non c'è un server: le regole stanno nel database. Ogni operazione su più tabel
 
 - Regole "solo le proprie righe": `supabase/schema.sql:109` `policy own`
 - Funzioni interne, non chiamabili dall'app: `supabase/schema.sql:68` `create schema app`
-- Codici di errore: `supabase/schema.sql:140` `app.fail`, tradotti in `app/src/services/omiku/client.ts:22` `backend`
+- Codici di errore: `supabase/schema.sql:139` `app.fail`, tradotti in `app/src/services/omiku/client.ts:24` `backend`
 - Permessi: `supabase/schema.sql:870` `revoke execute`
 
 Gli script di Omiku **non sono dentro `schema.sql`**: un progetto nuovo ha bisogno di entrambi. L'ordine ricavato dalle dipendenze è:
@@ -32,8 +32,9 @@ Gli script di Omiku **non sono dentro `schema.sql`**: un progetto nuovo ha bisog
 5. `aggiorna-omiku-amici.sql`
 6. `aggiorna-omiku-feed.sql`, `aggiorna-omiku-scambi.sql`, `aggiorna-omiku-partite.sql`
 7. `aggiorna-omiku-indici.sql`
+8. `aggiorna-omiku-revisione.sql`
 
-Gli altri `aggiorna-*.sql` sono precedenti e servono solo a database più vecchi: `schema.sql` ne contiene già il risultato. Rieseguirli può riportare indietro una funzione, per esempio `deck_get`.
+Funzioni rimaste dal vecchio sito, che Omiku non chiama: `collection_bulk_delete`, `collection_set_printings`, `deck_archive`, `deck_bulk_remove`, `deck_collect`, `deck_convert`, `deck_editions`, `my_oracles`, `stats`, `wishlist_list`, `wishlist_set_printing`, `wishlist_set_prices`. Alcune servono alle prove.
 
 Sul progetto Supabase vero, amici, feed e partite coincidono con gli script (controllato il 2026-12-29). Gli appunti del progetto dicono che sono applicati anche profili e scambi: non ricontrollato.
 
@@ -44,7 +45,7 @@ Sul progetto Supabase vero, amici, feed e partite coincidono con gli script (con
 
 ## Se lo cambi
 
-- **Colpisce:** il servizio dell'app che legge quella funzione, perché controlla la forma dei dati con zod; il vecchio sito, che usa le stesse tabelle; `npm test`.
+- **Colpisce:** il servizio dell'app che legge quella funzione, perché controlla la forma dei dati con zod; `npm test`.
 - **Non colpisce:** il progetto Supabase, finché qualcuno non esegue lo script a mano.
 
 ## Dove si vede

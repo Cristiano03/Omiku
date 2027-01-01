@@ -7,7 +7,7 @@ Un cambiamento si prepara così: [impatti](impatti/CONTEXT.md), poi le schede ch
 | Stato | Che cosa | Come trattarlo |
 |---|---|---|
 | `live` | `app/`, `supabase/` | si lavora qui |
-| `leftover` | `frontend/`, `backend/`, le funzioni del database usate solo dal vecchio sito | si tocca solo se il lavoro riguarda proprio quello: vedi [vecchio sito](oggetti/app/vecchio-sito.md) |
+| `leftover` | le funzioni del database che usava solo il vecchio sito, elencate in [database](oggetti/app/database.md) | si tocca solo se il lavoro riguarda proprio quello |
 | `ghost` | la pagina `/waitlist` (segnaposto in `app/src/app/routes.tsx`), le combo nella stima del bracket, gli avvisi di prezzo | non esistono nel codice: non costruirci sopra |
 
 I commenti del codice citano `HANDOFF`, `ARCHITECTURE`, `DATA-SOURCES` e `TONE-OF-VOICE`: sono documenti di consegna che non stanno in questo repository.
@@ -40,5 +40,6 @@ Queste cose dipendono dal repository senza comparire nel codice. L'elenco contie
 
 - Progetto Supabase: riceve a mano gli script di `supabase/`; vedi [cambiare il database](processi/cambiare-il-database.md).
 - Firebase Hosting, destinazioni `archive` e `vecchio` in `.firebaserc`.
-- `.claude/launch.json`: avvia `omiku` (porta 5175) e `anteprima` del vecchio sito (porta 5174).
+- `.claude/launch.json`: avvia `omiku` (porta 5175).
+- `backend/` sul Mac, fuori da Git: il vecchio database locale e i suoi backup.
 - QR stampati o salvati dai giocatori: puntano a `/join/<id>`.

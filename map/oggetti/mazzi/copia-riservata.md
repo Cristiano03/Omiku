@@ -4,7 +4,7 @@ description: il legame tra una copia che possiedi e il mazzo che la usa
 cluster: mazzi
 universe: live
 status: verified
-verified: 2026-12-29, 91dd867 più modifiche locali
+verified: 2027-01-01, 8c0c9cf
 entity: supabase/schema.sql
 ---
 
@@ -20,8 +20,8 @@ Una copia fisica sta in un mazzo solo. Il limite lo garantisce un trigger, valid
 
 - Tabella: `supabase/schema.sql:34` `deck_assignments`
 - Mai più copie di quelle possedute, mai copie di un altro utente: `supabase/schema.sql:48` `chk_assign`
-- Allineamento, solo per mazzi fisici non archiviati: `supabase/schema.sql:171` `app.sync_deck`
-- Togliere copie impegnate chiede conferma, errore `PT409`: `supabase/schema.sql:355` `app.set_qty`
+- Allineamento, solo per mazzi fisici non archiviati: `supabase/schema.sql:170` `app.sync_deck`
+- Togliere copie impegnate chiede conferma, errore `PT409`: `supabase/schema.sql:354` `app.set_qty`
 
 ## Collegato a
 
@@ -30,7 +30,7 @@ Una copia fisica sta in un mazzo solo. Il limite lo garantisce un trigger, valid
 
 ## Se lo cambi
 
-- **Colpisce:** ogni funzione che chiama `app.sync_deck`: modifica del mazzo, importazione, acquisto di un desiderio, aggiunta dalla collezione, scambi (`app.move_copies`). Colpisce anche i conti di copie libere e mancanti in tutta l'app.
+- **Colpisce:** ogni funzione che chiama `app.sync_deck`: modifica del mazzo, importazione, acquisto di un desiderio, spostamento tra mazzi (`deck_move_card`), aggiunta dalla collezione, scambi (`app.move_copies`). Colpisce anche i conti di copie libere e mancanti in tutta l'app.
 - **Non colpisce:** i prestiti: una carta prestata non si sposta e resta riservata dov'era.
 
 ## Dove si vede

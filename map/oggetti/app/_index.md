@@ -3,4 +3,3 @@
 
 - [Database](database.md) - schema, regole di sicurezza e script di aggiornamento (verified)
 - [Dati sul dispositivo](dati-sul-dispositivo.md) - cache, copia offline e preferenze salvate nel browser (verified)
-- [Vecchio sito](vecchio-sito.md) - il sito e il server precedenti, superati ma ancora usati dalle prove (verified)

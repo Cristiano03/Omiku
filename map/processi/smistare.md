@@ -3,7 +3,7 @@ type: process
 description: le carte nuove finiscono in un mazzo o restano disponibili
 universe: live
 status: verified
-verified: 2026-12-29, 91dd867 più modifiche locali
+verified: 2027-01-01, 8c0c9cf
 consumes: [../oggetti/carte/copia.md, ../oggetti/mazzi/mazzo.md, ../oggetti/app/dati-sul-dispositivo.md]
 produces: [../oggetti/mazzi/mazzo.md, ../oggetti/mazzi/copia-riservata.md, ../oggetti/app/dati-sul-dispositivo.md]
 ---
@@ -24,7 +24,7 @@ La coda non è salvata: si ricalcola da collezione e mazzi. Solo la scelta "rest
 
 1. Coda: `app/src/features/decks/sortStore.ts:45` `cardsToSort`
 2. Mazzi adatti per colore: `app/src/features/decks/sortStore.ts:42` `decksFor`
-3. Nel mazzo: `app/src/features/decks/SortTrayPage.tsx:72` `into`, che chiama `supabase/schema.sql:598` `deck_add_items`
+3. Nel mazzo: `app/src/features/decks/SortTrayPage.tsx:72` `into`, che chiama `supabase/schema.sql:597` `deck_add_items`
 4. Tenuta da parte: `app/src/features/decks/sortStore.ts:26` `keepAvailable`
 
 ## Se lo cambi
