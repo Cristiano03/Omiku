@@ -1,6 +1,6 @@
 .page { display: flex; flex-direction: column; gap: var(--space-20); }
 .section { display: flex; flex-direction: column; gap: var(--space-10); }
-.group { overflow: hidden; border-radius: var(--radius-lg); background: var(--bg-surface); }
+.group { overflow: hidden; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--bg-surface); }
 .muted { color: var(--text-secondary); }
 .form { display: flex; flex-direction: column; gap: var(--space-16); padding-top: var(--space-20); }
 .menu { display: flex; flex-direction: column; padding-top: var(--space-12); }

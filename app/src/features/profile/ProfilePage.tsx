@@ -17,7 +17,8 @@ import { useCollection } from "../collection";
 import { ArtistCredits } from "../decks/ArtistCredits";
 import { useDecks } from "../decks/data";
 import { colorNames } from "../decks/deckStats";
-import { DeckBox } from "../decks/DeckBox";
+import { DeckLink } from "../decks/DeckBox";
+import { DeckCounts } from "../friends/Social";
 import { useProfile } from "./data";
 import styles from "./Profile.module.css";
 
@@ -100,9 +101,10 @@ export function ProfilePage() {
             <h2 className={`${styles.muted} t-body-s`}>Spotlight</h2>
             <div className={styles.shelf}>
               {shown.map((d) => (
-                <Link key={d.id} to={`/deck/${d.id}`} className={styles.big}>
-                  <DeckBox deck={d} />
-                </Link>
+                <span key={d.id} className={styles.big}>
+                  <DeckLink deck={d} slot="profile" />
+                  <DeckCounts deckId={d.id} />
+                </span>
               ))}
             </div>
           </section>
@@ -112,9 +114,10 @@ export function ProfilePage() {
             <h2 className={`${styles.muted} t-body-s`}>More decks · {more.length}</h2>
             <div className={styles.shelf}>
               {more.map((d) => (
-                <Link key={d.id} to={`/deck/${d.id}`} className={styles.small}>
-                  <DeckBox deck={d} />
-                </Link>
+                <span key={d.id} className={styles.small}>
+                  <DeckLink deck={d} slot="profile" />
+                  <DeckCounts deckId={d.id} />
+                </span>
               ))}
             </div>
           </section>
@@ -130,7 +133,7 @@ export function ProfilePage() {
             />
           )}
         </div>
-        {/* shortcut: likes and comments counts per deck and hidden cards are not on the profile yet. */}
+        {/* shortcut: hidden cards are not on the profile yet. */}
         <ArtistCredits printingIds={[...shown, ...more].map((d) => d.artPrintingId)} />
       </div>
     </Screen>

@@ -32,7 +32,7 @@ Nello scambio l'accordo e il passaggio delle carte sono due momenti: ci si accor
 2. Controproposta, che passa il turno: `supabase/aggiorna-omiku-scambi.sql:120` `exchange_change`
 3. Accetta, rifiuta, annulla, scambiato, restituito: `supabase/aggiorna-omiku-scambi.sql:137` `exchange_act`
 4. Spostamento: `supabase/aggiorna-omiku-scambi.sql:53` `app.move_copies`: se quelle libere non bastano le toglie dai mazzi di chi le dà, poi le aggiunge a chi le riceve, riallinea i mazzi e abbassa i desideri. Si ferma se la riga non c'è più o non è più la copia promessa (stampa, lingua, finitura, condizione)
-5. Rilettura nell'app: `app/src/features/friends/ExchangePages.tsx:35` `refreshExchanges`
+5. Rilettura nell'app: `app/src/features/friends/ExchangePages.tsx:36` `refreshExchanges`
 
 Uno scambio accettato lo possono annullare entrambi, finché le carte non sono passate.
 

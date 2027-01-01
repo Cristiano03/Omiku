@@ -9,12 +9,14 @@
   border: 0;
   background: none;
   color: var(--text-primary);
-  font: inherit;
   text-align: start;
   text-decoration: none;
 }
 button.row, a.row, label.row { cursor: pointer; }
 .row:focus-visible { outline: 2px solid var(--text-primary); outline-offset: calc(-1 * var(--space-2)); border-radius: var(--radius-md); }
+
+/* One-line rows stacked in a card have a hairline between them. */
+.row:not(.tall) + .row:not(.tall) { box-shadow: inset 0 1px 0 var(--border-on-surface); }
 
 .label { flex: none; color: var(--text-secondary); }
 .fill { flex: 1; }

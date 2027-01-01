@@ -34,7 +34,7 @@ type Editing = "name" | "username" | "bio" | "colors" | "pet" | "spotlight" | nu
 export function EditProfilePage() {
   const profile = useProfile();
   return (
-    <Screen>
+    <Screen utility>
       <DetailHeader parent="/me" />
       {profile.isPending ? (
         <div className={styles.loading} role="status" aria-label="Loading profile">
@@ -79,7 +79,7 @@ function Editor({ initial }: { initial: Profile }) {
       <div className={styles.page}>
         <PageHeader title="Edit profile" />
         <div className={styles.photo}>
-          <Avatar name={p.displayName || "?"} size={64} />
+          <Avatar name={p.displayName || "?"} size={96} />
           {/* shortcut: profile photos need file storage; for now everyone shows their initials. */}
         </div>
         <div className={styles.group}>

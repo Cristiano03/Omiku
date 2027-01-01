@@ -19,4 +19,4 @@
   pointer-events: auto;
 }
 .icon { flex: none; width: 18px; height: 18px; }
-.action { padding: 0 0 0 var(--space-4); border: 0; background: none; color: var(--accent-default); font: inherit; cursor: pointer; }
+.action { padding: 0 0 0 var(--space-4); border: 0; background: none; color: var(--accent-default); cursor: pointer; }

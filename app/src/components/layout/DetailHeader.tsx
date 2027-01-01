@@ -8,12 +8,14 @@ type DetailHeaderProps = {
   parent: string;
   /** One optional action on the right (More, QR…). */
   action?: ReactNode;
+  /** Floating chip in the middle (Card: "Tilt to see it shine"). */
+  hint?: ReactNode;
   /** false in a tablet pane opened from the list beside it (HANDOFF › Back on tablet). */
   back?: boolean;
 };
 
 /** Floating header of pushed screens: glass Back + one optional action. */
-export function DetailHeader({ parent, action, back: showBack = true }: DetailHeaderProps) {
+export function DetailHeader({ parent, action, hint, back: showBack = true }: DetailHeaderProps) {
   const navigate = useNavigate();
   const location = useLocation();
   // "default" = first entry of this tab: there is no screen of ours to go back to.
@@ -21,7 +23,9 @@ export function DetailHeader({ parent, action, back: showBack = true }: DetailHe
   return (
     <header className={styles.detail}>
       {showBack ? <IconButton icon="back" label="Back" onPress={back} /> : <span />}
-      {action}
+      {hint}
+      {/* Keeps the chip in the middle. */}
+      {action ?? (hint && <span className={styles.balance} />)}
     </header>
   );
 }

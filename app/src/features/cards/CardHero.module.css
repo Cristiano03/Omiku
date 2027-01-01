@@ -1,7 +1,10 @@
-/* Figma Card Detail: background 577 tall from the top of the screen, hero 400 tall with the card 250 × 349.
+/* Figma Card Detail: background 577 tall from the top of the screen, hero 400 tall with the card 270 × 377 leaning in 3D.
    Outside the Screen on purpose: it sits behind the floating header and ignores the side gutter. */
-.background { position: absolute; top: 0; inset-inline: 0; z-index: -1; height: 577px; overflow: hidden; pointer-events: none; }
+.background { position: absolute; top: 0; inset-inline: 0; z-index: -1; height: 577px; overflow: hidden; pointer-events: none; animation: appear var(--motion-duration-push) var(--motion-ease-out); }
+@keyframes appear { from { opacity: 0; } }
 .glow, .tint, .shades { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* They end just above the edge, under the opaque shade, so a rounded last pixel can't show them as a thin line. */
+.glow, .tint { height: 99%; }
 .glow { object-fit: cover; }
 .tint { mix-blend-mode: color; }
 /* Top shade 181 tall; bottom shade from 321, fully opaque at 84% of its 291 height. */
@@ -10,5 +13,17 @@
     linear-gradient(var(--bg-app), var(--bg-app-clear) 181px),
     linear-gradient(var(--bg-app-clear) 321px, var(--bg-app) 566px);
 }
-.hero { display: grid; place-items: center; height: 400px; }
-.card { width: 250px; aspect-ratio: 250 / 349; border-radius: var(--radius-md); background: var(--bg-chip); object-fit: cover; }
+.hero { position: relative; display: grid; place-items: center; height: 400px; }
+.slot { position: relative; grid-area: 1 / 1; }
+.drag { touch-action: pan-y; cursor: grab; }
+.drag:active { cursor: grabbing; }
+.card { width: 270px; aspect-ratio: 250 / 349; border-radius: var(--radius-md); background: var(--bg-chip); box-shadow: var(--shadow-card-lift); }
+.card img, .blank { display: block; width: 100%; height: 100%; border-radius: inherit; background-size: cover; object-fit: cover; }
+.lean { --pose-x: -3deg; --pose-y: 15deg; --pose-z: -1deg; }
+.veil { position: absolute; inset: 0; border-radius: inherit; background: var(--bg-app); opacity: 0.55; transition: opacity var(--motion-duration-swipe) var(--motion-ease-enter); }
+.clear { opacity: 0; }
+.next { position: absolute; inset: 0; border: 0; border-radius: var(--radius-md); background: none; cursor: pointer; }
+/* Seen only with the keyboard focus on them: everyone else swipes. */
+.steps { position: absolute; inset: auto 0 0; z-index: 3; display: flex; justify-content: space-between; pointer-events: none; }
+.step { padding: var(--space-10) var(--space-14); border: 0; border-radius: var(--radius-full); background: var(--bg-control); color: var(--text-primary); opacity: 0; }
+.step:focus-visible { outline: 2px solid var(--text-primary); opacity: 1; }

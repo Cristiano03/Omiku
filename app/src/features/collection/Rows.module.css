@@ -9,7 +9,6 @@
   border: 0;
   background: none;
   color: inherit;
-  font: inherit;
   text-align: start;
   cursor: pointer;
 }
@@ -32,7 +31,6 @@
   border-radius: var(--radius-full);
   background: var(--bg-control);
   color: var(--text-primary);
-  font: inherit;
   cursor: pointer;
 }
 .check { width: 14px; height: 14px; }

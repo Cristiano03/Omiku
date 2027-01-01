@@ -8,7 +8,6 @@
   padding: 0 var(--space-20);
   border: 1px solid transparent;
   border-radius: var(--radius-lg);
-  font: inherit;
   cursor: pointer;
 }
 .button:focus-visible { outline: 2px solid var(--text-primary); outline-offset: var(--space-2); }

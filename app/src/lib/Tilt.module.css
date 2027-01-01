@@ -1,0 +1,33 @@
+/* Figma Motion › Live 3D cards: perspective 900, 12° at most, back in place with the tilt curve. */
+.tilt {
+  position: relative;
+  display: block;
+  transform: perspective(900px)
+    rotateX(calc(var(--pose-x, 0deg) + var(--tilt-x, 0) * 12deg))
+    rotateY(calc(var(--pose-y, 0deg) + var(--tilt-y, 0) * 12deg))
+    rotateZ(var(--pose-z, 0deg));
+  transition: transform var(--motion-duration-sheet-out) var(--motion-ease-tilt);
+}
+/* The light: brighter the more it leans, on the side that faces up. */
+.glare { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.glare span {
+  position: absolute;
+  inset: -50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--text-primary) 30%, transparent), transparent);
+  mix-blend-mode: screen;
+  opacity: var(--tilt, 0);
+  transform: translate(calc(var(--tilt-y, 0) * -30%), calc(var(--tilt-x, 0) * 30%));
+  transition: transform var(--motion-duration-sheet-out) var(--motion-ease-tilt), opacity var(--motion-duration-sheet-out) var(--motion-ease-tilt);
+}
+.foil {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(115deg, transparent 15%, var(--mana-vivid-red) 30%, var(--mana-vivid-white) 40%, var(--mana-vivid-green) 50%, var(--mana-vivid-blue) 60%, var(--mana-vivid-black) 70%, transparent 85%);
+  background-size: 250% 250%;
+  background-position: calc(50% + var(--tilt-y, 0) * 50%) calc(50% + var(--tilt-x, 0) * 50%);
+  mix-blend-mode: color-dodge;
+  opacity: 0.3;
+  pointer-events: none;
+  transition: background-position var(--motion-duration-sheet-out) var(--motion-ease-tilt);
+}

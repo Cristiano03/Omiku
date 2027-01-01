@@ -12,7 +12,7 @@ export function Table({ count, seat, center }: { count: number; seat: (i: number
   const row = (seats: number[], flipped: boolean) => (
     <div className={styles.row} style={{ "--cols": seats.length } as CSSProperties}>
       {seats.map((i) => (
-        <div key={i} className={flipped ? `${styles.cell} ${styles.flipped}` : styles.cell}>
+        <div key={i} className={`${styles.cell} ${flipped ? styles.flipped : ""} ${seats.length === 1 ? styles.alone : ""}`}>
           {seat(i)}
         </div>
       ))}

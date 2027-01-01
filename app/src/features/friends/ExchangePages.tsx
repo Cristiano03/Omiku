@@ -26,6 +26,7 @@ import { accountId, useAccountId } from "../auth/account";
 import { useCollection } from "../collection";
 import { refreshDecks } from "../decks/data";
 import { useFriends } from "./data";
+import { CardThumb, useOpenCard } from "../cards/cardStack";
 import styles from "./Exchanges.module.css";
 
 export function useExchanges() {
@@ -70,7 +71,7 @@ export function ExchangesPage({ pane }: { pane?: boolean } = {}) {
       <button key={e.id} type="button" className={styles.row} onClick={() => navigate(`/${KIND_PATH[e.kind]}/${e.id}`)}>
         {first?.image ? <img className={styles.thumb} src={first.image} alt="" /> : <span className={styles.thumb} />}
         <span className={styles.text}>
-          <span className="t-subtitle-m">
+          <span className="t-body-m">
             {first?.name ?? "Cards"}
             {e.items.length > 1 && ` +${e.items.length - 1}`}
           </span>
@@ -210,7 +211,7 @@ export function ComposeExchangePage({ kind }: { kind: Kind }) {
       <button key={d.itemId} type="button" className={styles.row} onClick={() => toggle(d)} aria-label={`Remove ${d.name}`}>
         {d.image ? <img className={styles.thumb} src={d.image} alt="" /> : <span className={styles.thumb} />}
         <span className={styles.text}>
-          <span className="t-subtitle-m">{d.name}</span>
+          <span className="t-body-m">{d.name}</span>
           {d.note && <span className={`${styles.muted} t-caption`}>{d.note}</span>}
         </span>
         <span className="t-body-m">{formatPrice(d.priceEur)}</span>
@@ -220,7 +221,7 @@ export function ComposeExchangePage({ kind }: { kind: Kind }) {
 
   return (
     <>
-      <Screen>
+      <Screen utility>
         <DetailHeader parent="/friends/exchanges" />
         <div className={styles.page}>
           <PageHeader title={title} subtitle={kind === "trade" ? "You swap the cards in person" : kind === "gift" ? "A gift, nothing back" : "It comes back to you"} />
@@ -285,7 +286,7 @@ function MyCardsSheet({ picked, onToggle, onClose }: { picked: Draft[]; onToggle
               >
                 {g.image ? <img className={styles.thumb} src={g.image} alt="" /> : <span className={styles.thumb} />}
                 <span className={styles.text}>
-                  <span className="t-subtitle-m">{g.name}</span>
+                  <span className="t-body-m">{g.name}</span>
                   <span className={`${styles.muted} t-caption`}>{g.inDecks ? `${g.inDecks} in decks · ${g.free} available` : `${g.set.toUpperCase()} · ${g.free} available`}</span>
                 </span>
                 <span className="t-body-m">{formatPrice(g.priceEur)}</span>
@@ -331,7 +332,7 @@ function TheirCardsSheet({ user, name, picked, onToggle, onClose }: { user: stri
                 >
                   {c.image ? <img className={styles.thumb} src={c.image} alt="" /> : <span className={styles.thumb} />}
                   <span className={styles.text}>
-                    <span className="t-subtitle-m">{c.name}</span>
+                    <span className="t-body-m">{c.name}</span>
                     <span className={`${styles.muted} t-caption`}>{c.inTrade && !on ? "In another trade" : note}</span>
                   </span>
                   <span className="t-body-m">{formatPrice(c.priceEur)}</span>
@@ -352,6 +353,7 @@ function TheirCardsSheet({ user, name, picked, onToggle, onClose }: { user: stri
 export function ExchangePage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const openCard = useOpenCard();
   const exchanges = useExchanges();
   const [busy, setBusy] = useState(false);
   const e = exchanges.data?.find((x) => x.id === Number(id));
@@ -436,10 +438,10 @@ export function ExchangePage() {
 
   const list = (l: typeof e.items) =>
     l.map((i) => (
-      <button key={i.itemId} type="button" className={styles.row} onClick={() => navigate(`/card/${i.printingId}`)}>
-        {i.image ? <img className={styles.thumb} src={i.image} alt="" /> : <span className={styles.thumb} />}
+      <button key={i.itemId} type="button" className={styles.row} onClick={() => openCard(i.printingId, l)}>
+        <CardThumb id={i.printingId} image={i.image} className={styles.thumb} />
         <span className={styles.text}>
-          <span className="t-subtitle-m">
+          <span className="t-body-m">
             {i.qty > 1 && `${i.qty} × `}
             {i.name}
           </span>

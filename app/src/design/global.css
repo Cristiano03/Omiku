@@ -1,6 +1,8 @@
 /* App-wide base styles. Tokens live in tokens.css (generated from Figma, never edited by hand). */
 body { margin: 0; }
 h1, h2, h3, p { margin: 0; }
+/* Here and not in each module: there it would win over the text styles (.t-*) and every button would be 16px. */
+button, input, select, textarea { font: inherit; }
 
 /* Tablet and desktop (HANDOFF › Navigation): the side rail takes the left edge, everything else starts after it,
    and the page margin becomes the 32 px grid margin. */
@@ -11,3 +13,7 @@ h1, h2, h3, p { margin: 0; }
 
 /* iOS Safari zooms the page when a field under 16px gets focus, and stays zoomed: the bottom bar gets cut. */
 @media (pointer: coarse) { input.t-body-m, textarea.t-body-m { font-size: 16px; } }
+
+/* A variable made of others takes their values where it is written: say it again on each [data-theme],
+   or every profile card keeps the colour of the page instead of its owner's. */
+[data-theme] { --profile-card: var(--profile-sheen), var(--theme-card); }

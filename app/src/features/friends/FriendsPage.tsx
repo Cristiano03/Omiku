@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { Screen } from "../../app/layouts/Screen";
 import { toast } from "../../components/feedback/Toast";
 import { ActionBar } from "../../components/layout/ActionBar";
 import { DetailHeader } from "../../components/layout/DetailHeader";
+import { Icon } from "../../components/icons/Icon";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { IconButton } from "../../components/ui/IconButton";
@@ -16,7 +17,7 @@ import { useAccount } from "../auth/account";
 import { LinkRow } from "../../components/ui/LinkRow";
 import { QrCode } from "../../components/ui/QrCode";
 import { BadgeButton } from "../../components/ui/BadgeButton";
-import { ArtistCredits } from "../decks/ArtistCredits";
+import { ArtistCredits, useArtists } from "../decks/ArtistCredits";
 import { CommentsSheet, PostCard, useFeed } from "./Social";
 import { ExchangesPage, useExchanges } from "./ExchangePages";
 import { PlayerPage } from "./PlayerPages";
@@ -24,7 +25,7 @@ import { Split, SPLIT } from "../../components/layout/Split";
 import { useWide } from "../../lib/useWide";
 import { needsMe } from "../../services/omiku/exchanges";
 import { useProfile } from "../profile/data";
-import { refreshFriends, useFriends, usePlayerSearch } from "./data";
+import { friendsSince, refreshFriends, useFriends, usePlayerSearch } from "./data";
 import { PersonRow } from "./PersonRow";
 import styles from "./Friends.module.css";
 
@@ -86,6 +87,7 @@ export function FriendsPage({ pane }: { pane?: boolean } = {}) {
   const friends = useFriends();
   const items = useFeed();
   const [comments, setComments] = useState<number | null>(null);
+  const artists = useArtists((items.data ?? []).map((i) => i.deck.artPrintingId));
   const requests = (friends.data ?? []).filter((f) => f.relation === "incoming").length;
   const exchanges = useExchanges();
   const waiting = (exchanges.data ?? []).filter(needsMe).length;
@@ -130,7 +132,6 @@ export function FriendsPage({ pane }: { pane?: boolean } = {}) {
     <Screen>
       <div className={styles.page}>
         {header}
-        {requests > 0 && <LinkRow icon="people" title={`${requests} friend ${requests === 1 ? "request" : "requests"}`} subtitle="Accept or decline" href="/friends/list" />}
         {items.isPending ? (
           <div className={styles.loading} role="status" aria-label="Loading">
             <Spinner />
@@ -140,7 +141,7 @@ export function FriendsPage({ pane }: { pane?: boolean } = {}) {
         ) : !list.length ? (
           <p className={`${styles.muted} t-body-s`}>Nothing new yet. When your friends build or share a deck, it shows up here.</p>
         ) : (
-          list.map((item) => <PostCard key={item.deck.id} item={item} onComments={() => setComments(item.deck.id)} />)
+          list.map((item) => <PostCard key={item.deck.id} item={item} artist={artists.find((a) => a.id === item.deck.artPrintingId)?.artist} onComments={() => setComments(item.deck.id)} />)
         )}
         <ArtistCredits printingIds={list.map((i) => i.deck.artPrintingId)} />
       </div>
@@ -160,10 +161,7 @@ export function FriendsListPage({ split }: { split?: { view: string; onView: (v:
       title={split ? "Friends" : "Your friends"}
       subtitle={friends.data?.some((f) => f.relation === "friend") ? `${friends.data.filter((f) => f.relation === "friend").length} friends` : undefined}
       actions={
-        <>
-          <IconButton icon="search" label="Find players" onPress={() => requireAccount(() => navigate("/friends/search"))} />
-          <IconButton icon="plus" label="Invite your playgroup" onPress={() => requireAccount(() => navigate("/friends/invite"))} />
-        </>
+        <IconButton icon="qr" label="Invite your playgroup" onPress={() => requireAccount(() => navigate("/friends/invite"))} />
       }
     />
   );
@@ -192,6 +190,10 @@ export function FriendsListPage({ split }: { split?: { view: string; onView: (v:
       {!split && <DetailHeader parent="/friends" />}
       <div className={styles.page}>
         {header}
+        <Link to="/friends/search" className={`${styles.find} t-body-m`}>
+          <Icon name="search" />
+          Find players on Omiku
+        </Link>
         <UsernameHint />
         {friends.isPending ? (
           <div className={styles.loading} role="status" aria-label="Loading friends">
@@ -237,7 +239,8 @@ export function FriendsListPage({ split }: { split?: { view: string; onView: (v:
                   person={p}
                   onOpen={split ? () => split.onView(`u:${p.id}`) : undefined}
                   selected={split?.view === `u:${p.id}`}
-                  subtitle={`Friends since ${new Date(p.since ?? "").toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`} />
+                  subtitle={friendsSince(p.since ?? "")}
+                />
               ))}
               {!mine.length && <p className={`${styles.muted} t-body-s`}>No friends yet. Find players or share your invite link.</p>}
             </section>

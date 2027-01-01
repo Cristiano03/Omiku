@@ -1,11 +1,12 @@
-.row { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+/* One line: the block around it scrolls sideways (Figma). */
+.row { display: flex; gap: var(--space-4); width: max-content; }
 .pill {
+  flex: none;
   padding: var(--space-6) var(--space-12);
   border: 0;
   border-radius: var(--radius-full);
   background: none;
   color: var(--text-secondary);
-  font: inherit;
   cursor: pointer;
 }
 .pill[aria-selected="true"] { background: var(--bg-chip); color: var(--text-primary); }

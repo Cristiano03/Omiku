@@ -7,7 +7,6 @@
   border: 0;
   background: none;
   color: var(--text-tertiary);
-  font: inherit;
   cursor: pointer;
 }
 .tab[aria-selected="true"] { color: var(--text-primary); }

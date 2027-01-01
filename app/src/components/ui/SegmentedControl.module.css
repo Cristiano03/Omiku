@@ -14,7 +14,6 @@
   border-radius: var(--radius-md);
   background: none;
   color: var(--text-secondary);
-  font: inherit;
   cursor: pointer;
 }
 .segment[aria-checked="true"] { color: var(--text-primary); }

@@ -5,12 +5,13 @@ import { queryClient } from "../../app/queryClient";
 import { toast } from "../../components/feedback/Toast";
 import { Icon } from "../../components/icons/Icon";
 import { Sheet } from "../../components/layout/Sheet";
+import { Badge } from "../../components/ui/Badge";
 import { Avatar } from "../../components/ui/Avatar";
 import { Spinner } from "../../components/ui/Spinner";
 import { userMessage } from "../../services/errors";
 import { addComment, ago, deckSocial, deleteComment, feed, listComments, setLike, type FeedItem, type Social } from "../../services/omiku/social";
 import { accountId, useAccountId } from "../auth/account";
-import { DeckBox } from "../decks/DeckBox";
+import { DeckLink } from "../decks/DeckBox";
 import styles from "./Social.module.css";
 
 export const useFeed = () => {
@@ -55,10 +56,11 @@ export function SocialBar({ deckId, social, onComments, extra }: { deckId: numbe
 }
 
 /** One feed item: who, when, what they wrote, the deck, likes and comments. */
-export function PostCard({ item, onComments }: { item: FeedItem; onComments: () => void }) {
+export function PostCard({ item, artist, onComments }: { item: FeedItem; artist?: string; onComments: () => void }) {
   const me = accountId() === item.author.id;
   const deckHref = me ? `/deck/${item.deck.id}` : `/u/${item.author.id}/deck/${item.deck.id}`;
-  const meta = [`${item.deck.cards}/100 cards`, item.deck.bracket && `Bracket ${item.deck.bracket}`, item.deck.playstyle].filter(Boolean).join(" · ");
+  const meta = [item.deck.bracket && `Bracket ${item.deck.bracket}`, item.deck.playstyle, artist && `Art: ${artist}`].filter(Boolean).join(" · ");
+  const missing = 100 - item.deck.cards;
   return (
     <article className={styles.post}>
       <Link to={me ? "/me" : `/u/${item.author.id}`} className={styles.author}>
@@ -66,16 +68,14 @@ export function PostCard({ item, onComments }: { item: FeedItem; onComments: () 
         <span className="t-subtitle-m">{me ? "You" : (item.author.username ?? item.author.displayName)}</span>
         <span className={`${styles.muted} t-caption`}>{ago(item.at)}</span>
       </Link>
-      {item.body && <p className="t-body-m">{item.body}</p>}
+      {item.body && <p className="t-body-s-medium">{item.body}</p>}
       <div className={styles.deck}>
-        <Link to={deckHref} className={styles.box} tabIndex={-1} aria-hidden="true">
-          <DeckBox deck={item.deck} />
-        </Link>
+        <DeckLink deck={item.deck} to={deckHref} slot={`post:${item.at}`} className={styles.box} decorative />
         <div className={styles.deckText}>
           <Link to={deckHref} className={styles.deckLink}>
-            <span className={`${styles.line} t-title-s`}>{item.deck.name}</span>
-            {item.deck.commanders && <span className={`${styles.muted} ${styles.line} t-body-s`}>{item.deck.commanders}</span>}
-            <span className={`${styles.muted} ${styles.line} t-caption`}>{meta}</span>
+            <span className="t-title-s">{item.deck.name}</span>
+            {meta && <span className={`${styles.muted} t-caption`}>{meta}</span>}
+            {missing > 0 && <Badge tone="warning" label={`${missing} ${missing === 1 ? "card" : "cards"} to go`} />}
           </Link>
           <SocialBar
             deckId={item.deck.id}
@@ -92,6 +92,23 @@ export function PostCard({ item, onComments }: { item: FeedItem; onComments: () 
         </div>
       </div>
     </article>
+  );
+}
+
+/** ♥ 31 · 💬 4 under a box on a profile: just the counts, the deck page has the buttons. */
+export function DeckCounts({ deckId }: { deckId: number }) {
+  const { data } = useDeckSocial(deckId);
+  return (
+    <span className={`${styles.counts} t-caption`}>
+      {data && (
+        <>
+          <Icon name="like" />
+          <span aria-label={`${data.likes} likes`}>{data.likes}</span>
+          <Icon name="comment" />
+          <span aria-label={`${data.comments} comments`}>{data.comments}</span>
+        </>
+      )}
+    </span>
   );
 }
 

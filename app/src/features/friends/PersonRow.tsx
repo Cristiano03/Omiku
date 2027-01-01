@@ -4,25 +4,32 @@ import { Avatar } from "../../components/ui/Avatar";
 import type { Person } from "../../services/omiku/friends";
 import styles from "./Friends.module.css";
 
-/** Person Row: avatar, name, one line, optional action. Friends show in their profile colour (data-theme). */
+/** Person Row: avatar, name, one line, optional action. Friends and requests show in their profile colour (data-theme); a request has its buttons underneath. */
 export function PersonRow({ person, subtitle, action, onOpen, selected }: { person: Person; subtitle: string; action?: ReactNode; onOpen?: () => void; selected?: boolean }) {
+  const incoming = person.relation === "incoming";
+  const tinted = incoming || person.relation === "friend";
+  const name = person.username ?? person.displayName;
+  const content = (
+    <>
+      <Avatar name={name} />
+      <span className={styles.personText}>
+        <span className="t-subtitle-m">{name}</span>
+        <span className={`${styles.soft} t-body-s`}>{subtitle}</span>
+      </span>
+    </>
+  );
   return (
-    <div className={`${styles.person} ${person.relation === "friend" ? styles.tinted : ""} ${selected ? styles.picked : ""}`} data-theme={person.relation === "friend" ? (person.cardColor ?? undefined) : undefined}>
+    <div
+      className={`${styles.person} ${tinted ? styles.tinted : ""} ${incoming ? styles.request : ""} ${selected ? styles.picked : ""}`}
+      data-theme={tinted ? (person.cardColor ?? undefined) : undefined}
+    >
       {onOpen ? (
         <button type="button" className={styles.personLink} aria-pressed={selected} onClick={onOpen}>
-        <Avatar name={person.username ?? person.displayName} />
-        <span className={styles.personText}>
-          <span className="t-subtitle-m">{person.username ?? person.displayName}</span>
-          <span className={`${styles.soft} t-body-s`}>{subtitle}</span>
-        </span>
+          {content}
         </button>
       ) : (
         <Link to={`/u/${person.id}`} className={styles.personLink}>
-        <Avatar name={person.username ?? person.displayName} />
-        <span className={styles.personText}>
-          <span className="t-subtitle-m">{person.username ?? person.displayName}</span>
-          <span className={`${styles.soft} t-body-s`}>{subtitle}</span>
-        </span>
+          {content}
         </Link>
       )}
       {action && <span className={styles.personAction}>{action}</span>}

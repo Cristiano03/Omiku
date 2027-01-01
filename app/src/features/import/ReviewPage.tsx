@@ -55,7 +55,7 @@ export function ReviewPage() {
   if (!lines.length) return <Navigate to="/import" replace />;
   if (result.isPending)
     return (
-      <Screen>
+      <Screen utility>
         <DetailHeader parent="/import" />
         <div className={styles.checking} role="status">
           <Spinner />
@@ -68,7 +68,7 @@ export function ReviewPage() {
     );
   if (result.isError)
     return (
-      <Screen>
+      <Screen utility>
         <DetailHeader parent="/import" />
         <EmptyState icon="alert" title="Can't check the list" text={userMessage(result.error)} primary={{ label: "Try again", onPress: () => result.refetch() }} />
       </Screen>
@@ -121,7 +121,7 @@ export function ReviewPage() {
 
   return (
     <>
-      <Screen>
+      <Screen utility>
         <DetailHeader parent="/import" />
         <div className={styles.page}>
           <PageHeader title="Review import" />

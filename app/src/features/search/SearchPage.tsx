@@ -1,6 +1,6 @@
 import { motion } from "motion/react";
 import { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import { Screen } from "../../app/layouts/Screen";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { Icon } from "../../components/icons/Icon";
@@ -13,6 +13,7 @@ import { utilityFade } from "../../design/motion";
 import { userMessage } from "../../services/errors";
 import type { Card } from "../../services/scryfall";
 import { addToCollection, addToWishlist, useCollection, useWishlist } from "../collection";
+import { useOpenCard } from "../cards/cardStack";
 import { addRecent, clearRecent, readRecent } from "./recent";
 import { SearchResultRow } from "./SearchResultRow";
 import { SUGGESTIONS, toQuery } from "./suggestions";
@@ -21,7 +22,7 @@ import styles from "./SearchPage.module.css";
 
 /** Search: every Magic card (Scryfall). The text lives in the URL (?q=, replace), so Back leaves in one step. */
 export function SearchPage() {
-  const navigate = useNavigate();
+  const openCard = useOpenCard();
   const [params, setParams] = useSearchParams();
   const [text, setText] = useState(params.get("q") ?? "");
   const [recent, setRecent] = useState(readRecent);
@@ -38,7 +39,7 @@ export function SearchPage() {
   };
   const open = (card: Card) => {
     setRecent(addRecent(text));
-    navigate(`/card/${card.id}`);
+    openCard(card.id, cards.map((c) => ({ printingId: c.id, image: c.image?.small ?? null })));
   };
 
   const pages = search.data?.pages ?? [];
@@ -47,7 +48,7 @@ export function SearchPage() {
   const typing = text.trim() !== "" && (search.isPending || search.isPlaceholderData);
 
   return (
-    <Screen>
+    <Screen utility>
       <div className={styles.page}>
         <PageHeader title="Search" />
         <SearchField value={text} onChange={change} placeholder="Every Magic card" />

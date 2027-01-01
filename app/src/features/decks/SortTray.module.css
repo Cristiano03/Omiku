@@ -16,7 +16,6 @@
   border-radius: var(--radius-full);
   background: var(--bg-glass);
   color: var(--text-primary);
-  font: inherit;
   cursor: pointer;
 }
 .up { width: 14px; height: 14px; transform: rotate(180deg); }
@@ -35,5 +34,5 @@
 .box { width: 100%; padding: 0; border: 0; border-radius: var(--radius-xl); background: none; cursor: pointer; }
 .box:focus-visible { outline: 2px solid var(--text-primary); outline-offset: var(--space-2); }
 .hovered { transform: translateY(calc(-1 * var(--space-8))) scale(1.06); }
-.newDeck { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-4); width: 78px; aspect-ratio: 170 / 216; border: 1px dashed var(--border-strong); border-radius: var(--radius-xl); background: none; color: var(--text-secondary); font: inherit; cursor: pointer; }
+.newDeck { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-4); width: 78px; aspect-ratio: 170 / 216; border: 1px dashed var(--border-strong); border-radius: var(--radius-xl); background: none; color: var(--text-secondary); cursor: pointer; }
 .loading { display: flex; flex: 1; align-items: center; justify-content: center; color: var(--text-secondary); }

@@ -43,3 +43,5 @@ export function useCardsForMyDecks(id: string, enabled = true) {
 
 /** After a friendship changes: lists, searches and that player's page are read again. */
 export const refreshFriends = () => Promise.all(["friends", "players", "player"].map((k) => queryClient.invalidateQueries({ queryKey: [k, accountId()] })));
+
+export const friendsSince = (iso: string) => `Friends since ${new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`;

@@ -8,7 +8,6 @@
   border-radius: var(--radius-full);
   background: var(--bg-surface);
   color: var(--text-primary);
-  font: inherit;
   cursor: pointer;
   transition: background var(--motion-duration-quick) var(--motion-ease-standard);
 }

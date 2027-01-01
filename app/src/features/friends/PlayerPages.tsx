@@ -24,8 +24,10 @@ import { save } from "../collection/data";
 import { ArtistCredits } from "../decks/ArtistCredits";
 import { refreshDecks } from "../decks/data";
 import { colorNames } from "../decks/deckStats";
-import { DeckBox } from "../decks/DeckBox";
+import { DeckLink } from "../decks/DeckBox";
+import { DeckCounts } from "./Social";
 import { DeckView } from "../decks/DeckPage";
+import { flyCard, stackOf } from "../cards/cardStack";
 import { CardRow } from "../decks/Rows";
 import { useCardsForMyDecks, useFriendCollection, usePlayer, usePlayerDeck, usePlayerDecks } from "./data";
 import { RelationActions } from "./FriendsPage";
@@ -132,9 +134,10 @@ export function PlayerPage({ paneId }: { paneId?: string } = {}) {
             <h2 className={`${profile.muted} t-body-s`}>Spotlight</h2>
             <div className={profile.shelf}>
               {shown.map((d) => (
-                <Link key={d.id} to={`/u/${p.id}/deck/${d.id}`} className={profile.big}>
-                  <DeckBox deck={d} />
-                </Link>
+                <span key={d.id} className={profile.big}>
+                  <DeckLink deck={d} to={`/u/${p.id}/deck/${d.id}`} slot="profile" />
+                  <DeckCounts deckId={d.id} />
+                </span>
               ))}
             </div>
           </section>
@@ -144,9 +147,10 @@ export function PlayerPage({ paneId }: { paneId?: string } = {}) {
             <h2 className={`${profile.muted} t-body-s`}>More decks · {more.length}</h2>
             <div className={profile.shelf}>
               {more.map((d) => (
-                <Link key={d.id} to={`/u/${p.id}/deck/${d.id}`} className={profile.small}>
-                  <DeckBox deck={d} />
-                </Link>
+                <span key={d.id} className={profile.small}>
+                  <DeckLink deck={d} to={`/u/${p.id}/deck/${d.id}`} slot="profile" />
+                  <DeckCounts deckId={d.id} />
+                </span>
               ))}
             </div>
           </section>
@@ -206,8 +210,8 @@ export function PlayerCollectionPage() {
               <div>
                 <LongList key={q} name="cards" items={list}>
                   {(c) => (
-                    <Link key={c.printingId} to={`/card/${c.printingId}`} className={styles.cardLink}>
-                      <CardRow image={c.image} name={c.name} manaCost="" typeLine={c.typeLine} detail={`${c.set.toUpperCase()} · #${c.number}${c.qty > 1 ? ` · ×${c.qty}` : ""}`} />
+                    <Link key={c.printingId} to={`/card/${c.printingId}`} state={stackOf(list, c.printingId)} onClick={() => flyCard(c.printingId)} className={styles.cardLink}>
+                      <CardRow id={c.printingId} image={c.image} name={c.name} manaCost="" typeLine={c.typeLine} detail={`${c.set.toUpperCase()} · #${c.number}${c.qty > 1 ? ` · ×${c.qty}` : ""}`} />
                     </Link>
                   )}
                 </LongList>
@@ -222,8 +226,8 @@ export function PlayerCollectionPage() {
           <>
             <div>
               {(forMe.data ?? []).map((c) => (
-                <Link key={c.oracleId} to={`/card/${c.printingId}`} className={styles.cardLink}>
-                  <CardRow image={c.image} name={c.name} manaCost="" typeLine="" detail={[c.deckName ? `For your ${c.deckName}` : "On your wishlist", formatPrice(c.priceEur)].join(" · ")} />
+                <Link key={c.oracleId} to={`/card/${c.printingId}`} state={stackOf(forMe.data ?? [], c.printingId)} onClick={() => flyCard(c.printingId)} className={styles.cardLink}>
+                  <CardRow id={c.printingId} image={c.image} name={c.name} manaCost="" typeLine="" detail={[c.deckName ? `For your ${c.deckName}` : "On your wishlist", formatPrice(c.priceEur)].join(" · ")} />
                 </Link>
               ))}
             </div>

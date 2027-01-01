@@ -12,7 +12,7 @@ const open = (url: string) => window.open(url, "_blank", "noopener,noreferrer");
 export function AboutPage() {
   const navigate = useNavigate();
   return (
-    <Screen>
+    <Screen utility>
       <DetailHeader parent="/settings" />
       <div className={styles.page}>
         <PageHeader title="About Omiku" subtitle={`Version ${VERSION}`} />
@@ -76,7 +76,7 @@ export const PrivacyPage = () => <LegalPage title="Privacy policy" updated="29 D
 
 function LegalPage({ title, updated, sections }: { title: string; updated: string; sections: [string, string][] }) {
   return (
-    <Screen>
+    <Screen utility>
       <DetailHeader parent="/settings/about" />
       <div className={styles.page}>
         <PageHeader title={title} subtitle={`Updated ${updated}`} />

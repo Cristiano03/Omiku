@@ -3,13 +3,14 @@ import { Icon } from "../../components/icons/Icon";
 import { ManaSymbol, parseManaCost } from "../../components/mana/ManaSymbol";
 import type { DeckSummary } from "../../services/omiku/decks";
 import { DeckBox } from "./DeckBox";
+import { CardThumb } from "../cards/cardStack";
 import styles from "./Rows.module.css";
 
 /** DeckBuild Row / Deck Edit Row: thumb, name, mana cost · type, a detail line, an optional control on the right. */
-export function CardRow(p: { image: string | null; name: string; manaCost: string; typeLine: string; detail?: string; onOpen?: () => void; right?: ReactNode }) {
+export function CardRow(p: { id?: string | null; image: string | null; name: string; manaCost: string; typeLine: string; detail?: string; onOpen?: () => void; right?: ReactNode }) {
   const body = (
     <>
-      {p.image ? <img className={styles.thumb} src={p.image} alt="" loading="lazy" /> : <span className={styles.thumb} />}
+      <CardThumb id={p.id ?? null} image={p.image} className={styles.thumb} loading="lazy" />
       <span className={styles.info}>
         <span className={`${styles.name} t-body-m`}>{p.name}</span>
         <span className={`${styles.meta} t-caption`}>

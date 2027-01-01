@@ -2,7 +2,7 @@
 .section { display: flex; flex-direction: column; gap: var(--space-8); }
 .muted { color: var(--text-secondary); }
 .loading { display: flex; justify-content: center; padding: var(--space-48) 0; color: var(--text-secondary); }
-.group { overflow: hidden; border-radius: var(--radius-lg); background: var(--bg-surface); }
+.group { overflow: hidden; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--bg-surface); }
 .row {
   display: flex;
   align-items: center;
@@ -13,7 +13,6 @@
   border-bottom: 1px solid var(--border-on-surface);
   background: none;
   color: var(--text-primary);
-  font: inherit;
   text-align: start;
   cursor: pointer;
 }
@@ -30,5 +29,5 @@
 .plain { color: var(--text-secondary); }
 .sheet { display: flex; flex-direction: column; gap: var(--space-14); padding-top: var(--space-20); }
 .kinds { display: flex; justify-content: space-around; }
-.friend { display: flex; align-items: center; gap: var(--space-12); width: 100%; padding: var(--space-10) var(--space-14); border: 1px solid var(--border-glass); border-radius: var(--radius-xl); background: var(--profile-card); color: var(--text-primary); font: inherit; text-align: start; cursor: pointer; }
+.friend { display: flex; align-items: center; gap: var(--space-12); width: 100%; padding: var(--space-10) var(--space-14); border: 1px solid var(--border-glass); border-radius: var(--radius-xl); background: var(--profile-card); color: var(--text-primary); text-align: start; cursor: pointer; }
 .buttons { display: flex; gap: var(--space-10); }

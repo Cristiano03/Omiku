@@ -10,7 +10,7 @@ import { userMessage } from "../../services/errors";
 import type { DeckSummary } from "../../services/omiku/decks";
 import { requireAccount } from "../auth/AccountNeeded";
 import { ArtistCredits } from "./ArtistCredits";
-import { DeckBox } from "./DeckBox";
+import { DeckLink } from "./DeckBox";
 import { useDecks } from "./data";
 import { DeckPage } from "./DeckPage";
 import { DeckRow } from "./Rows";
@@ -50,6 +50,7 @@ export function DecksPage() {
   const keptIds = useKept(account.status === "account" ? account.session.user.id : null);
   const toSort = collection.data && decks.data ? cardsToSort(collection.data, decks.data, keptIds) : [];
   const pinned = all.filter((d) => d.pinned);
+  const others = all.filter((d) => !d.pinned);
   const newDeck = () => requireAccount(() => navigate("/decks/new"));
   // Landscape tablet and desktop: the list on the left, the open deck on the right (/decks?deck=:id, replace).
   const split = useWide(SPLIT);
@@ -82,25 +83,25 @@ export function DecksPage() {
             {toSort.length > 0 && (
               <Link to="/decks/sort" className={styles.toSort}>
                 <span className={styles.fan} aria-hidden="true">
-                  {toSort.slice(0, 2).map((g) => g.image && <img key={g.id} src={g.image} alt="" />)}
+                  {toSort.slice(0, 3).map((g) => g.image && <img key={g.id} src={g.image} alt="" />)}
                 </span>
                 <span className={styles.toSortText}>
-                  <span className="t-title-s">
+                  <span className="t-subtitle-m">
                     {toSort.length} new {toSort.length === 1 ? "card" : "cards"}
                   </span>
-                  <span className={`${styles.muted} t-body-s`}>Ready to sort into decks</span>
+                  <span className={`${styles.muted} t-caption`}>Ready to sort into decks</span>
                 </span>
                 <span className={`${styles.sortPill} t-body-s`}>Sort</span>
               </Link>
             )}
             {pinned.length > 0 && <Shelf title="Pinned" decks={pinned} onOpen={openDeck} selected={open} />}
-            <Shelf
+            {others.length > 0 && <Shelf
               title="All decks"
-              decks={all}
+              decks={others}
               onOpen={openDeck}
               selected={open}
               action={
-                <PopMenu label="Sort decks" trigger={<DropdownPill label={SORTS.find((x) => x.value === sort)!.title} expanded={false} />}>
+                <PopMenu label="Sort decks" trigger={<DropdownPill plain label={SORTS.find((x) => x.value === sort)!.title} expanded={false} />}>
                   {SORTS.map((x) => (
                     <MenuItem
                       key={x.value}
@@ -113,7 +114,7 @@ export function DecksPage() {
                   ))}
                 </PopMenu>
               }
-            />
+            />}
             <ArtistCredits printingIds={all.map((d) => d.artPrintingId)} />
           </>
         )}
@@ -142,9 +143,7 @@ function Shelf({ title, decks, action, onOpen, selected }: { title: string; deck
       ) : (
       <div className={styles.grid}>
         {decks.map((d) => (
-          <Link key={d.id} to={`/deck/${d.id}`} className={styles.tile} aria-label={`${d.name}, ${d.cards} of 100 cards`}>
-            <DeckBox deck={d} />
-          </Link>
+          <DeckLink key={d.id} deck={d} slot={title} />
         ))}
       </div>
       )}

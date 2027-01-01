@@ -50,7 +50,7 @@ export function ImportPage() {
 
   return (
     <>
-      <Screen>
+      <Screen utility>
         <DetailHeader parent={deck ? `/deck/${deck.id}` : "/collection"} />
         <div className={styles.page}>
           <PageHeader title={deck ? "Import decklist" : "Import cards"} />

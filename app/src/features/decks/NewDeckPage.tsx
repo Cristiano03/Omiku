@@ -36,7 +36,7 @@ export function NewDeckPage() {
   const commander = params.get("commander") ?? "";
   const build = params.has("build");
   return (
-    <Screen>
+    <Screen utility>
       <DetailHeader parent="/decks" />
       <div className={styles.page}>{commander ? build ? <Build printingId={commander} /> : <Start printingId={commander} /> : <ChooseCommander />}</div>
     </Screen>

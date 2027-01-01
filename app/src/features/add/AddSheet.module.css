@@ -9,7 +9,6 @@
   border-radius: var(--radius-xl);
   background: var(--bg-tile);
   color: var(--text-primary);
-  font: inherit;
   text-align: start;
   cursor: pointer;
 }

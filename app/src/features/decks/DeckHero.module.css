@@ -1,0 +1,20 @@
+/* Figma Deck › Hero: 509 tall, the closed box would sit at the bottom; lid and commander fill the room above it.
+   The box is 210 wide, not 246 as in Figma: the whole commander card comes out, so it needs the height.
+   For the same reason it leans less (Figma: -10.26deg): a tall stack would end under the back button. */
+.hero { display: grid; place-items: end center; height: 509px; padding-bottom: var(--space-20); }
+.box { position: relative; width: 210px; }
+.pose { --pose-x: 3deg; --pose-y: 14deg; --pose-z: -6deg; }
+/* Going back: flat again before it flies home. */
+.pose.flat { transform: none; transition: transform var(--motion-duration-fast) var(--motion-ease-standard); }
+/* Light in the deck's colour around the body (Figma "Glow": a little wider than the box, blur 16.5). */
+.aura {
+  position: absolute;
+  top: 16%;
+  left: 50%;
+  width: 106%;
+  height: 87%;
+  border-radius: var(--radius-full);
+  background: var(--deck);
+  filter: blur(16.5px);
+  translate: -50% 0;
+}

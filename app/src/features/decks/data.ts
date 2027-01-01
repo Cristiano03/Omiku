@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "../../app/queryClient";
 import { withSnapshot } from "../../data/db";
-import { decksWithCard, getDeck, listDecks, listOwnedCards } from "../../services/omiku/decks";
+import { decksWithCard, getDeck, listDecks, listOwnedCards, type Deck, type DeckSummary } from "../../services/omiku/decks";
 import { searchCards } from "../../services/scryfall";
 import { accountId, useAccountId } from "../auth/account";
 
@@ -14,6 +14,9 @@ export function useDeck(id: number) {
   const uid = useAccountId();
   return useQuery({ queryKey: ["deck", uid, id], queryFn: () => withSnapshot(`${uid}:deck:${id}`, () => getDeck(id)), enabled: !!uid && id > 0, staleTime: 60_000 });
 }
+
+/** What the list knows of a deck, in the shape of its page: enough for the box while the cards load. */
+export const emptyDeck = (d: DeckSummary): Deck => ({ ...d, description: null, visibility: "friends", playstyle: null, gamePlan: null, bracket: null, rows: [] });
 
 export function useDecksWithCard(oracleId: string | undefined) {
   const uid = useAccountId();

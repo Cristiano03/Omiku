@@ -27,7 +27,7 @@ export function RulesPage() {
   const { id = "" } = useParams();
   const card = useCard(id);
   return (
-    <Screen>
+    <Screen utility>
       <DetailHeader parent={`/card/${id}`} />
       {card.isPending ? (
         <div className={styles.loading} role="status" aria-label="Loading">

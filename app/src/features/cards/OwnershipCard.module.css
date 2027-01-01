@@ -1,4 +1,4 @@
-.card { overflow: hidden; border-radius: var(--radius-lg); background: var(--bg-surface); }
+.card { overflow: hidden; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--bg-surface); }
 .head { display: flex; align-items: center; justify-content: space-between; padding: var(--space-14) var(--space-16) var(--space-6); }
 .muted { color: var(--text-secondary); }
 .copy, .add {
@@ -9,7 +9,6 @@
   background: none;
   box-shadow: inset 0 1px 0 var(--border-on-surface);
   color: var(--text-primary);
-  font: inherit;
   text-align: start;
   cursor: pointer;
 }

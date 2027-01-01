@@ -1,0 +1,13 @@
+/* Figma Card Tile: 170 × 237 art, two per row on a phone. */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--space-20) var(--space-12); }
+.tile { position: relative; }
+.open { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); width: 100%; padding: 0; border: 0; background: none; color: var(--text-primary); text-align: center; cursor: pointer; }
+.open:focus-visible { outline: 2px solid var(--text-primary); outline-offset: var(--space-4); border-radius: var(--radius-md); }
+.art { position: relative; width: 100%; aspect-ratio: 170 / 237; margin-bottom: var(--space-6); }
+.image { display: block; width: 100%; height: 100%; border-radius: var(--radius-sm); background: var(--bg-chip); object-fit: cover; }
+.qty { position: absolute; top: var(--space-8); left: var(--space-8); padding: var(--space-4) var(--space-8); border-radius: var(--radius-full); background: var(--bg-app); }
+.name, .status { max-width: 100%; padding-inline: var(--space-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meta { display: flex; align-items: center; justify-content: center; gap: var(--space-4); max-width: 100%; color: var(--text-tertiary); white-space: nowrap; overflow: hidden; }
+.status { color: var(--text-secondary); }
+.corner { position: absolute; top: 0; inset-inline: 0; display: flex; align-items: flex-end; justify-content: flex-end; aspect-ratio: 170 / 237; padding: var(--space-8); pointer-events: none; }
+.corner > * { pointer-events: auto; }

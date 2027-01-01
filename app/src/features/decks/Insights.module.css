@@ -18,5 +18,5 @@
 .track > span { display: block; height: 100%; border-radius: inherit; background: var(--fill, var(--text-primary)); transform-origin: left; }
 .track > .low { background: var(--status-warning); }
 .value { text-align: end; }
-.declared { display: flex; justify-content: space-between; padding: var(--space-12) 0 0; border: 0; border-top: 1px solid var(--border-on-surface); background: none; color: var(--text-primary); font: inherit; cursor: pointer; }
+.declared { display: flex; justify-content: space-between; padding: var(--space-12) 0 0; border: 0; border-top: 1px solid var(--border-on-surface); background: none; color: var(--text-primary); cursor: pointer; }
 .declared:focus-visible { outline: 2px solid var(--text-primary); outline-offset: var(--space-2); }

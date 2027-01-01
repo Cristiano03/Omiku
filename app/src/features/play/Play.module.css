@@ -2,23 +2,34 @@
 .section { display: flex; flex-direction: column; gap: var(--space-8); }
 .muted { color: var(--text-secondary); }
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-12); }
-.tile { display: flex; flex-direction: column; gap: var(--space-10); padding: var(--space-14) var(--space-12); border-radius: var(--radius-xl); background: var(--bg-surface); }
-.options { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-4); }
-.option { padding: var(--space-4); border: 0; border-radius: var(--radius-md); background: none; color: var(--text-secondary); font: inherit; cursor: pointer; }
-.chosen { background: var(--bg-control); color: var(--text-primary); }
+.tile { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-14) var(--space-16) var(--space-16); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--bg-surface); }
+/* A wheel: 34 above, 52 for the choice, 34 below. It turns by one 34 step for each option before the choice. */
+.wheel { height: 120px; overflow: clip; }
+.options { display: flex; flex-direction: column; transform: translateY(calc((1 - var(--chosen)) * 34px)); transition: transform var(--motion-duration-base) var(--motion-ease-standard); }
+.option { height: 34px; padding: 0; border: 0; border-radius: var(--radius-md); background: none; color: var(--text-tertiary); cursor: pointer; }
+.chosen { height: 52px; background: var(--bg-control); color: var(--text-primary); }
+@media (prefers-reduced-motion: reduce) { .options { transition: none; } }
 .option:focus-visible { outline: 2px solid var(--text-primary); outline-offset: var(--space-2); }
-.seat { display: flex; align-items: center; gap: var(--space-12); width: 100%; padding: var(--space-10) var(--space-14); border: 0; border-radius: var(--radius-xl); background: var(--seat); color: var(--text-primary); font: inherit; text-align: start; }
+.seat { display: flex; align-items: center; gap: var(--space-12); width: 100%; padding: var(--space-12) var(--space-12) var(--space-12) var(--space-16); border: 0; border-radius: var(--radius-lg); background: var(--profile-sheen), var(--seat); color: var(--text-primary); text-align: start; }
 button.seat { cursor: pointer; }
 .seat:focus-visible { outline: 2px solid var(--text-primary); outline-offset: var(--space-2); }
 .seatText { display: flex; flex: 1; flex-direction: column; gap: var(--space-2); min-width: 0; color: var(--text-on-deck-secondary); }
 .seatText > :first-child { color: var(--text-primary); }
-.seatField { padding: var(--space-4) 0; }
+/* A free seat: closed it is one row; open it lists the friends and a field for a guest. */
+.free { overflow: hidden; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--bg-surface); }
+.free > :not(:first-child) { border-top: 1px solid var(--border-on-surface); }
+.pick { display: flex; align-items: center; gap: var(--space-12); width: 100%; padding: var(--space-12) var(--space-16); border: 0; background: none; color: var(--text-primary); text-align: start; cursor: pointer; }
+.pick .seatText { color: var(--text-secondary); }
+.pick:focus-visible { outline: 2px solid var(--text-primary); outline-offset: calc(-1 * var(--space-2)); border-radius: var(--radius-lg); }
+.pick > svg { flex: none; width: 24px; height: 24px; }
+.pick > svg:last-child { width: 16px; height: 16px; color: var(--text-tertiary); }
+.guest { padding: var(--space-12) var(--space-16) var(--space-16); }
 .decks { display: flex; flex-direction: column; gap: var(--space-10); padding-top: var(--space-20); }
 .crown { flex: none; width: 22px; height: 22px; }
 .friendChips { display: flex; flex-wrap: wrap; gap: var(--space-6); padding-top: var(--space-8); }
 .saveCard { display: flex; flex-direction: column; align-items: center; gap: var(--space-8); padding: var(--space-20) var(--space-16); border-radius: var(--radius-xl); background: var(--bg-surface); text-align: center; }
 .loading { display: flex; justify-content: center; padding: var(--space-48) 0; color: var(--text-secondary); }
-.joinSeat { display: flex; align-items: center; gap: var(--space-12); width: 100%; padding: var(--space-10) var(--space-14); border: 1px solid var(--border-on-surface); border-radius: var(--radius-xl); background: var(--bg-surface); color: var(--text-primary); font: inherit; text-align: start; cursor: pointer; }
+.joinSeat { display: flex; align-items: center; gap: var(--space-12); width: 100%; padding: var(--space-10) var(--space-14); border: 1px solid var(--border-on-surface); border-radius: var(--radius-xl); background: var(--bg-surface); color: var(--text-primary); text-align: start; cursor: pointer; }
 .joinSeat:disabled { cursor: default; opacity: 0.55; }
 .joinSeat[aria-pressed="true"] { opacity: 1; border-color: var(--accent-default); }
 .joinSeat:focus-visible { outline: 2px solid var(--text-primary); outline-offset: var(--space-2); }

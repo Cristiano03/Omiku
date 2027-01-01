@@ -1,14 +1,16 @@
 /* Figma Deck Box · Large: 170 × 216 (lid 36 + body 180). Parts are placed in % of the box, so --s scales it all. */
 /* Fluid: fills its column up to the Figma size; text scales with the box (container units). */
-.box { --s: 1; position: relative; display: block; width: 100%; max-width: calc(170px * var(--s)); aspect-ratio: 170 / 216; container-type: inline-size; text-align: start; }
-.hero { --s: 1.45; }
+.box { position: relative; display: block; width: 100%; max-width: 170px; aspect-ratio: 170 / 216; container-type: inline-size; text-align: start; }
+.link { display: block; border-radius: var(--radius-xl); color: inherit; text-decoration: none; transition: transform var(--motion-duration-fast) var(--motion-ease-standard); }
+.link:active { transform: scale(0.97); }
+.link:focus-visible { outline: 2px solid var(--text-primary); outline-offset: var(--space-4); }
 .lid {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 16.667%;
-  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  border-radius: 11.765cqi 11.765cqi 0 0; /* 20 on a 170 box: corners shrink with it */
   background: linear-gradient(var(--shade-32), var(--shade-32)), var(--deck);
   box-shadow: inset 0 -1px 0 var(--shade-35);
 }
@@ -19,7 +21,7 @@
   width: 100%;
   height: 83.333%;
   overflow: hidden;
-  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  border-radius: 0 0 11.765cqi 11.765cqi;
   background: var(--sheen), var(--deck);
 }
 .notch {
@@ -49,19 +51,45 @@
   width: 83.53%;
   height: 43.33%;
   overflow: hidden;
-  border-radius: var(--radius-md);
+  border-radius: 7.059cqi;
   background: var(--shade-35);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--text-primary) 60%, transparent);
 }
 .window img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
 .info { position: absolute; top: 62.22%; left: 8.235%; width: 83.53%; display: flex; flex-direction: column; gap: var(--space-2); }
 .info .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-primary); font-size: 11.2cqi; }
-.status { display: flex; align-items: center; gap: var(--space-4); color: var(--text-on-deck-secondary); }
-.status svg { flex: none; }
-/* Small boxes: no room between the name and the bar. */
-@container (max-width: 125px) { .status { display: none; } }
-.ready, .problem { width: 12px; height: 12px; }
+.info .status { display: flex; align-items: center; white-space: nowrap; gap: 2.353cqi; color: var(--text-on-deck-secondary); font-size: 7.06cqi; }
+.status svg { flex: none; width: 7.06cqi; height: 7.06cqi; }
+/* Tiny boxes (rows): the numbers would be too small to read. */
+@container (max-width: 100px) { .status { display: none; } }
 .problem { color: var(--status-warning); }
 .spacer { flex: 1; }
-.track { position: absolute; top: 90%; left: 8.235%; width: 83.53%; height: 4px; overflow: hidden; border-radius: var(--radius-full); background: var(--shade-30); }
+.track { position: absolute; top: 90%; left: 8.235%; width: 83.53%; height: 2.353cqi; overflow: hidden; border-radius: var(--radius-full); background: var(--shade-30); }
 .track span { display: block; height: 100%; background: var(--text-primary); transform-origin: left; }
+
+/* ---------- Open box: hero of the deck page (Figma Deck Box 3D) ---------- */
+/* Same proportions, 210 wide; lid, sleeves and commander start inside the box and come out with [data-open]. */
+.hero { max-width: 210px; }
+.hero .lid, .hero .card { transition: transform var(--motion-duration-base) var(--motion-ease-enter), opacity var(--motion-duration-base) var(--motion-ease-out); }
+/* The thickness of the cardboard: a dark edge on the left and underneath. */
+.hero .body { box-shadow: calc(-1 * var(--space-2)) var(--space-8) 0 var(--bg-surface); }
+.hero .lid { box-shadow: calc(-1 * var(--space-2)) 0 0 var(--bg-surface); }
+.hero[data-open] .lid { border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; box-shadow: calc(-1 * var(--space-2)) var(--space-8) 0 var(--bg-surface); transform: translate(9%, -555%) rotate(5deg) scale(0.92); }
+.card { position: absolute; top: 3%; left: 11%; width: 78%; aspect-ratio: 250 / 349; border-radius: 4.5% / 3.2%; }
+.sleeve, .sleeveBack { border: 2px solid var(--shade-25); background: var(--sleeve); }
+.sleeveBack { background: var(--sleeve-back); }
+/* The lid leaves first, then the cards slide all the way out. Closed, they hide behind lid and body. */
+.hero[data-open] .card { transition-delay: calc(var(--motion-duration-fast) / 2); }
+.hero:not([data-open]) .card { opacity: 0; transform: translateY(6%); }
+.hero[data-open] .commander { transform: translate(5%, -89%) rotate(3.5deg); }
+.hero[data-open] .sleeve { transform: translate(-2%, -81%) rotate(-5deg); }
+.hero[data-open] .sleeveBack { transform: translate(13%, -80%) rotate(9deg); }
+/* A streak of light across the window, moving with the lean (Tilt). */
+.hero .window::after {
+  content: "";
+  position: absolute;
+  inset: -40% -60%;
+  background: linear-gradient(160deg, transparent 42%, color-mix(in srgb, var(--text-primary) 24%, transparent) 50%, transparent 58%);
+  transform: translateX(calc(var(--tilt-y, 0) * 30% - 12%));
+  transition: transform var(--motion-duration-sheet-out) var(--motion-ease-tilt);
+}

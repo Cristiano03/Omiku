@@ -10,10 +10,11 @@
   -webkit-backdrop-filter: blur(var(--blur-glass));
   backdrop-filter: blur(var(--blur-glass));
   color: var(--text-primary);
-  font: inherit;
   cursor: pointer;
 }
 .chevron { width: 16px; height: 16px; }
+/* Just the words, in a list header (Decks › Recent). */
+.plain { gap: var(--space-4); min-height: 44px; margin: calc(-1 * var(--space-12)) 0; padding: 0; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--text-secondary); }
 
 .quick { display: flex; flex-direction: column; align-items: center; gap: var(--space-6); width: 80px; }
 .quickLabel { color: var(--text-secondary); text-align: center; }
@@ -24,14 +25,13 @@
   border: 0;
   background: none;
   color: var(--text-secondary);
-  font: inherit;
   text-decoration: none;
   cursor: pointer;
 }
 .textLink:focus-visible { outline: none; text-decoration: underline; }
 
 .section { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
-.sectionLink { padding: 0; border: 0; background: none; color: var(--text-secondary); font: inherit; cursor: pointer; }
+.sectionLink { padding: 0; border: 0; background: none; color: var(--text-secondary); cursor: pointer; }
 
-.credits { padding-top: var(--space-24); padding-bottom: var(--space-8); color: var(--text-tertiary); }
+.credits { padding-top: var(--space-24); padding-bottom: var(--space-8); color: var(--text-tertiary); text-align: center; }
 :is(.pill, .sectionLink):focus-visible { outline: 2px solid var(--text-primary); outline-offset: var(--space-2); }

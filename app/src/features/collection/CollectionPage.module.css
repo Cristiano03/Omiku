@@ -2,17 +2,19 @@
 .toolbar { display: flex; align-items: center; gap: var(--space-8); }
 .toolbar > :first-child { flex: 1; }
 .summary { color: var(--text-secondary); }
+.viewBar { display: flex; align-items: center; justify-content: space-between; }
+.gotIt { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: var(--radius-md); background: var(--accent-default); color: var(--text-on-accent); cursor: pointer; }
+.gotIt svg { width: 20px; height: 20px; }
+.gotIt:focus-visible { outline: 2px solid var(--text-primary); outline-offset: var(--space-2); }
 .sort {
   display: inline-flex;
   align-items: center;
-  align-self: flex-start;
   gap: var(--space-6);
   min-height: 44px;
   padding: 0;
   border: 0;
   background: none;
   color: var(--text-primary);
-  font: inherit;
   cursor: pointer;
 }
 .sortIcon { width: 16px; height: 16px; }

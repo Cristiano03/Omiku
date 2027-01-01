@@ -20,13 +20,16 @@ import { useDecks } from "../decks/data";
 import { AddSheet } from "../add/AddSheet";
 import { useFirstCards } from "../add/useFirstCards";
 import { CardPage } from "../cards/CardPage";
+import { useOpenCard } from "../cards/cardStack";
+import { CardGrid, CardTile } from "../cards/CardTile";
 import { Split, SPLIT } from "../../components/layout/Split";
 import { useWide } from "../../lib/useWide";
 import { accountId } from "../auth/account";
 import { save, useCollection, useWishlist } from "./data";
 import { activeFilters, filterCopies, filterWishes, readFilters, totals, writeFilters, type Filters, type SortKey } from "./model";
 import { FiltersSheet } from "./FiltersSheet";
-import { CollectionRow, WishRow } from "./Rows";
+import { imageSize } from "../../services/omiku/decks";
+import { CollectionRow, copyStatus, finishLabel, WishRow, wishMeta } from "./Rows";
 import styles from "./CollectionPage.module.css";
 
 type Scope = "cards" | "wishlist";
@@ -39,16 +42,19 @@ export function CollectionPage() {
   const scope: Scope = pathname.endsWith("/wishlist") ? "wishlist" : "cards";
   const [params, setParams] = useSearchParams();
   const filters = readFilters(params);
-  // The open card (split view) survives filter changes.
+  // The open card (split view) and the grid survive filter changes.
   const setFilters = (f: Filters) =>
     setParams((p) => {
       const next = new URLSearchParams(writeFilters(f));
-      if (p.get("card")) next.set("card", p.get("card")!);
+      for (const k of ["card", "view"]) if (p.get(k)) next.set(k, p.get(k)!);
       return next;
     }, { replace: true });
+  const grid = params.get("view") === "grid";
+  const toggleGrid = () => setParams((p) => (grid ? p.delete("view") : p.set("view", "grid"), p), { replace: true });
   const split = useWide(SPLIT);
   const card = split ? params.get("card") : null;
-  const openCard = (id: string) => (split ? setParams((p) => (p.set("card", id), p), { replace: true }) : navigate(`/card/${id}`));
+  const flyToCard = useOpenCard();
+  const openCard = (id: string, list: Parameters<typeof flyToCard>[1]) => (split ? setParams((p) => (p.set("card", id), p), { replace: true }) : flyToCard(id, list));
   const [adding, setAdding] = useState(false);
   const [filtering, setFiltering] = useState(false);
 
@@ -97,7 +103,7 @@ export function CollectionPage() {
             />
           )
         ) : (
-          <Lists scope={scope} filters={filters} setFilters={setFilters} onFilters={() => setFiltering(true)} openCard={openCard} />
+          <Lists scope={scope} filters={filters} setFilters={setFilters} onFilters={() => setFiltering(true)} openCard={openCard} grid={grid} onGrid={toggleGrid} />
         )}
       </div>
       <AddSheet open={adding} onClose={() => setAdding(false)} />
@@ -125,7 +131,17 @@ function wishGroups(wishes: WishEntry[], decks: { id: number; name: string }[]) 
   return other.length ? [...groups, { key: "other", title: "Other", items: other }] : groups;
 }
 
-function Lists({ scope, filters, setFilters, onFilters, openCard }: { scope: Scope; filters: Filters; setFilters: (f: Filters) => void; onFilters: () => void; openCard: (id: string) => void }) {
+type ListsProps = {
+  scope: Scope;
+  filters: Filters;
+  setFilters: (f: Filters) => void;
+  onFilters: () => void;
+  openCard: (id: string, list: Parameters<ReturnType<typeof useOpenCard>>[1]) => void;
+  grid: boolean;
+  onGrid: () => void;
+};
+
+function Lists({ scope, filters, setFilters, onFilters, openCard, grid, onGrid }: ListsProps) {
   const queryClient = useQueryClient();
   const collection = useCollection();
   const wishlist = useWishlist();
@@ -148,6 +164,7 @@ function Lists({ scope, filters, setFilters, onFilters, openCard }: { scope: Sco
     summary = `${wishes.length} ${wishes.length === 1 ? "card" : "cards"} · about ${formatPrice(value)}`;
   }
 
+  const Cards = grid ? CardGrid : Fragment;
   return (
     <>
       <div className={styles.toolbar}>
@@ -165,15 +182,35 @@ function Lists({ scope, filters, setFilters, onFilters, openCard }: { scope: Sco
       <p className={`${styles.summary} t-body-s`} role="status">
         {summary}
       </p>
-      <button type="button" className={`${styles.sort} t-body-s`} onClick={onFilters}>
-        <Icon name="sort" className={styles.sortIcon} />
-        {SORT_LABEL[filters.sort]}
-      </button>
+      <div className={styles.viewBar}>
+        <button type="button" className={`${styles.sort} t-body-s`} onClick={onFilters}>
+          <Icon name="sort" className={styles.sortIcon} />
+          {SORT_LABEL[filters.sort]}
+        </button>
+        <IconButton icon={grid ? "list" : "grid"} label={grid ? "Show as list" : "Show as grid"} onPress={onGrid} />
+      </div>
       <div className={styles.list}>
         {scope === "cards" ? (
-          <LongList key={JSON.stringify(filters)} name="cards" items={copies}>
-            {(g) => <CollectionRow key={g.id} group={g} onOpen={() => openCard(g.printingId)} onQuantity={(q) => changeQty(g, q)} />}
-          </LongList>
+          <Cards>
+            <LongList key={JSON.stringify(filters)} name="cards" items={copies}>
+              {(g) =>
+                grid ? (
+                  <CardTile
+                    key={g.id}
+                    id={g.printingId}
+                    image={imageSize(g.image, "normal")}
+                    name={g.name}
+                    qty={g.qty}
+                    meta={`${g.set.toUpperCase()} · #${g.number}${finishLabel(g)}`}
+                    status={[formatPrice(g.priceEur), copyStatus(g)].filter(Boolean).join(" · ")}
+                    onOpen={() => openCard(g.printingId, copies)}
+                  />
+                ) : (
+                  <CollectionRow key={g.id} group={g} onOpen={() => openCard(g.printingId, copies)} onQuantity={(q) => changeQty(g, q)} />
+                )
+              }
+            </LongList>
+          </Cards>
         ) : (
           wishGroups(wishes, decks.data ?? []).map((g) => (
               <Fragment key={g.key}>
@@ -183,20 +220,37 @@ function Lists({ scope, filters, setFilters, onFilters, openCard }: { scope: Sco
                     <span className={`${styles.summary} t-body-s`}>{g.items.length}</span>
                   </div>
                 )}
-                <LongList name={g.key} items={g.items}>
-                  {(w) => (
-                    <WishRow
-                      key={w.id}
-                      entry={w}
-                      onOpen={() => w.shownPrintingId && openCard(w.shownPrintingId)}
-                      onGotIt={async () => {
+                <Cards>
+                  <LongList name={g.key} items={g.items}>
+                    {(w) => {
+                      const open = () => w.shownPrintingId && openCard(w.shownPrintingId, wishes.map((x) => ({ printingId: x.shownPrintingId, image: x.image })));
+                      const gotIt = async () => {
                         if (!w.shownPrintingId) return;
                         const ok = await save(() => gotWish(w.id, { printingId: w.shownPrintingId!, qty: 1, finish: "nonfoil", condition: "NM" }));
                         if (ok) toast({ label: "Moved to your collection", icon: "check" });
-                      }}
-                    />
-                  )}
-                </LongList>
+                      };
+                      return grid ? (
+                        <CardTile
+                          key={w.id}
+                          id={w.shownPrintingId}
+                          image={imageSize(w.image, "normal")}
+                          name={w.name}
+                          qty={w.qtyWanted}
+                          meta={wishMeta(w)}
+                          status={[w.note, formatPrice(w.priceEur)].filter(Boolean).join(" · ")}
+                          corner={
+                            <button type="button" className={styles.gotIt} aria-label={`Got ${w.name}`} onClick={() => void gotIt()}>
+                              <Icon name="check" />
+                            </button>
+                          }
+                          onOpen={open}
+                        />
+                      ) : (
+                        <WishRow key={w.id} entry={w} onOpen={open} onGotIt={gotIt} />
+                      );
+                    }}
+                  </LongList>
+                </Cards>
               </Fragment>
             ))
         )}

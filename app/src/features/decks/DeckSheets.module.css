@@ -3,7 +3,7 @@
 .thumb { flex: none; width: 40px; height: 56px; border-radius: var(--radius-xs); background: var(--bg-chip); object-fit: cover; }
 .muted { color: var(--text-secondary); }
 .loading { display: flex; justify-content: center; padding: var(--space-32) 0; color: var(--text-secondary); }
-.group { overflow: hidden; border-radius: var(--radius-lg); background: var(--bg-surface); }
+.group { overflow: hidden; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--bg-surface); }
 .footer { display: flex; gap: var(--space-10); }
 .oracle {
   display: flex;

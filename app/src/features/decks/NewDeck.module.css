@@ -14,7 +14,6 @@
   border-radius: var(--radius-xl);
   background: var(--bg-surface);
   color: var(--text-primary);
-  font: inherit;
   text-align: start;
   cursor: pointer;
 }
@@ -25,5 +24,5 @@
 .summaryLine { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
 .track { height: 6px; overflow: hidden; border-radius: var(--radius-full); background: var(--bg-chip); }
 .track > span { display: block; height: 100%; border-radius: inherit; background: var(--text-primary); transform-origin: left; }
-.group { overflow: hidden; border-radius: var(--radius-lg); background: var(--bg-surface); }
+.group { overflow: hidden; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--bg-surface); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--space-8); padding-top: var(--space-20); }

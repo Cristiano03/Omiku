@@ -61,7 +61,7 @@ export function SettingsPage() {
 
   return (
     <>
-      <Screen>
+      <Screen utility>
         <DetailHeader parent="/me" />
         <div className={styles.page}>
           <PageHeader title="Settings" />

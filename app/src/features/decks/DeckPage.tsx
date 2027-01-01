@@ -1,7 +1,8 @@
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { Screen } from "../../app/layouts/Screen";
 import { toast } from "../../components/feedback/Toast";
+import { Icon } from "../../components/icons/Icon";
 import { ActionBar } from "../../components/layout/ActionBar";
 import { DetailHeader } from "../../components/layout/DetailHeader";
 import { Sheet } from "../../components/layout/Sheet";
@@ -21,17 +22,21 @@ import { userMessage } from "../../services/errors";
 import { deckToText, deleteDeck, duplicateDeck, imageSize, readTags, updateDeck, type Deck, type DeckCard } from "../../services/omiku/decks";
 import { save } from "../collection/data";
 import { ArtistCredits } from "./ArtistCredits";
-import { DeckBox } from "./DeckBox";
+import { CardBackground } from "../cards/CardHero";
+import { DeckHero } from "./DeckHero";
 import { accountId } from "../auth/account";
 import { CommentsSheet, SocialBar, useDeckSocial } from "../friends/Social";
 import { postDeck } from "../../services/omiku/social";
 import { BracketSheet } from "./BracketSheet";
 import { TextSheet } from "./DeckDetailsPage";
-import { refreshDecks, useDeck, useGameChangers } from "./data";
+import { emptyDeck, refreshDecks, useDeck, useDecks, useGameChangers } from "./data";
 import { Insights } from "./Insights";
 import { estimateBracket, missingCards } from "./deckStats";
 import { countCards, groupByType } from "./sections";
 import { openCardInDeck } from "./DeckSheets";
+import { CardRow } from "./Rows";
+import { useOpenCard } from "../cards/cardStack";
+import { CardGrid, CardTile } from "../cards/CardTile";
 import styles from "./DeckPage.module.css";
 
 /** Deck page (/deck/:id): box, identity, stats, decklist by type. Tabs and type filter live in the URL (replace). */
@@ -39,6 +44,9 @@ export function DeckPage({ paneId }: { paneId?: number } = {}) {
   const params = useParams();
   const id = paneId ?? Number(params.id);
   const deck = useDeck(id);
+  const known = useDecks().data?.find((d) => d.id === id);
+  // The list already knows the box: show it at once, so the deck can open while its cards arrive.
+  if (deck.isPending && known) return <DeckView deck={emptyDeck(known)} loading pane={paneId !== undefined} />;
   if (deck.isPending)
     return (
       <Screen>
@@ -59,11 +67,13 @@ export function DeckPage({ paneId }: { paneId?: number } = {}) {
 }
 
 /** A deck page. With owner it is someone else's deck: read only, with Clone deck instead of Edit deck. */
-export function DeckView({ deck, owner, onClone, pane }: { deck: Deck; owner?: { id: string; name: string }; onClone?: () => void; pane?: boolean }) {
+export function DeckView({ deck, owner, onClone, pane, loading }: { deck: Deck; owner?: { id: string; name: string }; onClone?: () => void; pane?: boolean; loading?: boolean }) {
   const navigate = useNavigate();
+  const openCard = useOpenCard();
   const [params, setParams] = useSearchParams();
   const tab = params.get("tab") === "insights" ? "insights" : "list";
   const filter = params.get("type") ?? "All";
+  const asList = params.get("view") === "list";
   const [deleting, setDeleting] = useState(false);
   const [bracketOpen, setBracketOpen] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -117,7 +127,7 @@ export function DeckView({ deck, owner, onClone, pane }: { deck: Deck; owner?: {
     }
   };
   // Your cards open the Card in deck sheet; someone else's open the card page.
-  const open = (r: DeckCard) => (owner ? r.printingId && navigate(`/card/${r.printingId}`) : openCardInDeck(deck, r));
+  const open = (r: DeckCard) => (owner ? r.printingId && openCard(r.printingId, [...deck.rows.filter((x) => x.commander), ...groups.flatMap((g) => g.rows)]) : openCardInDeck(deck, r));
   const duplicate = async () => {
     let id = 0;
     if (!(await save(async () => void (id = await duplicateDeck(deck))))) return;
@@ -135,13 +145,13 @@ export function DeckView({ deck, owner, onClone, pane }: { deck: Deck; owner?: {
 
   return (
     <>
-      <div className={styles.glow} style={{ "--deck": `var(--deck-${deck.color})` } as CSSProperties} aria-hidden="true" />
+      <CardBackground colors={deck.colors} />
       <Screen>
         <DetailHeader
           parent={owner ? `/u/${owner.id}` : "/decks"}
           back={!pane}
           action={
-            owner ? undefined : (
+            owner || loading ? undefined : (
               <PopMenu label="Deck menu" trigger={<IconButton icon="more" label="Deck menu" expanded={false} />}>
                 <MenuItem icon="pin" title={deck.pinned ? "Unpin" : "Pin to the top"} subtitle="In your decks" onSelect={() => void togglePin()} />
                 <MenuItem icon="download" title="Export list" subtitle="Text · Moxfield, Arena" onSelect={() => void exportList()} />
@@ -153,20 +163,16 @@ export function DeckView({ deck, owner, onClone, pane }: { deck: Deck; owner?: {
           }
         />
         <div className={styles.content}>
-          <div className={styles.hero}>
-            <span className={styles.tilt}>
-              <DeckBox deck={deck} size="hero" />
-            </span>
-          </div>
-
+          <DeckHero deck={deck} />
           <div className={styles.identity}>
             <div className={styles.badges}>
               {(deck.colors.length ? deck.colors : (["C"] as const)).map((c) => (
                 <ColorBadge key={c} color={c} />
               ))}
             </div>
+            {deck.description && <p className={`${styles.description} t-body-s`}>{deck.description}</p>}
             <div className={styles.badges}>
-              {owner ? (
+              {loading ? null : owner ? (
                 deck.bracket && <Badge label={`Bracket ${deck.bracket}`} />
               ) : (
                 <button type="button" className={styles.badgeButton} onClick={() => setBracketOpen(true)}>
@@ -177,7 +183,6 @@ export function DeckView({ deck, owner, onClone, pane }: { deck: Deck; owner?: {
                 <Badge key={t} label={t} />
               ))}
             </div>
-            {deck.description && <p className={`${styles.description} t-body-s`}>{deck.description}</p>}
             {owner && <p className={`${styles.muted} t-body-s`}>by {owner.name}</p>}
             {social.data && (
               <span className={styles.social}>
@@ -186,55 +191,73 @@ export function DeckView({ deck, owner, onClone, pane }: { deck: Deck; owner?: {
             )}
           </div>
 
-          <div className={styles.stats}>
-            <StatTile value={formatPriceWhole(value)} label="Value" />
-            <StatTile value={avg.toFixed(1)} label="Avg cost" />
-            <StatTile value={missing} label="Missing" onPress={missing && !owner ? () => navigate(`/deck/${deck.id}/missing`) : undefined} />
-            {/* shortcut: games played come with Play (step 9). */}
-            <StatTile value={deck.cards} label="Cards" />
-          </div>
-
-          <SectionTabs
-            label="Deck sections"
-            tabs={[
-              { label: "Decklist", value: "list" },
-              { label: "Insights", value: "insights" },
-            ]}
-            value={tab}
-            onChange={(t) => set({ tab: t === "list" ? null : t })}
-          />
-
-          {tab === "list" && !main.length ? (
-            <EmptyState icon="deck-box" title="Your deck is empty" text={`${100 - deck.cards} cards to add. Find them in your collection or discover new ones in Edit deck.`} />
-          ) : tab === "insights" ? (
-            <Insights deck={deck} estimate={estimate} onDeclare={() => !owner && setBracketOpen(true)} />
+          {loading ? (
+            <div className={styles.loading} role="status" aria-label="Loading deck">
+              <Spinner />
+            </div>
           ) : (
             <>
-              <div className={styles.pills}>
-                <PillTabs
-                  label="Card type"
-                  options={[{ label: "All", value: "All" }, ...groups.map((g) => ({ label: `${g.label} ${count(g.rows)}`, value: g.label }))]}
-                  value={groups.some((g) => g.label === filter) ? filter : "All"}
-                  onChange={(v) => set({ type: v === "All" ? null : v })}
-                />
+              <div className={styles.stats}>
+                <StatTile value={formatPriceWhole(value)} label="Value" />
+                <StatTile value={avg.toFixed(1)} label="Avg cost" />
+                <StatTile value={missing} label="Missing" onPress={missing && !owner ? () => navigate(`/deck/${deck.id}/missing`) : undefined} />
+                {/* shortcut: games played come with Play (step 9). */}
+                <StatTile value={deck.cards} label="Cards" />
               </div>
-              <p className={`${styles.muted} t-body-s`}>
-                Mana cost · {deck.cards} {deck.cards === 1 ? "card" : "cards"}
-              </p>
-              {commander && filter === "All" && <Group label="Commander" rows={deck.rows.filter((r) => r.commander)} onOpen={open} />}
-              {groups
-                .filter((g) => filter === "All" || g.label === filter)
-                .map((g) => (
-                  <Group key={g.label} label={g.label} rows={g.rows} onOpen={open} />
-                ))}
+
+              <SectionTabs
+                label="Deck sections"
+                tabs={[
+                  { label: "Decklist", value: "list" },
+                  { label: "Insights", value: "insights" },
+                ]}
+                value={tab}
+                onChange={(t) => set({ tab: t === "list" ? null : t })}
+              />
+
+              {tab === "list" && !main.length ? (
+                <EmptyState icon="deck-box" title="Your deck is empty" text={`${100 - deck.cards} cards to add. Find them in your collection or discover new ones in Edit deck.`} />
+              ) : tab === "insights" ? (
+                <Insights deck={deck} estimate={estimate} onDeclare={() => !owner && setBracketOpen(true)} />
+              ) : (
+                <>
+                  <div className={styles.pills}>
+                    <PillTabs
+                      label="Card type"
+                      options={[{ label: "All", value: "All" }, ...groups.map((g) => ({ label: `${g.label} ${count(g.rows)}`, value: g.label }))]}
+                      value={groups.some((g) => g.label === filter) ? filter : "All"}
+                      onChange={(v) => set({ type: v === "All" ? null : v })}
+                    />
+                  </div>
+                  <div className={styles.toolbar}>
+                    <span className={`${styles.sortedBy} t-body-m`}>
+                      <Icon name="sort" />
+                      Mana cost
+                    </span>
+                    <span className={`${styles.muted} t-body-s`}>
+                      {deck.cards} {deck.cards === 1 ? "card" : "cards"}
+                    </span>
+                    <IconButton icon={asList ? "grid" : "list"} label={asList ? "Show as grid" : "Show as list"} onPress={() => set({ view: asList ? null : "list" })} />
+                  </div>
+                  {commander && filter === "All" && <Group label="Commander" rows={deck.rows.filter((r) => r.commander)} asList={asList} onOpen={open} />}
+                  {groups
+                    .filter((g) => filter === "All" || g.label === filter)
+                    .map((g) => (
+                      <Group key={g.label} label={g.label} rows={g.rows} asList={asList} onOpen={open} />
+                    ))}
+                </>
+              )}
             </>
           )}
           <ArtistCredits printingIds={[deck.artPrintingId]} />
         </div>
       </Screen>
-      <ActionBar
-        primary={owner ? { label: "Clone deck", icon: "copy", onPress: () => onClone?.() } : main.length ? { label: "Edit deck", icon: "edit", onPress: () => navigate(`/deck/${deck.id}/edit`) } : { label: "Add cards", icon: "plus", onPress: () => navigate(`/deck/${deck.id}/edit?tab=collection`) }}
-      />
+      {!loading && (
+        <ActionBar
+          side={owner ? undefined : { icon: "pin", label: deck.pinned ? "Unpin" : "Pin to the top", active: deck.pinned, onPress: () => void togglePin() }}
+          primary={owner ? { label: "Clone deck", icon: "copy", onPress: () => onClone?.() } : main.length ? { label: "Edit deck", icon: "edit", onPress: () => navigate(`/deck/${deck.id}/edit`) } : { label: "Add cards", icon: "plus", onPress: () => navigate(`/deck/${deck.id}/edit?tab=collection`) }}
+        />
+      )}
       {estimate && !owner && (
         <BracketSheet
           key={`${deck.bracket}:${estimate.bracket}`}
@@ -263,30 +286,41 @@ export function DeckView({ deck, owner, onClone, pane }: { deck: Deck; owner?: {
   );
 }
 
-function Group({ label, rows, onOpen }: { label: string; rows: DeckCard[]; onOpen: (r: DeckCard) => void }) {
+function Group({ label, rows, asList, onOpen }: { label: string; rows: DeckCard[]; asList: boolean; onOpen: (r: DeckCard) => void }) {
   return (
     <section className={styles.group}>
       <div className={styles.groupHead}>
         <h2 className="t-subtitle-m">{label}</h2>
         <span className={`${styles.muted} t-body-s`}>{rows.reduce((n, r) => n + r.qty, 0)}</span>
       </div>
-      <div className={styles.cards}>
-        {rows.map((r) => (
-          <button key={r.oracleId} type="button" className={styles.card} onClick={() => onOpen(r)}>
-            <span className={styles.art}>
-              {r.image && <img src={imageSize(r.image, "normal") ?? undefined} alt="" loading="lazy" />}
-              {r.qty > 1 && <span className={`${styles.qty} t-caption`}>×{r.qty}</span>}
-            </span>
-            <span className={`${styles.cardName} t-body-m`}>{r.name}</span>
-            <span className={`${styles.cardMeta} t-caption`}>
-              {parseManaCost(r.manaCost).map((s, i) => (
-                <ManaSymbol key={i} symbol={s} size={12} />
-              ))}
-              <span>· {r.typeLine.split(" // ")[0]}</span>
-            </span>
-          </button>
-        ))}
-      </div>
+      {asList ? (
+        <div>
+          {rows.map((r) => (
+            <CardRow key={r.oracleId} id={r.printingId} image={r.image} name={r.name} manaCost={r.manaCost} typeLine={r.typeLine} onOpen={() => onOpen(r)} right={r.qty > 1 && <span className={`${styles.muted} t-body-m`}>×{r.qty}</span>} />
+          ))}
+        </div>
+      ) : (
+        <CardGrid>
+          {rows.map((r) => (
+            <CardTile
+              key={r.oracleId}
+              id={r.printingId}
+              image={imageSize(r.image, "normal")}
+              name={r.name}
+              qty={r.qty}
+              meta={
+                <>
+                  {parseManaCost(r.manaCost).map((s, i) => (
+                    <ManaSymbol key={i} symbol={s} size={10} />
+                  ))}
+                  <span>{r.manaCost ? "· " : ""}{r.typeLine.split(/ \/\/ | — /)[0]}</span>
+                </>
+              }
+              onOpen={() => onOpen(r)}
+            />
+          ))}
+        </CardGrid>
+      )}
     </section>
   );
 }

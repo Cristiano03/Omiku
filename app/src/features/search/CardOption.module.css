@@ -8,7 +8,6 @@
   border-radius: var(--radius-md);
   background: none;
   color: var(--text-primary);
-  font: inherit;
   text-align: start;
   cursor: pointer;
 }

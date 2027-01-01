@@ -2,6 +2,7 @@ import { manaVar } from "../../components/mana/ManaSymbol";
 import { Icon } from "../../components/icons/Icon";
 import { Badge } from "../../components/ui/Badge";
 import { mainType, type Card } from "../../services/scryfall";
+import { CardThumb } from "../cards/cardStack";
 import styles from "./SearchResultRow.module.css";
 
 type Props = { card: Card; ownedCount?: number; wished?: boolean; onOpen: () => void; onWish: () => void; onAdd: () => void };
@@ -11,7 +12,7 @@ export function SearchResultRow({ card, ownedCount = 0, wished = false, onOpen, 
   return (
     <div className={styles.row}>
       <button type="button" className={styles.open} onClick={onOpen}>
-        {card.image ? <img className={styles.thumb} src={card.image.small} alt="" loading="lazy" /> : <span className={styles.thumb} />}
+        <CardThumb id={card.id} image={card.image?.small} className={styles.thumb} loading="lazy" />
         <span className={styles.info}>
           <span className={`${styles.name} t-body-m`}>{card.name}</span>
           <span className={`${styles.meta} t-caption`}>

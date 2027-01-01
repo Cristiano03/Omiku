@@ -5,9 +5,9 @@ import { IconButton } from "./IconButton";
 import s from "./small.module.css";
 
 /** Glass pill that opens a menu (scan destination). */
-export function DropdownPill({ label, onPress, expanded }: { label: string; onPress?: () => void; expanded?: boolean }) {
+export function DropdownPill({ label, onPress, expanded, plain }: { label: string; onPress?: () => void; expanded?: boolean; plain?: boolean }) {
   return (
-    <button type="button" className={`${s.pill} t-body-m`} aria-haspopup="menu" aria-expanded={expanded} onClick={onPress}>
+    <button type="button" className={plain ? `${s.pill} ${s.plain} t-body-s` : `${s.pill} t-body-m`} aria-haspopup="menu" aria-expanded={expanded} onClick={onPress}>
       {label}
       <Icon name="chevron-down" className={s.chevron} />
     </button>

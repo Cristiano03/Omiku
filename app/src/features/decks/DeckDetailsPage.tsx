@@ -45,7 +45,7 @@ export function DeckDetailsPage() {
   const id = Number(useParams().id);
   const deck = useDeck(id);
   return (
-    <Screen>
+    <Screen utility>
       <DetailHeader parent={`/deck/${id}`} />
       {deck.isPending ? (
         <div className={styles.loading} role="status" aria-label="Loading deck">
